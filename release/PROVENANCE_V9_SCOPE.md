@@ -19,9 +19,15 @@ Resident Advisor event 896816 was retrieved via search on 2026-11-05 (possibly c
 
 ## Deployment
 
-CI and the static deployment workflow share scripts/prepare-pages-content.sh. The CI bundle job builds CSS, applies the actual Pages cleanup and checks the retained public appendix, JSON targets, and source/status parity. The deployment workflow repeats this check immediately before upload. Root Markdown is removed. The appendix HTML is the public representation; the root Markdown file is a compatibility pointer. Verify the actual built bundle and published content after review/merge, including website/archive-status.json, website/provenance.json and presskit/ARCHIVE_CITATION_APPENDIX.html. A general HTTP 200 is insufficient: compare actual bytes/content and expected v9 markers.
+CI, the Pages workflow and `npm run build:pages` use `scripts/stage-pages-site.mjs` and the `lib/public-site.js` allowlist. The public representation is `presskit/ARCHIVE_CITATION_APPENDIX.html`; Markdown stays in the repository/release ZIP. The final staged bundle is checked before upload. CI and deployment download the uploaded Pages ZIP, compare its digest/size and read back every tar member against the staged tree.
 
-Main already contains the upload-pages-artifact v4 SHA fix; do not reopen closed #229. PR #213 was closed at maintainer request; this PR imports candidate provenance only, not its player/navigation UI changes.
+`assets/provenance-status.svg` is the canonical badge. The index links it to the public HTML appendix and displays NOT_READY. It describes the evidence hold, not successful archival certification. The schema JSON must match an actual inline JSON-LD block in index.html.
+
+`website/deploy-provenance.json` is generated into the staged bundle (not committed or included in the draft release ZIP). It records the checked-out source commit plus size/SHA-256 of index.html, the three v9 JSON files, public appendix and badge. The index may contain the configured build-time public site key. After deploy/cache purge the workflow compares public bytes to that build manifest and runs the existing live-edge assertions, including WWW. Passing local checks does not establish publication.
+
+The draft ZIP scope is explicit in `scripts/package-provenance-v9.py::PAYLOAD`. `archive/MANIFEST.json` inventories repository scope; the generated root `MANIFEST.json` inventories actual release payload bytes. The Pages artifact, generated deployment marker, dependency trees, CI logs and runtime secrets are not release payload. Review record: [2026-12-03](V9_ACCEPTANCE_REVIEW_2026-12-03.md).
+
+PR #213 remains closed at maintainer request; its imported source candidates are unreviewed. No RC publication is implied by this preparation.
 
 ## Commands
 

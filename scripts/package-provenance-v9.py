@@ -17,6 +17,7 @@ PAYLOAD = [
     "DJ_JESSE_JAY_CANONICAL_PROFILE.md",
     "archive/MANIFEST.json",
     "artist-profile.json",
+    "assets/provenance-status.svg",
     "graph/neo4j/v9-assertions.cypher",
     "graph/neo4j/v9-assertions.json",
     "jj-ai/knowledge-context.json",
@@ -25,6 +26,7 @@ PAYLOAD = [
     "presskit/ARCHIVE_CITATION_APPENDIX.md",
     "presskit/README.md",
     "release/PROVENANCE_V9_SCOPE.md",
+    "release/V9_ACCEPTANCE_REVIEW_2026-12-03.md",
     "website/archive-status.json",
     "website/provenance.json",
     "website/schema.org.jsonld"

@@ -97,6 +97,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      actions: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -116,7 +117,22 @@ jobs:
       - name: Validate public content
         run: python3 scripts/package-provenance-v9.py --site-check
       - name: Stage the actual Pages artifact
-        run: node scripts/stage-pages-site.mjs _site
+        run: |
+          node scripts/stage-pages-site.mjs _site
+          python3 scripts/check-public-provenance.py _site --write
+          python3 scripts/check-public-provenance.py _site
+
+      - name: Upload candidate Pages artifact
+        id: pages_upload
+        uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4.0.0
+        with:
+          path: _site
+          retention-days: 7
+      - name: Read back candidate Pages artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAGES_ARTIFACT_ID: ${{ steps.pages_upload.outputs.artifact_id }}
+        run: python3 scripts/check-pages-upload.py _site
 
   provenance-v9-neo4j:
     name: v9 Neo4j Snapshot Roundtrip
