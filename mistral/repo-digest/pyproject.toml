@@ -14,3 +14,7 @@ build-backend = "uv_build"
 
 [tool.uv.build-backend]
 module-name = "worker"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
