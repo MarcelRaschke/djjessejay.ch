@@ -59,12 +59,20 @@ class PublicProvenanceTests(unittest.TestCase):
             CHECK.check_site(self.site)
 
     @contextlib.contextmanager
-    def server(self):
+    def server(self, stale_root=False):
         site = self.site
 
         class Handler(http.server.SimpleHTTPRequestHandler):
             def __init__(self, *args, **kwargs):
                 super().__init__(*args, directory=str(site), **kwargs)
+
+            def do_GET(self):
+                if stale_root and self.path == '/':
+                    self.send_response(200)
+                    self.end_headers()
+                    self.wfile.write(b'old homepage')
+                    return
+                super().do_GET()
 
             def log_message(self, *args):
                 pass
@@ -84,6 +92,11 @@ class PublicProvenanceTests(unittest.TestCase):
             CHECK.check_live(self.manifest, base)
             (self.site / CHECK.FILES[1]).write_text('{}')
             with self.assertRaisesRegex(ValueError, 'public bytes differ'):
+                CHECK.check_live(self.manifest, base)
+
+    def test_live_stale_root_with_current_index_rejected(self):
+        with self.server(stale_root=True) as base:
+            with self.assertRaisesRegex(ValueError, 'public bytes differ: /'):
                 CHECK.check_live(self.manifest, base)
 
     def test_live_stale_manifest(self):
