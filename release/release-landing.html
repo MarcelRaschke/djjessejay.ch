@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Release-Landingpage — DJ Jesse Jay, Zürich. Seit 1997.">
+<meta property="og:title" content="Release — DJ Jesse Jay">
+<meta property="og:type" content="website">
+<title>Release — DJ Jesse Jay</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --bg-elevated: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text-muted: #8b949e;
+    --accent: #ff3d81;
+    --accent-2: #00e5ff;
+    --radius: 12px;
+    --font: "Inter", "Segoe UI", system-ui, sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+  .container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  header.hero {
+    position: relative;
+    padding: 96px 0 72px;
+    background:
+      radial-gradient(ellipse 60% 40% at 70% -10%, rgba(255,61,129,.18), transparent),
+      radial-gradient(ellipse 50% 35% at 20% 0%, rgba(0,229,255,.12), transparent);
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+  }
+  .hero .tag {
+    display: inline-block;
+    padding: 6px 14px;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    border-radius: 999px;
+    font-size: .8rem;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+  .hero h1 {
+    font-size: clamp(2.4rem, 6vw, 4.5rem);
+    line-height: 1.05;
+    font-weight: 800;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 12px;
+  }
+  .hero .sub { color: var(--text-muted); font-size: 1.1rem; max-width: 560px; margin: 0 auto 32px; }
+  .hero .date { color: var(--text-muted); font-size: .9rem; letter-spacing: .15em; text-transform: uppercase; }
+
+  .artwork {
+    width: min(420px, 80vw);
+    margin: 48px auto 0;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    box-shadow: 0 0 48px rgba(255,61,129,.15);
+    overflow: hidden;
+  }
+  .artwork img { display: block; width: 100%; height: auto; }
+
+  .cta-row { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-top: 36px; }
+  .btn {
+    display: inline-block;
+    padding: 13px 28px;
+    border-radius: var(--radius);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: .95rem;
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn-primary {
+    background: linear-gradient(90deg, var(--accent), #b32dff);
+    color: #fff;
+    box-shadow: 0 0 24px rgba(255,61,129,.35);
+  }
+  .btn-ghost { border: 1px solid var(--border); color: var(--text); background: var(--bg-elevated); }
+  .btn-ghost:hover { border-color: var(--accent-2); }
+
+  section { padding: 64px 0; border-bottom: 1px solid var(--border); }
+  h2 { font-size: 1.6rem; margin-bottom: 24px; }
+  h2 .accent { color: var(--accent); }
+
+  .tracklist { list-style: none; max-width: 640px; margin: 0 auto; }
+  .tracklist li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 10px;
+    background: var(--bg-elevated);
+  }
+  .tracklist .no { color: var(--accent-2); font-variant-numeric: tabular-nums; }
+  .tracklist .meta { color: var(--text-muted); font-size: .85rem; white-space: nowrap; }
+
+  .credits { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+  .credits .card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    background: var(--bg-elevated);
+  }
+  .credits .role { color: var(--accent); font-size: .75rem; letter-spacing: .15em; text-transform: uppercase; display: block; margin-bottom: 6px; }
+
+  .note {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 14px 18px;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+    color: var(--text-muted);
+    font-size: .85rem;
+  }
+
+  footer { padding: 48px 0; color: var(--text-muted); font-size: .85rem; text-align: center; }
+  footer a { color: var(--accent-2); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="container">
+    <span class="tag">Neuer Release</span>
+    <h1>&lt;Release-Titel&gt;</h1>
+    <p class="sub">Deep House · Atmosphärische Dramaturgie · produziert im Studio von DJ Jesse Jay, Zürich.</p>
+    <p class="date">Release: &lt;DD.MM.YYYY&gt;</p>
+    <div class="artwork">
+      <img src="release-artwork-placeholder.webp" width="1000" height="1000"
+           alt="Platzhalter-Artwork: Synthwave-Sonne über Neon-Horizont, ersetzen durch finales Release-Artwork">
+    </div>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="https://soundcloud.com/jessejay" rel="noopener">Auf SoundCloud anhören</a>
+      <a class="btn btn-ghost" href="#tracklist">Tracklist ansehen</a>
+    </div>
+  </div>
+</header>
+
+<section id="tracklist">
+  <div class="container">
+    <h2><span class="accent">Tracklist</span></h2>
+    <ol class="tracklist">
+      <li><span><span class="no">01</span>&nbsp; &lt;Titel&gt; (Original Mix)</span><span class="meta">&lt;BPM&gt; · &lt;Key&gt;</span></li>
+      <li><span><span class="no">02</span>&nbsp; &lt;Titel&gt; (&lt;Remix&gt;)</span><span class="meta">&lt;BPM&gt; · &lt;Key&gt;</span></li>
+      <li><span><span class="no">03</span>&nbsp; &lt;Titel&gt; (Radio Edit)</span><span class="meta">&lt;BPM&gt; · &lt;Key&gt;</span></li>
+    </ol>
+    <p class="note" style="margin-top:24px">
+      Platzhalter-Seite: Titel, Datum, Tracks und Artwork sind noch nicht belegt und werden vor dem
+      Livegang mit evidenzbasierten Release-Daten ersetzt.
+    </p>
+  </div>
+</section>
+
+<section id="credits">
+  <div class="container">
+    <h2><span class="accent">Credits</span></h2>
+    <div class="credits">
+      <div class="card"><span class="role">Produktion</span>DJ Jesse Jay</div>
+      <div class="card"><span class="role">Studio</span>Zürich</div>
+      <div class="card"><span class="role">Artwork</span>&lt;Platzhalter&gt;</div>
+      <div class="card"><span class="role">Lizenz</span>&lt;CC-Lizenz&gt; — siehe creativecommons.org</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    © DJ Jesse Jay · <a href="https://djjessejay.ch">djjessejay.ch</a> ·
+    <a href="https://soundcloud.com/jessejay" rel="noopener">SoundCloud</a>
+  </div>
+</footer>
+
+</body>
+</html>
