@@ -76,9 +76,13 @@ def check_live(manifest, base):
     if json.loads(fetch(MARKER)) != manifest:
         raise ValueError('public deploy commit/manifest mismatch')
     for entry in manifest['files']:
-        data = fetch(entry['path'])
-        if len(data) != entry['size'] or digest(data) != entry['sha256']:
-            raise ValueError('public bytes differ: ' + entry['path'])
+        paths = [entry['path']]
+        if entry['path'] == 'index.html':
+            paths.append('')  # The Worker caches / separately from /index.html.
+        for path in paths:
+            data = fetch(path)
+            if len(data) != entry['size'] or digest(data) != entry['sha256']:
+                raise ValueError('public bytes differ: ' + (path or '/'))
 
 
 def main():
