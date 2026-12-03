@@ -1,7 +1,7 @@
 {
   "manifestVersion": "1.0.0",
   "releaseName": "DJ Jesse Jay Public Provenance v9",
-  "generatedAt": "2026-11-05",
+  "generatedAt": "2026-12-03",
   "canonicalFiles": [
     "DJ_JESSE_JAY_CANONICAL_PROFILE.md",
     "artist-profile.json",
@@ -16,7 +16,9 @@
     "presskit/ARCHIVE_CITATION_APPENDIX.html",
     "graph/neo4j/v9-assertions.json",
     "graph/neo4j/v9-assertions.cypher",
-    "release/PROVENANCE_V9_SCOPE.md"
+    "release/PROVENANCE_V9_SCOPE.md",
+    "assets/provenance-status.svg",
+    "release/V9_ACCEPTANCE_REVIEW_2026-12-03.md"
   ],
   "externalEvidence": [
     {

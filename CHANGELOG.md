@@ -15,6 +15,7 @@ All notable changes to this project will be documented in this file.
 - `honeypot/honeypot-middleware.js` nutzt SHA-256 statt SHA-1 für den Pfad-Fingerprint.
 
 ### Fixed
+- Add Pages artifact download/readback and commit-bound public v9 checks, use the shared public allowlist for dist, and integrate an honest NOT_READY provenance badge; retain unresolved source and RC holds. Restore the prior pinned Pages uploader as a recovery candidate.
 - Verify Neo4j snapshot metadata with scalar count queries instead of parsing Cypher plain output as CSV; retain duplicate and inventory checks.
 - CSP von `index-legacy.html` erlaubt `connect-src 'self'`; der Formular-Versand an `/api/contact` war bisher vom Browser blockiert.
 - CSP des Cloudflare Workers `wdjjj` von Google reCAPTCHA auf Cloudflare Turnstile umgestellt (`challenges.cloudflare.com`); Google Fonts und `api.anthropic.com` aus der Frontend-CSP entfernt, da `index.html` keine externen Fonts lädt und der Anthropic-Proxy serverseitig läuft.
