@@ -15,7 +15,7 @@ Ersetze den Inhalt deiner index.html durch diesen bereinigten, performanten und 
   
   <!-- SEO & Canonical Metadata -->
   <meta name="description" content="Official repository and digital headquarters for DJ Jesse Jay — Zürich electronic DJ since 1997. Progressive, Deep Tech, and Blue Dimension broadcast archives." />
-  <meta name="author" content="DJ Jesse Jay & TWODIVISION" />
+  <meta name="author" content="DJ Jesse Jay & @®† & TWODIVISION" />
   
   <!-- Open Graph / Social -->
   <meta property="og:title" content="DJ Jesse Jay — Blue Dimension // Signal FM 97.5 MHz" />
@@ -449,7 +449,7 @@ Ersetze den Inhalt deiner index.html durch diesen bereinigten, performanten und 
     </main>
 
     <footer>
-      <span>© 2026 DJ Jesse Jay™ & TWODIVISION // ALL RIGHTS RESERVED</span>
+      <span>© 2026 DJ Jesse Jay™ & TWODIVISION @®†// ALL RIGHTS RESERVED</span>
       <span>ENGINEERED WITH CLEAN AS YOU CODE STANDARDS</span>
     </footer>
   </div>
