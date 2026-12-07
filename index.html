@@ -107,6 +107,21 @@
     footer a{color:var(--silver);text-decoration:none;transition:color .18s ease}footer a:hover{color:var(--cyan)}
     .section-head h2{background:linear-gradient(120deg,#edfaff 30%,#9fd8ff 55%,#edfaff 80%);-webkit-background-clip:text;background-clip:text;color:transparent}
     section[id]{scroll-margin-top:96px}
+    .console-demo{margin-top:24px;padding:clamp(16px,4vw,32px);border:1px solid var(--line);border-radius:18px;background:radial-gradient(ellipse at top right,#0d2843,#06101c 65%);scroll-margin-top:150px}
+    .console-demo h3{margin:8px 0 4px;font-size:clamp(24px,4vw,36px);line-height:1.2}
+    .console-demo p{margin:0;color:var(--muted)}
+    .console-demo .console-badge{color:var(--gold);font-size:.75rem;font-weight:750;letter-spacing:.1em}
+    .console-demo details{margin-top:10px;border:1px solid #304b60;border-radius:10px;background:#081521}
+    .console-demo details:first-of-type{margin-top:18px}
+    .console-demo details[open]{border-color:var(--cyan)}
+    .console-demo summary{padding:12px 14px;cursor:pointer;color:var(--text);font-weight:700}
+    .console-demo summary::marker{color:var(--cyan)}
+    .console-demo summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:8px}
+    .console-demo .console-state{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:center;gap:12px;padding:0 14px 14px}
+    .console-demo .console-ring{width:34px;height:34px;border-radius:50%;border:2px solid var(--cyan);box-shadow:inset 0 0 0 5px #081521,inset 0 0 0 6px var(--cyan)}
+    .console-demo .console-wait .console-ring{border-style:dashed;border-color:var(--gold);box-shadow:inset 0 0 0 5px #081521,inset 0 0 0 6px var(--gold)}
+    .console-demo .console-done .console-ring{border-color:var(--gold);background:var(--gold);box-shadow:inset 0 0 0 8px #081521}
+    .console-demo strong{display:block;color:var(--text)}
     .hero h1{font-size:clamp(48px,8vw,94px)}
     .hero h1 .since-line{display:block;margin-top:.25em;font-size:.36em;line-height:1.25;letter-spacing:.16em;color:var(--gold);-webkit-text-stroke:0;background:none;animation:none}
     .lead strong{color:var(--cyan);letter-spacing:.03em}
@@ -281,6 +296,29 @@
         <article class="card wide"><h3>Blue Dimension</h3><p>Deep Navy, Electric Cyan, Neon Blue, Metallic Silver und Golden Yellow bilden die visuelle Sprache für Signal, Radiowellen, Vinyl und audio-reaktive Strukturen.</p></article>
         <article class="card"><h3>Provenance</h3><p>Die Website folgt der Repository-Regel: Evidence → Canonical Profile → Structured Data → Website.</p></article>
       </div>
+      <article id="signalkonsole-demo" class="console-demo" aria-labelledby="console-demo-title">
+        <p class="console-badge">ÖFFENTLICHE DEMO · FIKTIVE BEISPIELE</p>
+        <h3 id="console-demo-title">Signalkonsole</h3>
+        <p>So sieht man auf einen Blick, woran ein Assistent arbeitet, was ihn aufhält und was fertig ist. Wähle einen Beispielstatus. Die Demo zeigt keine echten Aktivitäten.</p>
+        <details name="signal-console-demo" open>
+          <summary>In Arbeit</summary>
+          <div class="console-state"><span class="console-ring" aria-hidden="true"></span>
+            <p><strong>Cover-Entwurf</strong>Die Farbvarianten werden verglichen. Als Nächstes folgt der Handy-Check.</p>
+          </div>
+        </details>
+        <details name="signal-console-demo" class="console-wait">
+          <summary>Wartet auf Freigabe</summary>
+          <div class="console-state"><span class="console-ring" aria-hidden="true"></span>
+            <p><strong>Mix-Notizen</strong>Der Entwurf ist fertig. Vor dem nächsten Schritt fehlt noch die Freigabe.</p>
+          </div>
+        </details>
+        <details name="signal-console-demo" class="console-done">
+          <summary>Fertig</summary>
+          <div class="console-state"><span class="console-ring" aria-hidden="true"></span>
+            <p><strong>Visual-Test</strong>Die Ansicht für Handy und Desktop wurde geprüft.</p>
+          </div>
+        </details>
+      </article>
     </div>
   </section>
   <section id="booking">
