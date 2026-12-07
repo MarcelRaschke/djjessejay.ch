@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+- Audioreaktive Hero-Schicht auf der V2-Startseite: Blue-Dimension-Referenz-Visual als dekorative Hintergrundebene mit subtiler Idle-Animation, optionalem lokalem Mikrofon-Mitschnitt (Web Audio AnalyserNode, keine Aufnahme, keine Datenübertragung) und `window.BDSNHero`-Brücke für die geplante WebGPU-Pipeline (`js/bdsn-hero.js`, `assets/blue-dimension-reference-visual.svg`).
+
 ### Provenance
 - Prepare v9 source registry, honest archive-status JSON, aligned citation appendix with public HTML, and derived assertion graph. Add draft-only packaging with ZIP hash/size verification and shared CI/deployment bundle checks plus isolated Neo4j import/readback; independent archive receipts and human review remain pending.
 
