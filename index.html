@@ -169,7 +169,14 @@
     .hero>*:not(.hero-visual){position:relative;z-index:1}
     .bdsn-mic.active{border-color:var(--cyan);color:var(--cyan)}
     @media (max-width:720px){.hero-visual{opacity:.2}}
-    @media (prefers-reduced-motion:reduce){.hero-visual{opacity:.18}}
+        .signal-chain{margin-top:16px}
+    .chain{display:flex;flex-wrap:wrap;gap:8px;align-items:center;list-style:none;padding:0;margin:0}
+    .chain .chip{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--silver);border:1px solid var(--line);border-radius:999px;padding:.35rem .9rem}
+    .chain .chip.cyan{color:var(--cyan);border-color:rgba(0,217,255,.4)}
+    .chain .chip.gold{color:#02121f;background:var(--gold);border-color:var(--gold);font-weight:700}
+    .chain .sep{color:var(--blue);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+    .chain-note{color:var(--muted);font-size:.85rem;max-width:60ch;margin:10px 0 0}
+@media (prefers-reduced-motion:reduce){.hero-visual{opacity:.18}}
     </style>
     <!-- Canonical structured identity; generated from website/schema.org.jsonld -->
     <script type="application/ld+json">{
@@ -259,6 +266,18 @@
       <div class="signal-panel">
         <div class="metric"><strong>97.5</strong><span>Branding-Motiv (kein Live-Sendestatus)</span></div>
         <div class="metric"><strong>1997</strong><span>Active since</span></div>
+      </div>
+
+      <div class="signal-chain" role="group" aria-label="Signal-Kette des J•Ր Emblems">
+        <ol class="chain">
+          <li class="chip cyan">97.5 MHz</li><li class="sep" aria-hidden="true">→</li>
+          <li class="chip cyan">Signal</li><li class="sep" aria-hidden="true">→</li>
+          <li class="chip gold">J•Ր</li><li class="sep" aria-hidden="true">→</li>
+          <li class="chip">Awakening</li><li class="sep" aria-hidden="true">→</li>
+          <li class="chip">Blue Dimension</li><li class="sep" aria-hidden="true">→</li>
+          <li class="chip cyan">Transmission</li>
+        </ol>
+        <p class="chain-note">Das J•Ր Emblem ist der visuelle Transformationspunkt: Golden Yellow als exklusiver Identitätsakzent, Cyan reserviert für das 97.5-MHz-Signal, Radiowellen und audiovisuelle Energie.</p>
       </div>
     </div>
   </section>
