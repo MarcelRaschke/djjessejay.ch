@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sys/hello.schema.json",
+  "title": "sys:hello",
+  "allOf": [
+    { "$ref": "../envelope.schema.json" },
+    {
+      "properties": {
+        "ns": { "const": "sys" },
+        "type": { "const": "hello" },
+        "data": {
+          "type": "object",
+          "required": ["client", "proto"],
+          "additionalProperties": true,
+          "properties": {
+            "client": { "type": "string", "minLength": 1 },
+            "proto": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "integer" } }
+          }
+        }
+      },
+      "required": ["data"]
+    }
+  ]
+}

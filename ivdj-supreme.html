@@ -101,6 +101,12 @@
   ul.reclist li { padding: 3px 0; }
   .hint { font-size: 11px; color: var(--muted); line-height: 1.6; }
   .slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 4px; }
+  .engstatus { font-size: 12px; margin: 0 0 8px; color: var(--muted); }
+  .engstatus.ok { color: var(--green); }
+  .engstatus.err { color: var(--amber); }
+  .engexpert { font-size: 11px; color: var(--muted); display: inline-flex; align-items: center; gap: 5px; }
+  .engbar { display: inline-block; width: 64px; height: 6px; background: rgba(255,255,255,0.10); border-radius: 3px; overflow: hidden; vertical-align: middle; }
+  .engbar > span { display: block; height: 100%; background: var(--cyan); }
 </style>
 </head>
 <body>
@@ -112,6 +118,7 @@
   <button id="btnMidi">MIDI verbinden</button>
   <button id="btnVoice">Voice AUS</button>
   <button id="btnRec" class="rec">● REC</button>
+  <button id="btnEngine">ENGINE: AUS</button>
   <a href="index.html">&larr; Startseite</a>
 </header>
 
@@ -159,6 +166,26 @@
   <h3>VISUALIZER</h3>
   <div class="row" id="vizModes"></div>
   <canvas id="viz" width="1200" height="190"></canvas>
+</section>
+
+<section class="panel">
+  <h3>ENGINE (MOE-DJ)</h3>
+  <p class="engstatus" id="engStatus">Standalone: WebAudio lokal. Die ENGINE-Taste oben rechts schaltet auf die MoE-DJ-Engine um (Gateway-Protokoll v1, ws://localhost:8765).</p>
+  <p class="hint" id="engFallback" style="display:none">Automatischer Rückfall auf Standalone (Engine offline oder Gateway geschlossen). WebAudio bleibt als Monitor aktiv.</p>
+  <div class="row" style="gap:6px; flex-wrap:wrap">
+    <button id="btnTransA">TRANSITION D1 → D2 (8)</button>
+    <button id="btnTransB">TRANSITION D3 → D4 (8)</button>
+    <button id="btnHush">HUSH</button>
+  </div>
+  <div class="slots" style="margin-top:8px">
+    <span class="tag" id="engD1">D1 --</span>
+    <span class="tag" id="engD2">D2 --</span>
+    <span class="tag" id="engD3">D3 --</span>
+    <span class="tag" id="engD4">D4 --</span>
+  </div>
+  <div id="engGate" style="margin-top:6px; display:flex; flex-wrap:wrap; gap:8px"></div>
+  <p class="hint">XRuns gesamt: <span id="engXrun">--</span> &middot; Puffer: <span id="engBuffer">--</span> &middot; Transition: <span id="engProg">inaktiv</span></p>
+  <div class="engbar" style="width:100%"><span id="engProgBar" style="width:0%"></span></div>
 </section>
 
 <section class="panel">
@@ -994,7 +1021,7 @@
       }
     });
 
-    $('play' + i).addEventListener('click', function () { ensureAudio(); d.toggle(); buzz(15); });
+    $('play' + i).addEventListener('click', function () { ensureAudio(); d.toggle(); buzz(15); if (window.__ivdjEngine) { window.__ivdjEngine.deckToggle(d.id, d.playing); } });
     $('q' + i).addEventListener('click', function () { d.playQuantized(); });
     $('stop' + i).addEventListener('click', function () { d.stop(); });
 
@@ -1021,6 +1048,7 @@
 
     $('pitch' + i).addEventListener('input', function (e) {
       d.setPitch(parseFloat(e.target.value));
+      if (window.__ivdjEngine) { window.__ivdjEngine.pitch(d.id, d.pitch); }
     });
 
     bindParam('vol' + i, '%', function (v) {
@@ -1652,10 +1680,12 @@
   $('xfA').addEventListener('input', function (e) {
     $('xfAVal').textContent = e.target.value + '%';
     applyCrossfaders();
+    if (window.__ivdjEngine) { window.__ivdjEngine.crossfader('A', parseInt(e.target.value, 10)); }
   });
   $('xfB').addEventListener('input', function (e) {
     $('xfBVal').textContent = e.target.value + '%';
     applyCrossfaders();
+    if (window.__ivdjEngine) { window.__ivdjEngine.crossfader('B', parseInt(e.target.value, 10)); }
   });
 
   $('btnMidi').addEventListener('click', initMidi);
@@ -1686,5 +1716,6 @@
   for (i = 0; i < decks.length; i++) { decks[i].render(); }
 })();
 </script>
+<script src="js/engine-mode.js"></script>
 </body>
 </html>
