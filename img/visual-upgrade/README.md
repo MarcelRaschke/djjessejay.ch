@@ -1,5 +1,9 @@
 # img/visual-upgrade/ — Visual-Upgrade-Assets (Dezember 2026)
 
+![J•Ր Emblem — Main Seal (Variante 05)](vu-2026-12-jr-emblem-seal.png)
+
+Visuelle Verankerung gegen die "J R"-Lesart: Das zweite Glyph ist geometrisch das erste J, um 180 Grad um den Pivot-Punkt gedreht — keine R-Form. Das Bild erscheint nach einmaliger Ausführung von `./scripts/decode-visual-upgrade.sh`.
+
 Namenskonvention: `vu-YYYY-MM-<slug>.<ext>`
 
 Binärassets werden als `.b64.txt` (base64) committet, weil Binär-Pushes über die
