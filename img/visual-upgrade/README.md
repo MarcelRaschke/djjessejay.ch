@@ -1,10 +1,12 @@
 # img/visual-upgrade/ — Visual-Upgrade-Assets (Dezember 2026)
 
-![J•Ր Emblem — Main Seal (Variante 05)](vu-2026-12-jr-emblem-seal.png)
+![J•Ր Emblem — Main Seal (Variante 05)](vu-2026-12-jՐ-emblem-seal.png)
 
 Visuelle Verankerung gegen die "J R"-Lesart: Das zweite Glyph ist geometrisch das erste J, um 180 Grad um den Pivot-Punkt gedreht — keine R-Form. Das Bild erscheint nach einmaliger Ausführung von `./scripts/decode-visual-upgrade.sh`.
 
 Namenskonvention: `vu-YYYY-MM-<slug>.<ext>`
+
+Rename 09.12.2026: vu-2026-12-jr-emblem-seal → vu-2026-12-jՐ-emblem-seal — der Asset-Name trägt jetzt die J•Ր-Konsistenz statt der JR-Lesart.
 
 Binärassets werden als `.b64.txt` (base64) committet, weil Binär-Pushes über die
 GitHub-MCP den Bytestream versalben (nachgewiesen an spacer.gif). Nach dem Checkout
@@ -14,7 +16,7 @@ einmalig dekodieren:
 
 oder pro Datei:
 
-    base64 -d img/visual-upgrade/vu-2026-12-jr-emblem-seal.b64.txt > img/visual-upgrade/vu-2026-12-jr-emblem-seal.png
+    base64 -d img/visual-upgrade/vu-2026-12-jՐ-emblem-seal.b64.txt > img/visual-upgrade/vu-2026-12-jՐ-emblem-seal.png
 
 ## Emblem-Referenz J•Ր (bindende Regeln)
 
@@ -26,7 +28,7 @@ oder pro Datei:
 - Transformationskette: 97.5 MHz → Signal → J•Ր → Awakening → Blue Dimension → Transmission.
 - Vektor-Source-of-Truth der Markengeometrie: assets/j-main-seal.svg (zweite Glyphe = erstes J um 180 Grad um den Pivot-Punkt gedreht); U+0550 ist die textuelle Approximation der gedrehten J-Geometrie.
 
-## vu-2026-12-jr-emblem-seal.png
+## vu-2026-12-jՐ-emblem-seal.png
 
 - 160x160 px PNG, MD5 1d2afdff843b8131a39979a97da725de.
 - Variante 05 der Logo-Exploration (20 Varianten, Auswahl als Main Seal am 09.12.2026):
