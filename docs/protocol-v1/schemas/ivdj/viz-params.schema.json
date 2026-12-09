@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ivdj/viz-params.schema.json",
+  "title": "ivdj:viz_params",
+  "allOf": [
+    { "$ref": "../envelope.schema.json" },
+    {
+      "properties": {
+        "ns": { "const": "ivdj" },
+        "type": { "const": "viz_params" },
+        "data": {
+          "type": "object",
+          "required": ["gate_energy", "filter_wash", "vocal_clash", "mood", "bpm"],
+          "additionalProperties": false,
+          "properties": {
+            "gate_energy": { "type": "number", "minimum": 0, "maximum": 1 },
+            "filter_wash": { "type": "number", "minimum": 0, "maximum": 1 },
+            "vocal_clash": { "type": "number", "minimum": 0, "maximum": 1 },
+            "mood": { "type": "string", "minLength": 1 },
+            "bpm": { "type": "number", "minimum": 0 }
+          }
+        }
+      },
+      "required": ["t", "data"]
+    }
+  ]
+}

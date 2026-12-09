@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sys/closed.schema.json",
+  "title": "sys:closed",
+  "allOf": [
+    { "$ref": "../envelope.schema.json" },
+    {
+      "properties": {
+        "ns": { "const": "sys" },
+        "type": { "const": "closed" },
+        "data": {
+          "type": "object",
+          "required": ["reason"],
+          "additionalProperties": true,
+          "properties": { "reason": { "type": "string" } }
+        }
+      },
+      "required": ["data"]
+    }
+  ]
+}
