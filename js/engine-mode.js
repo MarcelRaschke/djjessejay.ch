@@ -10,11 +10,16 @@
  * Protokollregeln: Envelope v=1, hello/welcome vor allen moe-Nachrichten,
  * req_id-Korrelation mit Ack-Timeout (1 s), Reconnect-Backoff 1..30 s,
  * Auto-Rueckfall auf Standalone bei sys:closed oder ENGINE_OFFLINE.
+ *
+ * Die Gateway-URL ist im Engine-Panel konfigurierbar (Dialog, persistiert in
+ * localStorage 'ivdj.gateway.url', Voreinstellung ws://localhost:8765).
  */
 (function () {
   'use strict';
 
   var PROTOCOL_VERSION = 1;
+  var GATEWAY_URL_KEY = 'ivdj.gateway.url';
+  var DEFAULT_GATEWAY_URL = 'ws://localhost:8765';
   var ACK_TIMEOUT_MS = 1000;
   var BACKOFF_STEPS_MS = [1000, 2000, 4000, 8000, 16000, 30000];
   var HEARTBEAT_MS = 10000;
@@ -31,12 +36,19 @@
   var heartbeatTimer = null;
   var fallbackByServer = false;      // true, wenn der Server aktiv geschlossen hat
 
-  function gatewayUrl() {
+  function storedGatewayUrl() {
     try {
-      return localStorage.getItem('ivdj.gateway.url') || 'ws://localhost:8765';
+      return localStorage.getItem(GATEWAY_URL_KEY) || DEFAULT_GATEWAY_URL;
     } catch (e) {
-      return 'ws://localhost:8765';
+      return DEFAULT_GATEWAY_URL;
     }
+  }
+
+  function gatewayUrl() { return storedGatewayUrl(); }
+
+  function gatewayHostLabel() {
+    var url = storedGatewayUrl();
+    return url.replace(/^wss?:\/\//i, '').replace(/\/$/, '');
   }
 
   function statusEl() { return $('engStatus'); }
@@ -50,9 +62,12 @@
 
   function updateButton() {
     var btn = $('btnEngine');
-    if (!btn) return;
-    btn.textContent = mode === 'engine' ? 'ENGINE: AN' : 'ENGINE: AUS';
-    btn.className = mode === 'engine' ? 'on' : '';
+    if (btn) {
+      btn.textContent = mode === 'engine' ? 'ENGINE: AN' : 'ENGINE: AUS';
+      btn.className = mode === 'engine' ? 'on' : '';
+    }
+    var cfg = $('btnEngCfg');
+    if (cfg) cfg.textContent = 'GATEWAY: ' + gatewayHostLabel();
   }
 
   function updateFallbackHint() {
@@ -230,6 +245,66 @@
     return true;
   }
 
+  /* ---- Konfigurationsdialog (Gateway-URL) ---- */
+
+  function cfgMsg(text, cls) {
+    var el = $('engCfgMsg');
+    if (!el) return;
+    el.textContent = text;
+    el.className = 'engcfg-msg' + (cls ? ' ' + cls : '');
+    el.style.display = text ? '' : 'none';
+  }
+
+  function openConfig() {
+    var dlg = $('engCfg');
+    if (!dlg) return;
+    var input = $('engCfgUrl');
+    if (input) input.value = storedGatewayUrl();
+    cfgMsg('');
+    dlg.style.display = 'flex';
+    if (input) { input.focus(); input.select(); }
+  }
+
+  function closeConfig() {
+    var dlg = $('engCfg');
+    if (dlg) dlg.style.display = 'none';
+  }
+
+  /** Speichert die URL und baut die Verbindung im Engine-Modus neu auf. */
+  function saveConfig() {
+    var input = $('engCfgUrl');
+    var raw = input ? String(input.value || '').trim() : '';
+    if (!raw) {
+      try { localStorage.removeItem(GATEWAY_URL_KEY); } catch (e) {}
+    } else {
+      if (!/^wss?:\/\//i.test(raw) || /\s/.test(raw)) {
+        cfgMsg('Ungueltige URL: ws:// oder wss:// am Anfang, ohne Leerzeichen.', 'err');
+        return;
+      }
+      try { localStorage.setItem(GATEWAY_URL_KEY, raw); } catch (e) {}
+    }
+    var url = storedGatewayUrl();
+    closeConfig();
+    updateButton();
+    if (mode === 'engine') {
+      closeSocket();
+      clearHeartbeat();
+      handshakeDone = false;
+      backoffIndex = 0;
+      setEngStatus('Gateway-URL geaendert (' + url + '). Neuverbindung ...');
+      connect();
+    } else {
+      setEngStatus('Gateway-URL gespeichert: ' + url + '. Engine-Modus ist AUS.');
+    }
+  }
+
+  function resetConfig() {
+    var input = $('engCfgUrl');
+    if (input) input.value = DEFAULT_GATEWAY_URL;
+    cfgMsg('Voreinstellung ' + DEFAULT_GATEWAY_URL + ' eingetragen; mit Speichern uebernehmen.', 'ok');
+    if (input) input.focus();
+  }
+
   /* ---- Telemetrie-Panel ---- */
 
   var lastTelemetryAt = 0;
@@ -302,6 +377,24 @@
     bindClick('btnHush', function () { sendCmd('hush', {}); });
     bindClick('btnTransA', function () { sendCmd('transition', { from: 1, to: 2, bars: 8 }); });
     bindClick('btnTransB', function () { sendCmd('transition', { from: 3, to: 4, bars: 8 }); });
+    bindClick('btnEngCfg', openConfig);
+    bindClick('engCfgSave', saveConfig);
+    bindClick('engCfgReset', resetConfig);
+    bindClick('engCfgCancel', closeConfig);
+
+    // Dialog: Enter speichert, Escape schliesst, Klick auf den Hintergrund schliesst.
+    var cfgInput = $('engCfgUrl');
+    if (cfgInput) {
+      cfgInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); saveConfig(); }
+        if (e.key === 'Escape') { e.preventDefault(); closeConfig(); }
+      });
+    }
+    var cfgOverlay = $('engCfg');
+    if (cfgOverlay) {
+      cfgOverlay.addEventListener('click', function (e) { if (e.target === cfgOverlay) closeConfig(); });
+      cfgOverlay.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeConfig(); });
+    }
   });
 
   // Schnittstelle fuer die Workstation (Hook-Aufrufe im Haupt-Skript).
