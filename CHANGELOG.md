@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Added
+- Visual Lab „Wellen im Takt“ (`visuals/wellen/`): audioreaktiver Visualizer für eine lokal gewählte Audiodatei mit den Ansichten Wellen, Spektrum (Log-Frequenzachse 40 Hz bis 16 kHz) und Signalring (vierfach symmetrisch, J•Ր-Emblem). Web Audio AnalyserNode, kein Netzwerkzugriff, kein Mikrofon, Leerlauf bei 124 BPM, `prefers-reduced-motion` respektiert.
+- Eigene Seiten `impressum.html` (Angaben nach Art. 3 Abs. 1 lit. s UWG, Haftung, Urheberrecht) und `booking.html` (Formular baut eine mailto-E-Mail oder kopiert den Text, nichts wird übertragen; ohne JavaScript direkter mailto-Link).
+- Startseite: Karten „Im Mix: vier Klangfarben“, Chronik 1997 / seit 2001 (als historische Eigenangabe gekennzeichnet) / heute, Teaser und Navigationseintrag Visual Lab.
+- Datenschutzerklärung: Abschnitte `#booking-formular` und `#visualizer`, Stand 10. Dezember 2026.
+- `test/subpages.test.mjs`: CSP-, Netzwerk-, Pflichtangaben- und Provenance-Guards für die neuen Seiten.
 - Audioreaktive Hero-Schicht auf der V2-Startseite: Blue-Dimension-Referenz-Visual als dekorative Hintergrundebene mit subtiler Idle-Animation, optionalem lokalem Mikrofon-Mitschnitt (Web Audio AnalyserNode, keine Aufnahme, keine Datenübertragung) und `window.BDSNHero`-Brücke für die geplante WebGPU-Pipeline (`js/bdsn-hero.js`, `assets/blue-dimension-reference-visual.svg`).
 
 ### Provenance
