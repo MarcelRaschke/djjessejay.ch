@@ -1,0 +1,57 @@
+/* Gemeinsames Stylesheet für Unterseiten (Impressum, Booking, Visual Lab).
+   Läuft unter der Site-CSP: keine Fremd-Origins, keine @import, keine Webfonts. */
+:root{
+  --bg:#020812;--panel:#071827;--panel2:rgba(6,17,29,.78);
+  --cyan:#00d9ff;--blue:#087cff;--gold:#FFD400;--silver:#d8e4eb;
+  --text:#edfaff;--muted:#9bb3c4;--line:rgba(0,217,255,.18);--danger:#ff6b81;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:
+  radial-gradient(circle at 50% -10%,rgba(8,124,255,.22),transparent 38%),
+  linear-gradient(rgba(0,217,255,.03) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(0,217,255,.03) 1px,transparent 1px);background-size:auto,40px 40px,40px 40px}
+a{color:var(--cyan);text-underline-offset:4px}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.wrap{max-width:760px;margin:0 auto;padding:40px 16px 64px}
+.wrap.wide{max-width:1100px}
+.back{display:inline-block;margin-bottom:28px;font-size:14px}
+.kicker{color:var(--cyan);font:11px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.18em;text-transform:uppercase;margin:0 0 8px}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.12;margin:0 0 12px;letter-spacing:-.02em}
+h2{font-size:20px;margin:40px 0 8px;padding-top:16px;border-top:1px solid var(--line)}
+h3{font-size:17px;margin:0 0 6px}
+p,li{color:var(--muted)}
+strong{color:var(--text);font-weight:600}
+.lead{font-size:18px;color:#b7cad5}
+.stand{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;color:var(--muted)}
+address{font-style:normal;color:var(--text)}
+.panel{border:1px solid var(--line);background:linear-gradient(145deg,rgba(7,24,39,.88),rgba(3,12,22,.76));padding:20px;position:relative}
+.panel h2{border-top:0;padding-top:0;margin-top:0}
+.panel:before{content:"";position:absolute;left:0;top:0;width:2px;height:100%;background:linear-gradient(var(--gold),transparent,var(--cyan))}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border:1px solid var(--line);background:rgba(6,17,29,.7);color:var(--text);text-decoration:none;text-transform:uppercase;font:600 11px/1 system-ui,sans-serif;letter-spacing:.13em;cursor:pointer}
+.btn.primary{background:var(--cyan);border-color:var(--cyan);color:#001018;font-weight:800}
+.btn:hover{border-color:var(--cyan)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.note{font-size:14px}
+.status{min-height:1.6em;font-size:14px;color:var(--gold)}
+.status.error{color:var(--danger)}
+footer.site{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+footer.site a{margin-right:4px}
+
+/* Formulare */
+.form{display:grid;gap:18px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+label,legend{display:block;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--silver);margin-bottom:6px}
+.req{color:var(--gold)}
+input,select,textarea{width:100%;min-height:46px;padding:10px 12px;background:#03101c;color:var(--text);border:1px solid var(--line);border-radius:0;font:16px/1.4 system-ui,sans-serif}
+textarea{min-height:140px;resize:vertical}
+input:invalid:not(:placeholder-shown){border-color:var(--danger)}
+fieldset{border:1px solid var(--line);padding:14px 16px;margin:0}
+.checks{display:flex;flex-wrap:wrap;gap:10px 22px}
+.checks label{display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:15px;color:var(--text);margin:0}
+.checks input{width:18px;min-height:18px;accent-color:var(--cyan)}
+.hint{font-size:13px;color:var(--muted);margin:4px 0 0}
+@media (max-width:640px){.row{grid-template-columns:1fr}}

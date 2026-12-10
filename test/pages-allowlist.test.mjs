@@ -17,7 +17,7 @@ function stage(out) {
 }
 
 test('isPublicFile admits the public site and nothing else', () => {
-  for (const p of ['index.html', 'datenschutz.html', 'scripts.js', 'artist-profile.json',
+  for (const p of ['index.html', 'datenschutz.html', 'impressum.html', 'booking.html', 'scripts.js', 'artist-profile.json',
     'js/player-consent.js', 'website/provenance.json', 'visuals/djjessejay-binary/binary.js']) {
     assert.equal(isPublicFile(p), true, p);
   }
@@ -33,7 +33,8 @@ test('the staged Pages artifact holds the site and no repository internals', () 
   try {
     const r = stage(out);
     assert.equal(r.status, 0, r.stderr);
-    for (const p of ['index.html', '404.html', 'datenschutz.html', 'eu-ai-act.html', 'tailwind.css', 'js/player-consent.js',
+    for (const p of ['index.html', '404.html', 'datenschutz.html', 'impressum.html', 'booking.html', 'eu-ai-act.html', 'tailwind.css', 'js/player-consent.js',
+      'js/booking-mail.js', 'css/subpage.css', 'visuals/wellen/index.html', 'visuals/wellen/wellen.js',
       'website/provenance.json', 'presskit/ARCHIVE_CITATION_APPENDIX.html']) {
       assert.ok(existsSync(join(out, p)), `missing ${p}`);
     }

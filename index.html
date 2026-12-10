@@ -129,6 +129,16 @@
     .booking-lead .actions{margin-top:24px}
     /* Bio: DjJesseJay als 10 ASCII-Bytes, im Takt (124 BPM), dazu Build-Stempel aus /__wdjjj/health */
     .card.full{grid-column:span 12}
+    .card.quarter{grid-column:span 3}
+    .card .tag{display:block;color:var(--gold);font:10px ui-monospace,monospace;letter-spacing:.18em;text-transform:uppercase;margin-bottom:6px}
+    .mix-head{margin:36px 0 14px;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--silver)}
+    .chronik{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:14px}
+    .chronik li{display:grid;grid-template-columns:96px 1fr;gap:16px;color:var(--muted)}
+    .chronik b{color:var(--cyan);font:700 13px ui-monospace,monospace;letter-spacing:.08em}
+    .chronik strong{display:block;color:var(--text)}
+    .chronik small{color:var(--muted);font-size:12px}
+    @media(max-width:1020px){.card.quarter{grid-column:span 6}}
+    @media(max-width:820px){.card.quarter{grid-column:span 12}.chronik li{grid-template-columns:1fr;gap:2px}}
     .bin-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
     .bin-ctl{min-height:44px;padding:0 14px;border:1px solid var(--line);background:rgba(2,8,18,.6);color:var(--cyan);font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;cursor:pointer}
     .bin-ctl:hover{border-color:rgba(0,217,255,.6)}
@@ -194,7 +204,7 @@
       <span>DJ Jesse Jay<small>BLUE DIMENSION // 97.5</small></span>
     </a>
     <nav aria-label="Hauptnavigation">
-      <a href="#sound">Musik</a><a href="#bio">Geschichte</a><a href="#booking">Booking</a><a href="#visuals">Blue Dimension</a><a href="ivdj-supreme.html">iVDJ Lab</a>
+      <a href="#sound">Musik</a><a href="#bio">Geschichte</a><a href="#booking">Booking</a><a href="#visuals">Blue Dimension</a><a href="visuals/wellen/">Visual Lab</a><a href="ivdj-supreme.html">iVDJ Lab</a>
     </nav>
   </div>
 </header>
@@ -248,6 +258,13 @@
           <p class="sound-links"><a href="https://soundcloud.com/jessejay" rel="noopener noreferrer" target="_blank">Alle Sets auf SoundCloud</a></p>
         </article>
       </div>
+      <h3 class="mix-head" id="im-mix">Im Mix: vier Klangfarben</h3>
+      <div class="grid" aria-labelledby="im-mix">
+        <article class="card quarter"><span class="tag">Fundament</span><h3>Deep House</h3><p>Warmer Bass und sparsame Akkorde lassen Platz zwischen Kick und Hi-Hat.</p></article>
+        <article class="card quarter"><span class="tag">Textur</span><h3>Organic House</h3><p>Handpercussion und schwebende Flächen öffnen den Groove.</p></article>
+        <article class="card quarter"><span class="tag">Spannung</span><h3>Progressive House</h3><p>Über viele Takte wandert ein Motiv vom Hintergrund in die Mitte.</p></article>
+        <article class="card quarter"><span class="tag">Verdichtung</span><h3>Techno</h3><p>Eine kurze Bassfigur bleibt stehen, während Hats und Filter die Energie anheben.</p></article>
+      </div>
     </div>
   </section>
 
@@ -283,6 +300,14 @@
           <article class="card"><h3>Sound</h3><p>Progressive House, House, Techno, Deep House und verwandte elektronische Stile.</p></article>
           <article class="card"><h3>Radio</h3><p>Die dokumentierte Radio-Geschichte verbindet Galaxy Space Night mit der heutigen Blue-Dimension-Identität.</p></article>
           <article class="card"><h3>Archive</h3><p>Öffentliche Claims und Metadaten werden im Repository versioniert und mit Provenance-Informationen geführt.</p></article>
+          <article class="card full" aria-labelledby="chronik-title">
+            <h3 id="chronik-title">Galaxy Space Night bis Blue Dimension</h3>
+            <ol class="chronik">
+              <li><b>1997</b><span><strong>Vinyl in Zürich</strong>Start in der Zürcher Underground-Clubkultur. Vinyl prägt Auswahl und Mixing.</span></li>
+              <li><b>SEIT 2001</b><span><strong>Radio LoRa · Galaxy Space Night</strong>Verbindung mit Radio LoRa, historische Radio-Identität Galaxy Space Night. <small>Historische Eigenangabe, nicht unabhängig belegt.</small></span></li>
+              <li><b>HEUTE</b><span><strong>Blue Dimension</strong>Musik und audioreaktive Bilder teilen sich eine Bühne. 97.5 ist das grafische Motiv des Signals.</span></li>
+            </ol>
+          </article>
           <article class="card full bin-card" aria-labelledby="bin-title">
             <div class="bin-head">
               <div><div class="kicker">ASCII · 8 Bit · 10 Byte</div><h3 id="bin-title">DjJesseJay im Binärcode</h3></div>
@@ -305,6 +330,7 @@
       <div class="grid">
         <article class="card wide"><h3>Blue Dimension</h3><p>Deep Navy, Electric Cyan, Neon Blue, Metallic Silver und Golden Yellow bilden die visuelle Sprache für Signal, Radiowellen, Vinyl und audio-reaktive Strukturen.</p></article>
         <article class="card"><h3>Provenance</h3><p>Die Website folgt der Repository-Regel: Evidence → Canonical Profile → Structured Data → Website.</p></article>
+        <article class="card full"><h3>Visual Lab: Wellen im Takt</h3><p>Eigene Musik in bewegte Blue-Dimension-Wellen übersetzen. Audiodatei wählen, abspielen, die Wellen reagieren auf Bass, Mitten und Höhen. Die Datei bleibt auf deinem Gerät.</p><p class="sound-links"><a href="visuals/wellen/">Zum Visual Lab</a></p></article>
       </div>
       <article id="signalkonsole-demo" class="console-demo" aria-labelledby="console-demo-title">
         <p class="console-badge">ÖFFENTLICHE DEMO · FIKTIVE BEISPIELE</p>
@@ -338,7 +364,7 @@
         <article class="card wide booking-lead">
           <h3>Clubnight, Festival, Radio oder audiovisuelles Format?</h3>
           <p>Für Booking-Anfragen direkt Kontakt aufnehmen. Angaben zu Datum, Veranstaltungsort, Setdauer und gewünschter musikalischer Ausrichtung helfen bei der Abstimmung.</p>
-          <div class="actions"><a class="btn primary" href="mailto:info@djjessejay.ch?subject=Booking%20Anfrage%20%E2%80%94%20DJ%20Jesse%20Jay">Booking-Anfrage per E-Mail</a></div>
+          <div class="actions"><a class="btn primary" href="booking.html">Booking-Anfrage vorbereiten</a><a class="btn" href="mailto:info@djjessejay.ch?subject=Booking%20Anfrage%20%E2%80%94%20DJ%20Jesse%20Jay">Direkt per E-Mail</a></div>
         </article>
         <article class="card">
           <h3>Artist &amp; Sound</h3>
@@ -353,7 +379,7 @@
       <div class="section-head"><div><div class="kicker">06 // Legal</div><h2>Impressum</h2></div><span class="mono kicker">CH / UWG</span></div>
       <div class="grid">
         <article class="card wide"><h3>Angaben gemäss gesetzlicher Vorgaben</h3><p>Michael Fellner<br>Wallisellenstrasse 12<br>8600 Dübendorf<br>Schweiz</p></article>
-        <article class="card"><h3>Kontakt</h3><p>E-Mail: <a href="mailto:info@djjessejay.ch">info@djjessejay.ch</a></p></article>
+        <article class="card"><h3>Kontakt</h3><p>E-Mail: <a href="mailto:info@djjessejay.ch">info@djjessejay.ch</a></p><p class="sound-links"><a href="impressum.html">Vollständiges Impressum</a></p></article>
       </div>
     </div>
   </section>
@@ -362,7 +388,7 @@
 <footer>
   <div class="wrap foot">
     <span>DJ JESSE JAY — ZÜRICH — EST. 1997</span>
-    <span><a href="#booking">Booking</a> · <a href="#impressum">Impressum</a> · <a href="datenschutz.html">Datenschutz</a> · <a href="eu-ai-act.html">KI-Transparenz</a></span>
+    <span><a href="booking.html">Booking</a> · <a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a> · <a href="eu-ai-act.html">KI-Transparenz</a></span>
     <span class="mono">BLUE DIMENSION // SIGNAL 97.5</span>
   </div>
 <p><a href="presskit/ARCHIVE_CITATION_APPENDIX.html"><img src="assets/provenance-status.svg" width="250" height="28" alt="v9 provenance: NOT READY — Quellenprüfung und Archivbelege offen"></a></p>

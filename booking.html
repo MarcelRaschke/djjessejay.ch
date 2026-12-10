@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Booking — DJ Jesse Jay | Blue Dimension</title>
+  <meta name="description" content="DJ Jesse Jay buchen: Clubnacht, Festival, Radio oder audiovisuelles Format. Anfrage vorbereiten und im eigenen E-Mail-Programm senden.">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#020812">
+  <link rel="canonical" href="https://djjessejay.ch/booking.html">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/subpage.css">
+  <script src="js/booking-mail.js" defer></script>
+</head>
+<body>
+<main class="wrap">
+  <a class="back" href="./">← Zurück zu DJ Jesse Jay</a>
+  <p class="kicker">05 // Contact</p>
+  <h1>DJ Jesse Jay buchen</h1>
+  <p class="lead">Clubnacht, Festival, Radio oder audiovisuelles Format. Progressive House, Techno, Deep House und Organic House, vinylgeprägt, aus Zürich.</p>
+
+  <section class="panel" id="fallback" aria-labelledby="fallback-title">
+    <h2 id="fallback-title" class="kicker">Direkt per E-Mail</h2>
+    <p>Schreib an <a href="mailto:info@djjessejay.ch?subject=Booking-Anfrage%20%E2%80%94%20DJ%20Jesse%20Jay">info@djjessejay.ch</a> und nenne bitte Datum, Ort oder Venue, Art des Events, gewünschte Setdauer, musikalische Ausrichtung und die Technik vor Ort.</p>
+  </section>
+
+  <form class="form" id="booking-form" novalidate hidden>
+    <p class="note">Das Formular stellt deine Anfrage als E-Mail zusammen und öffnet sie in deinem E-Mail-Programm. Es wird nichts an diese Website übertragen. Gesendet wird erst, wenn du die E-Mail selbst abschickst. Pflichtfelder sind mit <span class="req">*</span> markiert.</p>
+
+    <div class="row">
+      <div><label for="b-name">Name <span class="req">*</span></label><input id="b-name" name="name" autocomplete="name" required maxlength="120" placeholder=" "></div>
+      <div><label for="b-org">Veranstalter oder Venue</label><input id="b-org" name="org" autocomplete="organization" maxlength="120" placeholder=" "></div>
+    </div>
+    <div class="row">
+      <div><label for="b-date">Datum <span class="req">*</span></label><input id="b-date" name="date" type="date" required></div>
+      <div><label for="b-place">Ort <span class="req">*</span></label><input id="b-place" name="place" required maxlength="120" placeholder=" "></div>
+    </div>
+    <div class="row">
+      <div>
+        <label for="b-type">Art des Events <span class="req">*</span></label>
+        <select id="b-type" name="type" required>
+          <option value="">Bitte wählen</option>
+          <option>Clubnacht</option>
+          <option>Festival oder Open Air</option>
+          <option>Radio oder Stream</option>
+          <option>Audiovisuelles Format</option>
+          <option>Private Feier</option>
+          <option>Firmenevent</option>
+          <option>Anderes</option>
+        </select>
+      </div>
+      <div>
+        <label for="b-length">Setdauer</label>
+        <select id="b-length" name="duration">
+          <option value="">Noch offen</option>
+          <option>1 Stunde</option>
+          <option>2 Stunden</option>
+          <option>3 Stunden</option>
+          <option>4 Stunden oder länger</option>
+          <option>Open to Close</option>
+        </select>
+      </div>
+    </div>
+
+    <fieldset>
+      <legend>Musikalische Ausrichtung</legend>
+      <div class="checks">
+        <label><input type="checkbox" name="style" value="Deep House"> Deep House</label>
+        <label><input type="checkbox" name="style" value="Organic House"> Organic House</label>
+        <label><input type="checkbox" name="style" value="Progressive House"> Progressive House</label>
+        <label><input type="checkbox" name="style" value="Techno"> Techno</label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Technik vor Ort</legend>
+      <div class="checks">
+        <label><input type="checkbox" name="tech" value="CDJ/XDJ"> CDJ/XDJ</label>
+        <label><input type="checkbox" name="tech" value="Plattenspieler"> Plattenspieler</label>
+        <label><input type="checkbox" name="tech" value="DJ-Mixer"> DJ-Mixer</label>
+        <label><input type="checkbox" name="tech" value="Noch unklar"> Noch unklar</label>
+      </div>
+    </fieldset>
+
+    <div class="row">
+      <div><label for="b-email">Deine E-Mail <span class="req">*</span></label><input id="b-email" name="email" type="email" autocomplete="email" required maxlength="160" placeholder=" "><p class="hint">Für die Antwort.</p></div>
+      <div><label for="b-budget">Budget oder Gage</label><input id="b-budget" name="budget" maxlength="80" placeholder=" "><p class="hint">Optional, in CHF oder EUR.</p></div>
+    </div>
+    <div><label for="b-msg">Nachricht</label><textarea id="b-msg" name="message" maxlength="1200" placeholder=" "></textarea></div>
+
+    <p class="status" id="booking-status" role="status"></p>
+    <div class="actions">
+      <button class="btn primary" type="submit">E-Mail vorbereiten</button>
+      <button class="btn" type="button" id="booking-copy">Text kopieren</button>
+    </div>
+    <p class="hint">Kein E-Mail-Programm eingerichtet? Mit „Text kopieren“ landet die Anfrage in der Zwischenablage. Füge sie dann in deinem Webmail an info@djjessejay.ch ein.</p>
+  </form>
+
+  <footer class="site"><a href="./">Startseite</a> · <a href="impressum.html">Impressum</a> · <a href="datenschutz.html#kontakt">Datenschutz</a> · <a href="eu-ai-act.html">KI-Transparenz</a></footer>
+</main>
+</body>
+</html>
