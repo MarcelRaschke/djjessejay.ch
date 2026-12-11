@@ -15,7 +15,8 @@ command that does not exist. Until the three settings below are corrected once
 in the dashboard, nothing deploys the Worker automatically — neither this
 workflow, which no longer deploys on push, nor Workers Builds. The emergency
 path (`deploy_with_token=true`) remains the only way to deploy until then, and
-it needs a valid token.
+it needs a valid token. The three settings are necessary but not sufficient on
+their own; see "Order of operations" below for the secrets that gate the upload.
 
 That failure mode is the reason. A hand-made API token with a TTL blocked every
 deploy from 2026-10-22 to at least 2026-11-05; the preflight reported
@@ -49,6 +50,77 @@ runs only on an explicit `workflow_dispatch`, never on push.
 The `verify` job checks the live edge; it does not gate the deploy. On a push it
 races Workers Builds and may still observe the previous Worker. The steady state
 is covered by the daily `Live Site Smoke`.
+
+## Order of operations
+
+The dashboard correction on its own still produces a failing build.
+`infra/cloudflare/wrangler.toml` declares:
+
+```toml
+[secrets]
+required = ["API_ORIGIN_HOST", "ORIGIN_ACCESS_CLIENT_ID", "ORIGIN_ACCESS_CLIENT_SECRET"]
+```
+
+Wrangler refuses the upload while any of the three is unset, so the secrets come
+first and the dashboard fields second:
+
+1. `cd infra/cloudflare && npx wrangler secret put API_ORIGIN_HOST`, value
+   `origin.djjessejay.ch`. Never the apex or `www`;
+   `ORIGIN-PROTECTION-DEPLOYMENT.md` rules both out. The value is stored as a
+   secret rather than under `[vars]` on purpose: a deploy deletes every
+   plain-text variable, which is how the previous value was erased to `""`.
+2. `npx wrangler secret put ORIGIN_ACCESS_CLIENT_ID` and
+   `npx wrangler secret put ORIGIN_ACCESS_CLIENT_SECRET`, both from
+   Zero Trust > Access > Service Auth.
+3. Set the three Workers Builds fields from the table above.
+4. Push to `main`, or Retry under Workers & Pages > `wdjjj` > Deployments.
+5. Verify the edge, see below.
+
+Steps 1 and 2 need an authenticated Wrangler (`wrangler login`, or
+`CLOUDFLARE_API_TOKEN` in the environment). They cannot be performed from this
+repository, and a pull request cannot perform them.
+
+### Pre-flight without a credential
+
+The deploy command is not what fails. From `infra/cloudflare`:
+
+```bash
+npx wrangler@4.160.1 deploy --dry-run
+```
+
+bundles the Worker and resolves every binding without touching the account:
+
+```text
+Total Upload: 18.08 KiB / gzip: 5.77 KiB
+env.DB (event-datamining)                   D1 Database
+env.CF_VERSION_METADATA                     Worker Version Metadata
+env.ORIGIN_HOST ("marcelraschke.github.io")  Environment Variable
+env.ORIGIN_PREFIX ("/djjessejay.ch")         Environment Variable
+env.API_ORIGIN_SCHEME ("https")              Environment Variable
+```
+
+A failure here is a configuration defect in `wrangler.toml`. A success here
+leaves only the dashboard fields and the three secrets as blockers.
+
+### Post-deploy verification
+
+`scripts/verify-live-edge.sh` is the single source of live assertions;
+`deploy-wdjjj.yml` (job `verify`) and the daily `Live Site Smoke` both call it.
+All six have to pass. On 2026-11-24 five did, and one did not:
+
+```text
+== WWW redirects to apex ==
+www location: (keine) (erwartet https://djjessejay.ch/)
+   -> FEHLGESCHLAGEN: WWW redirects to apex
+```
+
+That output is the drift detector working, not a flake. A `www` request that
+returns the apex document with 200 instead of a 301 can only come from a Worker
+whose cache lookup runs before its hostname check; in `wdjjj.js` the hostname
+check is line 350 and the cache lookup is the line 399 cache key construction,
+so the deployed Worker is older than `main` whenever those two disagree.
+Redirecting `www` is a Worker-deployment concern, not an origin one: the origin
+cannot see the hostname.
 
 ## Problem and behavior
 
