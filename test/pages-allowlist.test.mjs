@@ -18,7 +18,8 @@ function stage(out) {
 
 test('isPublicFile admits the public site and nothing else', () => {
   for (const p of ['index.html', 'datenschutz.html', 'scripts.js', 'artist-profile.json',
-    'js/player-consent.js', 'website/provenance.json', 'visuals/djjessejay-binary/binary.js']) {
+    'js/player-consent.js', 'website/provenance.json', 'visuals/djjessejay-binary/binary.js',
+    'visuals/hello-world-tetsuo/hello-world.js']) {
     assert.equal(isPublicFile(p), true, p);
   }
   for (const p of ['server.js', 'package.json', 'package-lock.json', 'CLAUDE.md', '.env.example',
