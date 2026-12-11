@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Added
+- `visuals/hello-world-tetsuo/`: Lyric-Experience zu Tetsuo — hello, world (v3.0) als eigene Visual-Seite mit Kapitel- und Transkript-Navigation, lokal ladbarer Audio-/Videodatei und Canvas-/WebGL2-/WebGPU-Darstellung. CSS und JS liegen als `hello-world.css`/`hello-world.js` extern vor (strikte Site-CSP, kein Inline-Code); ONNX Runtime Web wird nur aus einem lokalen `ort/`-Bundle geladen, kein CDN.
 - Audioreaktive Hero-Schicht auf der V2-Startseite: Blue-Dimension-Referenz-Visual als dekorative Hintergrundebene mit subtiler Idle-Animation, optionalem lokalem Mikrofon-Mitschnitt (Web Audio AnalyserNode, keine Aufnahme, keine Datenübertragung) und `window.BDSNHero`-Brücke für die geplante WebGPU-Pipeline (`js/bdsn-hero.js`, `assets/blue-dimension-reference-visual.svg`).
 
 ### Provenance

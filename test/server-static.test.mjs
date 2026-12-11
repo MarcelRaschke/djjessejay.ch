@@ -100,8 +100,10 @@ test('root-level scripts and JSON stay blocked, public trees keep their assets',
 });
 
 test('a nested public directory without trailing slash redirects to its index', async () => {
-  const r = await get('/visuals/blue-dimension-21600');
-  assert.equal(r.status, 301);
-  assert.equal(r.location, '/visuals/blue-dimension-21600/');
-  assert.equal((await get('/visuals/blue-dimension-21600/')).status, 200);
+  for (const dir of ['/visuals/blue-dimension-21600', '/visuals/hello-world-tetsuo']) {
+    const r = await get(dir);
+    assert.equal(r.status, 301, dir);
+    assert.equal(r.location, `${dir}/`);
+    assert.equal((await get(`${dir}/`)).status, 200, dir);
+  }
 });
