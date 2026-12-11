@@ -11,6 +11,7 @@ All notable changes to this project will be documented in this file.
 - Prepare v9 source registry, honest archive-status JSON, aligned citation appendix with public HTML, and derived assertion graph. Add draft-only packaging with ZIP hash/size verification and shared CI/deployment bundle checks plus isolated Neo4j import/readback; independent archive receipts and human review remain pending.
 
 ### Changed
+- V3-Startseite nach Booking-first-Brief neu aufgebaut (`index.html`): DE/IT/FR/EN-Sprachumschaltung, Booking-Fit-Band, Positioning/Sound Profile/Format Range/Proof Points, Zürcher Referenzraum, Blue Dimension als Vertrauensbeleg (Radio Value, Listening Paths), Theme-Toggle, EPK/Archiv-Navigation. Consent-gated SoundCloud-Player, Schema.org-Metadaten und Impressum bleiben erhalten.
 - Bot-Schutz des Kontaktformulars von Google reCAPTCHA v3 auf Cloudflare Turnstile umgestellt (`lib/turnstile.js`, `TURNSTILE_SECRET_KEY`, Repository-Variable `TURNSTILE_SITE_KEY`). Prüfung fail closed inklusive Hostname und Action; keine Google-Cookies mehr.
 - `/api/contact` schreibt Name und E-Mail nicht mehr ins Erfolgs-Log.
 - `workers/pgp-directory`: Wildcard-CORS auf die Public-Key-Antworten (`/pgp.txt`, `/cy8er.djjessejay.ch.asc`) beschränkt; JSON-Endpunkte (`/`, `/health`, Fehler) antworten ohne `Access-Control-Allow-Origin`.
