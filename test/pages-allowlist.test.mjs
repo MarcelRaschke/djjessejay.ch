@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
@@ -17,7 +17,7 @@ function stage(out) {
 }
 
 test('isPublicFile admits the public site and nothing else', () => {
-  for (const p of ['index.html', 'datenschutz.html', 'scripts.js', 'artist-profile.json',
+  for (const p of ['index.html', 'datenschutz.html', 'scripts.js', 'artist-profile.json', 'robots.txt', 'sitemap.xml',
     'js/player-consent.js', 'website/provenance.json', 'visuals/djjessejay-binary/binary.js']) {
     assert.equal(isPublicFile(p), true, p);
   }
@@ -33,14 +33,33 @@ test('the staged Pages artifact holds the site and no repository internals', () 
   try {
     const r = stage(out);
     assert.equal(r.status, 0, r.stderr);
-    for (const p of ['index.html', '404.html', 'datenschutz.html', 'eu-ai-act.html', 'tailwind.css', 'js/player-consent.js',
-      'website/provenance.json', 'presskit/ARCHIVE_CITATION_APPENDIX.html']) {
+    for (const p of ['index.html', '404.html', 'datenschutz.html', 'eu-ai-act.html', 'tailwind.css', 'robots.txt', 'sitemap.xml',
+      'js/player-consent.js', 'website/provenance.json', 'presskit/ARCHIVE_CITATION_APPENDIX.html']) {
       assert.ok(existsSync(join(out, p)), `missing ${p}`);
     }
     for (const p of ['server.js', 'package.json', 'package-lock.json', 'CLAUDE.md', 'README.md',
       '.env.example', 'docs', 'node_modules', '.github', 'test', 'honeypot', 'index-legacy.html',
       'presskit/README.md']) {
       assert.ok(!existsSync(join(out, p)), `leaked ${p}`);
+    }
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
+});
+
+test('the sitemap advertises only pages the Pages artifact actually holds', () => {
+  const out = mkdtempSync(join(tmpdir(), 'pages-site-'));
+  try {
+    const r = stage(out);
+    assert.equal(r.status, 0, r.stderr);
+    const xml = readFileSync(join(root, 'sitemap.xml'), 'utf8');
+    const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+    assert.ok(locs.length > 0, 'sitemap lists no URL');
+    assert.equal(new Set(locs).size, locs.length, 'sitemap repeats a URL');
+    for (const loc of locs) {
+      assert.match(loc, /^https:\/\/djjessejay\.ch\//, loc);
+      const path = loc.slice('https://djjessejay.ch/'.length) || 'index.html';
+      assert.ok(existsSync(join(out, path)), `sitemap lists ${loc} but the artifact has no ${path}`);
     }
   } finally {
     rmSync(out, { recursive: true, force: true });
