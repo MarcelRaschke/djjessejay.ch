@@ -18,6 +18,7 @@ All notable changes to this project will be documented in this file.
 - `honeypot/honeypot-middleware.js` nutzt SHA-256 statt SHA-1 für den Pfad-Fingerprint.
 
 ### Fixed
+- `sitemap.xml` ergänzt: `robots.txt` verweist seit jeher auf `https://djjessejay.ch/sitemap.xml`, die URL antwortete live mit 404. Die Datei ist über `lib/public-site.js` im Pages-Artefakt freigegeben, `.gitignore` nimmt sie von der `*.xml`-Sperre aus.
 - Add Pages artifact download/readback and commit-bound public v9 checks, use the shared public allowlist for dist, and integrate an honest NOT_READY provenance badge; retain unresolved source and RC holds. Restore the prior pinned Pages uploader as a recovery candidate.
 - Verify Neo4j snapshot metadata with scalar count queries instead of parsing Cypher plain output as CSV; retain duplicate and inventory checks.
 - CSP von `index-legacy.html` erlaubt `connect-src 'self'`; der Formular-Versand an `/api/contact` war bisher vom Browser blockiert.
