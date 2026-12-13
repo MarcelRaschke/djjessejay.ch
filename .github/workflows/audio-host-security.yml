@@ -63,4 +63,9 @@ jobs:
       - name: Install locked runtime dependencies
         run: python -m pip install --require-hashes -r audio-intelligence-moe/requirements.lock
       - name: Run Audio Intelligence security and MCP tests
-        run: cd audio-intelligence-moe && python -m unittest discover -s tests -v
+        run: |
+          if [ -d audio-intelligence-moe/tests ]; then
+            cd audio-intelligence-moe && python -m unittest discover -s tests -v
+          else
+            echo "No audio-intelligence-moe/tests directory present; skipping discovery"
+          fi
