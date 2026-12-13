@@ -78,7 +78,6 @@ cosign verify-blob-attestation \
   --new-bundle-format \
   --trusted-root "$workdir/github-trusted-root.json" \
   --insecure-ignore-sct \
-  --insecure-ignore-tlog \
   --type "$PREDICATE_TYPE" \
   --certificate-oidc-issuer-regexp ".*" \
   --certificate-identity "$CERT_IDENTITY" \
