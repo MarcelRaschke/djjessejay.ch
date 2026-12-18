@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Visual Lab: Wellen im Takt — DJ Jesse Jay | Blue Dimension</title>
+  <meta name="description" content="Audioreaktiver Visualizer von DJ Jesse Jay: eigene Audiodatei wählen, die Blue-Dimension-Wellen reagieren auf Bass, Mitten und Höhen. Die Datei bleibt auf dem Gerät.">
+  <meta name="theme-color" content="#020812">
+  <link rel="canonical" href="https://djjessejay.ch/visuals/wellen/">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../css/subpage.css">
+  <link rel="stylesheet" href="wellen.css">
+  <script src="wellen.js" defer></script>
+</head>
+<body>
+<main class="wrap wide">
+  <a class="back" href="../../">← Zurück zu DJ Jesse Jay</a>
+  <p class="kicker">Blue Dimension // Visual Lab</p>
+  <h1>Wellen im Takt</h1>
+  <p class="lead">Wähle eine eigene Audiodatei und starte die Wiedergabe. Die Wellen reagieren auf Bass, Mitten und Höhen. Die Datei bleibt auf deinem Gerät: Sie wird im Browser abgespielt und analysiert und nirgendwohin übertragen.</p>
+
+  <section class="lab" aria-labelledby="lab-title">
+    <h2 id="lab-title" class="visually-hidden">Visualizer</h2>
+    <div class="stage" id="stage">
+      <canvas id="wave" role="img" aria-label="Audioreaktive Wellen in Cyan mit goldenen Akzenten auf dunkelblauem Grund"></canvas>
+      <p class="stage-readout" id="readout" aria-hidden="true">IDLE · 124 BPM</p>
+    </div>
+
+    <div class="controls" id="controls" hidden>
+      <div class="control-file">
+        <input class="visually-hidden" id="file" type="file" accept="audio/*">
+        <label class="btn primary" for="file">Audiodatei wählen</label>
+        <span class="file-name" id="file-name">keine Datei gewählt</span>
+      </div>
+      <audio id="audio" controls preload="metadata"></audio>
+      <div class="control-row">
+        <label for="mode">Ansicht</label>
+        <select id="mode">
+          <option value="wellen">Wellen</option>
+          <option value="spektrum">Spektrum</option>
+          <option value="ring">Signalring</option>
+        </select>
+        <button class="btn" type="button" id="freeze" aria-pressed="false">Bild anhalten</button>
+        <button class="btn" type="button" id="fullscreen">Vollbild</button>
+      </div>
+      <p class="status" id="status" role="status"></p>
+    </div>
+    <noscript><p class="note">Der Visualizer braucht JavaScript. Ohne JavaScript werden keine Daten verarbeitet.</p></noscript>
+  </section>
+
+  <section aria-labelledby="how-title">
+    <h2 id="how-title">So funktioniert es</h2>
+    <ul>
+      <li>Der Browser zerlegt das Signal mit der Web Audio API in Frequenzbänder. Bass färbt die Wellen golden, Mitten und Höhen steuern Amplitude und Glanz.</li>
+      <li>Ohne Datei läuft eine ruhige Leerlauf-Animation bei 124 BPM. Mit „Bild anhalten“ friert das Bild ein, die Musik läuft weiter.</li>
+      <li>Bei reduzierter Bewegung in den Systemeinstellungen bleibt das Bild ohne Wiedergabe stehen.</li>
+      <li>Unterstützt werden die Formate, die dein Browser abspielen kann, meist MP3, AAC, WAV, FLAC und Ogg.</li>
+    </ul>
+  </section>
+
+  <footer class="site">
+    <a href="../../">Startseite</a> · <a href="../../booking.html">Booking</a> · <a href="../../impressum.html">Impressum</a> · <a href="../../datenschutz.html#visualizer">Datenschutz</a>
+  </footer>
+</main>
+</body>
+</html>

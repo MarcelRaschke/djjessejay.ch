@@ -137,10 +137,24 @@ jobs:
           retention-days: 7
 
       - name: Verify uploaded Pages artifact
+        id: verified_pages
         env:
           GH_TOKEN: ${{ github.token }}
           PAGES_ARTIFACT_ID: ${{ steps.pages_upload.outputs.artifact_id }}
-        run: python3 scripts/check-pages-upload.py _site
+        run: |
+          mkdir -p "$RUNNER_TEMP/edge-evidence"
+          python3 scripts/check-pages-upload.py _site --save-zip "$RUNNER_TEMP/pages.zip"
+
+      - name: Prepare commit-bound Edge policy candidate
+        env:
+          ARTIFACT_ID: ${{ steps.pages_upload.outputs.artifact_id }}
+          ARTIFACT_DIGEST: ${{ steps.verified_pages.outputs.artifact_digest }}
+        run: |
+          python3 scripts/edge_provenance.py \
+             --zip "$RUNNER_TEMP/pages.zip" --digest "$ARTIFACT_DIGEST" \
+             --commit "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID" --artifact-id "$ARTIFACT_ID" \
+             --candidate "$RUNNER_TEMP/edge-evidence/policy.json" \
+             --report "$RUNNER_TEMP/edge-evidence/report.json" --prepare-only
 
       - name: Deploy to GitHub Pages
         id: deployment
@@ -161,16 +175,37 @@ jobs:
 
       - name: Verify deployed v9 content
         timeout-minutes: 16
+        env:
+          ARTIFACT_ID: ${{ steps.pages_upload.outputs.artifact_id }}
+          ARTIFACT_DIGEST: ${{ steps.verified_pages.outputs.artifact_digest }}
         run: |
-          # Cache lifetime is 10 minutes without a purge. Test visitor URLs.
+          # Retry propagation/transport only. A policy candidate cannot authorize
+          # transformed bytes; use the separate read-only acceptance workflow.
           for i in $(seq 1 78); do
-            if python3 scripts/check-public-provenance.py _site --live-url https://djjessejay.ch; then
-              exit 0
-            fi
-            sleep 10
+            rc=0
+            python3 scripts/edge_provenance.py \
+               --zip "$RUNNER_TEMP/pages.zip" --digest "$ARTIFACT_DIGEST" \
+               --commit "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID" --artifact-id "$ARTIFACT_ID" \
+               --candidate "$RUNNER_TEMP/edge-evidence/policy.json" \
+               --report "$RUNNER_TEMP/edge-evidence/report.json" || rc=$?
+            case "$rc" in
+              0) exit 0 ;;
+              3) echo "::error::Edge bytes reconstructed; detached policy signature required"; exit 3 ;;
+              75) sleep 10 ;;
+              *) exit "$rc" ;;
+            esac
           done
-          echo "::error::Public v9 bytes do not match the deployed commit"
+          echo "::error::Public deployment did not propagate within the time limit"
           exit 1
+
+      - name: Upload Edge verification evidence
+        if: always() && steps.verified_pages.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: edge-provenance-evidence
+          path: ${{ runner.temp }}/edge-evidence/
+          retention-days: 7
+          if-no-files-found: error
 
       - name: Verify canonical host and WWW redirect
         run: ./scripts/verify-live-edge.sh

@@ -39,6 +39,7 @@ def verify(data, site):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('site', type=Path)
+    parser.add_argument('--save-zip', type=Path)
     args = parser.parse_args()
     repo = os.environ['GITHUB_REPOSITORY']
     run = os.environ['GITHUB_RUN_ID']
@@ -81,7 +82,15 @@ def main():
         raise ValueError('artifact download size mismatch')
     if meta.get('digest') != 'sha256:' + digest:
         raise ValueError('artifact download digest mismatch or absent')
+    if meta['workflow_run']['head_sha'] != os.environ['GITHUB_SHA']:
+        raise ValueError('artifact source commit mismatch')
     count = verify(data, args.site)
+    if args.save_zip:
+        args.save_zip.write_bytes(data)
+    output = os.environ.get('GITHUB_OUTPUT')
+    if output:
+        with open(output, 'a') as result:
+            result.write(f'artifact_digest={digest}\n')
     print(f'PASS: artifact {artifact_id}; {count} files; SHA256 {digest}')
     summary = os.environ.get('GITHUB_STEP_SUMMARY')
     if summary:
