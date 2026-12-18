@@ -10,6 +10,7 @@ All notable changes to this project will be documented in this file.
 - Startseite: Karten „Im Mix: vier Klangfarben“, Chronik 1997 / seit 2001 (als historische Eigenangabe gekennzeichnet) / heute, Teaser und Navigationseintrag Visual Lab.
 - Datenschutzerklärung: Abschnitte `#booking-formular` und `#visualizer`, Stand 10. Dezember 2026.
 - `test/subpages.test.mjs`: CSP-, Netzwerk-, Pflichtangaben- und Provenance-Guards für die neuen Seiten.
+- `visuals/hello-world-tetsuo/`: Lyric-Experience zu Tetsuo — hello, world (v3.0) als eigene Visual-Seite mit Kapitel- und Transkript-Navigation, lokal ladbarer Audio-/Videodatei und Canvas-/WebGL2-/WebGPU-Darstellung. CSS und JS liegen als `hello-world.css`/`hello-world.js` extern vor (strikte Site-CSP, kein Inline-Code); ONNX Runtime Web wird nur aus einem lokalen `ort/`-Bundle geladen, kein CDN.
 - Audioreaktive Hero-Schicht auf der V2-Startseite: Blue-Dimension-Referenz-Visual als dekorative Hintergrundebene mit subtiler Idle-Animation, optionalem lokalem Mikrofon-Mitschnitt (Web Audio AnalyserNode, keine Aufnahme, keine Datenübertragung) und `window.BDSNHero`-Brücke für die geplante WebGPU-Pipeline (`js/bdsn-hero.js`, `assets/blue-dimension-reference-visual.svg`).
 
 ### Provenance
@@ -22,7 +23,11 @@ All notable changes to this project will be documented in this file.
 - `render-farm/render-farm-master.js` bindet standardmäßig `127.0.0.1` statt `0.0.0.0`; LAN-Exposure nur noch explizit über `RENDER_BIND_HOST=0.0.0.0`.
 - `honeypot/honeypot-middleware.js` nutzt SHA-256 statt SHA-1 für den Pfad-Fingerprint.
 
+### Removed
+- `.github/workflows/quickshare_deploy.yml` (Sentinel-Core / QuickShare): der Workflow ist seit seiner Einführung in keinem Lauf gestartet, weil er nicht auf Commit-SHAs gepinnte Actions nutzt, die das Repository sperrt. Zusätzlich verweist er auf eine nicht offizielle Action (`actions/artifacts`) und eine ungültige GCP-Region.
+
 ### Fixed
+- `sitemap.xml` ergänzt: `robots.txt` verweist seit jeher auf `https://djjessejay.ch/sitemap.xml`, die URL antwortete live mit 404. Die Datei ist über `lib/public-site.js` im Pages-Artefakt freigegeben, `.gitignore` nimmt sie von der `*.xml`-Sperre aus.
 - Add Pages artifact download/readback and commit-bound public v9 checks, use the shared public allowlist for dist, and integrate an honest NOT_READY provenance badge; retain unresolved source and RC holds. Restore the prior pinned Pages uploader as a recovery candidate.
 - Verify Neo4j snapshot metadata with scalar count queries instead of parsing Cypher plain output as CSV; retain duplicate and inventory checks.
 - CSP von `index-legacy.html` erlaubt `connect-src 'self'`; der Formular-Versand an `/api/contact` war bisher vom Browser blockiert.

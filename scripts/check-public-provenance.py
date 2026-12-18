@@ -78,7 +78,7 @@ def check_live(manifest, base):
     for entry in manifest['files']:
         paths = [entry['path']]
         if entry['path'] == 'index.html':
-            paths.append('')  # The Worker caches / separately from /index.html.
+            paths.append('')  # Worker caches / separately from /index.html.
         for path in paths:
             data = fetch(path)
             if len(data) != entry['size'] or digest(data) != entry['sha256']:
