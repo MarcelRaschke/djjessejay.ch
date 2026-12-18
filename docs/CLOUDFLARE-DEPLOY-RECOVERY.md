@@ -18,6 +18,11 @@ path (`deploy_with_token=true`) remains the only way to deploy until then, and
 it needs a valid token. The three settings are necessary but not sufficient on
 their own; see "Order of operations" below for the secrets that gate the upload.
 
+On 2026-12-18 the Worker was deployed from `main` by hand, with no stored token,
+through the path in "Deploy from a phone, without a token" below. That put the
+current code live. It did not touch the Workers Builds settings, so the
+paragraph above still holds.
+
 That failure mode is the reason. A hand-made API token with a TTL blocked every
 deploy from 2026-10-22 to at least 2026-11-05; the preflight reported
 `tokenStatus: "expired"`, `writePermissionVerified: false` on each run. It was
@@ -77,8 +82,10 @@ first and the dashboard fields second:
 5. Verify the edge, see below.
 
 Steps 1 and 2 need an authenticated Wrangler (`wrangler login`, or
-`CLOUDFLARE_API_TOKEN` in the environment). They cannot be performed from this
-repository, and a pull request cannot perform them.
+`CLOUDFLARE_API_TOKEN` in the environment). `wrangler login --device` needs no
+token and works from a phone; see "Deploy from a phone, without a token". They
+cannot be performed from this repository, and a pull request cannot perform
+them.
 
 ### Pre-flight without a credential
 
@@ -114,49 +121,116 @@ www location: (keine) (erwartet https://djjessejay.ch/)
    -> FEHLGESCHLAGEN: WWW redirects to apex
 ```
 
-That output is a real defect. Which layer causes it is not yet established.
-Measured on 2026-12-18:
+That output was a real defect. It is fixed as of 2026-12-18; the cause was never
+pinned down. Measured before the fix (active version
+`62d80d07-b607-412d-8e5a-308ab3c0580c`, per
+`release/V9_ACCEPTANCE_REVIEW_2026-12-03.md`):
 
-- The plain `https://www.djjessejay.ch/` returns 200 with `cf-cache-status: HIT`.
-  So do `/robots.txt`, `/sitemap.xml` and `/404.html`.
-- The cache entry is shared with the apex, and the query string does not
+- The plain `https://www.djjessejay.ch/` returned 200 with
+  `cf-cache-status: HIT`. So did `/robots.txt`, `/sitemap.xml` and `/404.html`.
+- The cache entry was shared with the apex, and the query string did not
   separate them. `https://djjessejay.ch/?probe=<n>` (MISS) followed by
-  `https://www.djjessejay.ch/?probe=<n>` returns a 200 HIT. A `www` URL that
-  nothing has cached yet returns the expected 301, because the Worker runs on a
+  `https://www.djjessejay.ch/?probe=<n>` returned a 200 HIT. A `www` URL that
+  nothing had cached yet returned the expected 301, because the Worker ran on a
   miss.
-- Responses carry `x-proxy-cache: MISS`, also on a HIT. The script returned for
-  `wdjjj` by the Cloudflare API does not set that header, and neither does
-  `wdjjj.js` on `main`. A version that does exists only on the branch
-  `fix/worker-cache-resilience` (PR #190, closed without merge). The script that
-  serves traffic may therefore differ from the one the API returned. That was
-  not verified.
 
-Two explanations fit, and neither is confirmed:
+Two explanations fitted, and neither was confirmed:
 
-1. The active version has Workers Cache turned on (`cache.enabled`, stored per
-   Worker version). That cache sits in front of the Worker, its key ignores the
-   host, and zone Cache Rules do not affect it. `wrangler.toml` has no `[cache]`
-   block, on `main` or on that branch.
-2. The active version is an older script whose cache lookup runs before its
-   hostname check. This file gave that explanation on 2026-11-24.
+1. That version had Workers Cache turned on (`cache.enabled`, stored per Worker
+   version). That cache sits in front of the Worker, its key ignores the host,
+   and zone Cache Rules do not affect it. `wrangler.toml` has no `[cache]`
+   block.
+2. That version was an older script whose cache lookup ran before its hostname
+   check. This file gave that explanation on 2026-11-24.
 
-To decide, open Workers & Pages, then `wdjjj`, then Deployments in the
-Cloudflare dashboard. Read the active version ID (`release/V9_ACCEPTANCE_REVIEW_2026-12-03.md`
-records `62d80d07-b607-412d-8e5a-308ab3c0580c`), its settings and its code. The
-cache analytics are on the Metrics page. Zone Cache Rules and Transform Rules are
-an unlikely cause, because a Worker runs before them.
+The deploy replaced the version before either could be checked. If the
+dashboard still lists it under the Worker's versions, its settings and code
+decide between the two. Zone Cache Rules sit behind a Worker route and cannot
+answer a request before the Worker runs.
 
-The assertion passes only while nothing is cached for the requested path. That is
-why `Live Site Smoke` was green once, on 2026-11-23, and red on almost every
-other run.
+Measured on 2026-12-18 after deploying `main` (`b0ccf8e`) as Worker version
+`e896901a-5f36-4cf3-8aee-9af8b3df67b1`, uploaded 03:48 UTC. The next section
+describes how:
 
-The script the API returned is older than `main` (health payload, Access service
-token, D1 analytics). Deploying `main` replaces the active version and is the
-likely fix under both explanations; confirm it with `scripts/verify-live-edge.sh`
-afterwards. The emergency token path cannot do that today: the diagnose-only run
-on 2026-12-18 (run 50209817741) got HTTP 401 with error code 1000 from both
-token-verification endpoints, so `CLOUDFLARE_API_TOKEN` has to be replaced first,
-or Workers Builds repaired as described above.
+- `https://www.djjessejay.ch/` and `https://www.djjessejay.ch/?probe=<n>` return
+  301 with `location` on the apex, query string kept.
+- The apex returns 200, and `/__wdjjj/health` reports the new version.
+- `scripts/verify-live-edge.sh` passes all six assertions, and `Live Site Smoke`
+  dispatched on `main` (run 50220706044) succeeded.
+
+`x-proxy-cache: MISS` is still on live responses, on HITs as well, and the
+deployed code does not set it. The script the API returned after the deploy has
+no occurrence of it, and neither has `wdjjj.js` on `main`. It is added outside
+the Worker code, most likely by a zone-level response-header rule. That was not
+checked in the dashboard. It is a fixed label, not evidence that a cache layer
+of the Worker ran.
+
+`/api/*` is not healthy. It answers 530 with Cloudflare Tunnel error 1033 for
+`origin.djjessejay.ch`. That suggests the Worker's service token now passes
+Access, and that no `cloudflared` connector is attached to the tunnel (step 5 of
+`ORIGIN-PROTECTION-DEPLOYMENT.md`). Before the deploy the same request got a 403
+from Access. `Live Site Smoke` does not see this: its API assertion only checks
+that `DELETE /api/health` is refused with 405, which the Worker does before it
+contacts the origin.
+
+## Deploy from a phone, without a token
+
+Wrangler does not start on Termux itself. It loads `workerd` at startup, for
+every command including `login`, and `workerd` rejects Android:
+
+```text
+Error: Unsupported platform: android arm64 LE
+```
+
+Inside a Debian guest of `proot-distro` Node reports `linux`, and the deploy
+works. It ran this way on 2026-12-18 (arm64 phone, Termux, `proot-distro`
+Debian) and replaced the active version with `main`. No API token is involved.
+`wrangler login --device` uses OAuth device authorization (Wrangler 4.119.0 or
+later), prints a URL and a code to approve in the phone's browser, and needs no
+localhost callback.
+
+Pitfalls met on the way:
+
+- **Node.** Wrangler 4.160.1 needs Node 22.12 or later, and Debian's packages are
+  older. Install the `linux-arm64` tarball from nodejs.org and check it against
+  `SHASUMS256.txt`.
+- **PATH.** The Termux `node` (platform `android`) can be on the guest's PATH. Set
+  `PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin` and check that
+  `command -v node` prints `/usr/local/bin/node`. Otherwise the error above
+  appears even inside proot.
+- **`workerd` package.** In an `npx` run npm did not install the optional
+  `@cloudflare/workerd-linux-arm64`, and Wrangler stopped with `The package
+  "@cloudflare/workerd-linux-arm64" could not be found`. Why was not diagnosed.
+  Installing it explicitly next to Wrangler worked. Its version has to equal the
+  `workerd` that Wrangler depends on (`npm view wrangler@<version>
+  dependencies.workerd`; 1.20261110.1 for 4.160.1). The package is 162 MB
+  unpacked, so check the free space.
+- **Secrets.** `[secrets] required` makes the upload fail while any of the three
+  is missing. Set only the missing ones, before `deploy`; `secret list` prints
+  names, not values.
+
+Inside the guest:
+
+```bash
+export PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+mkdir -p ~/wr && cd ~/wr && npm init -y
+npm install wrangler@4.160.1 @cloudflare/workerd-linux-arm64@1.20261110.1
+git clone --depth 1 https://github.com/MarcelRaschke/djjessejay.ch
+cd djjessejay.ch/infra/cloudflare
+export CLOUDFLARE_ACCOUNT_ID=<account id>   # public fallback in deploy-wdjjj.yml
+W=~/wr/node_modules/.bin/wrangler
+$W login --device --browser=false           # approve the printed code on the phone
+$W secret list
+printf '%s' origin.djjessejay.ch | $W secret put API_ORIGIN_HOST   # only if missing
+$W secret put ORIGIN_ACCESS_CLIENT_ID       # only if missing, prompts for the value
+$W secret put ORIGIN_ACCESS_CLIENT_SECRET   # only if missing, prompts for the value
+$W deploy
+(cd ../.. && bash scripts/verify-live-edge.sh)
+$W logout
+```
+
+Afterwards remove `~/wr` (about 200 MB). The OAuth login covers Wrangler's
+default scopes for the whole account, so log out when done.
 
 ## Problem and behavior
 
