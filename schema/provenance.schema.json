@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://djjessejay.ch/schema/provenance.schema.json",
+  "title": "provenance.json 1.3.x",
+  "type": "object",
+  "required": ["schemaVersion","subject","generatedAt","repositoryRole","identity","policy","governance","claims","knownConflicts","releaseTarget","sources"],
+  "properties": {
+    "schemaVersion": {"type":"string","pattern":"^1\\.3\\.\\d+$"},
+    "generatedAt": {"$ref":"#/$defs/date"},
+    "subject": {"type":"object","required":["id","name"],"properties":{"id":{"type":"string","format":"uri"},"name":{"type":"string"}}},
+    "releaseTarget": {"type":"object","required":["version","tag","status","baselineCommit"],
+      "properties":{"status":{"enum":["NOT_READY","READY"]},"baselineCommit":{"type":"string","pattern":"^[0-9a-f]{40}$"}}},
+    "claims": {"type":"array","minItems":1,"items":{"$ref":"#/$defs/claim"}},
+    "sources": {"type":"array","minItems":1,"items":{"$ref":"#/$defs/source"}},
+    "knownConflicts": {"type":"array","items":{"type":"object","required":["id","status","description"],"properties":{"status":{"type":"string"}}}},
+    "publication": {"type":"object","description":"Freigaben je Claim (revDSG)",
+      "properties":{"claims":{"type":"object","additionalProperties":{"type":"object","required":["approved"],"properties":{"approved":{"type":"boolean"},"basis":{"type":"string"},"approvedAt":{"$ref":"#/$defs/date"}}}}}}
+  },
+  "$defs": {
+    "date": {"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}$"},
+    "class": {"enum":["P0","P1","P2","P3","P4","P5","P6","P7","P8"]},
+    "claim": {"type":"object",
+      "required":["id","subject","predicate","value","valid_time","observed_time","confidence","status","sourceClass","sources","review_state","sourceResolution","lastAssessment"],
+      "properties":{
+        "id":{"type":"string","pattern":"^claim:[a-z0-9-]+$"},
+        "confidence":{"type":"number","minimum":0,"maximum":1},
+        "status":{"enum":["unreviewed","probable","supported","verified","disputed","retracted"]},
+        "sourceClass":{"$ref":"#/$defs/class"},
+        "sources":{"type":"array","minItems":1,"items":{"type":"string"}},
+        "review_state":{"enum":["human_review_required","human_review_recommended","reviewed"]},
+        "sourceResolution":{"enum":["resolved","partial","unresolved"]},
+        "observed_time":{"$ref":"#/$defs/date"},
+        "valid_time":{"type":"object","required":["start","end","precision"],"properties":{"precision":{"enum":["unknown","year","month","day"]}}},
+        "classRationale":{"type":"string","description":"Pflicht, wenn sourceClass != beste Quellklasse"},
+        "lastAssessment":{"type":"object","required":["date","method","independentlyArchived"]}
+      }},
+    "source": {"type":"object","required":["id","sourceClass","resolution","reviewedAt","contentVerification","archiveReceipts"],
+      "properties":{
+        "id":{"type":"string"},"url":{"type":["string","null"]},
+        "sourceClass":{"$ref":"#/$defs/class"},
+        "resolution":{"enum":["resolved","partial","unresolved"]},
+        "reviewedAt":{"$ref":"#/$defs/date"},
+        "archiveReceipts":{"type":"array","items":{"type":"object","required":["archiveUrl","capturedAt","sha256"],
+          "properties":{"archiveUrl":{"type":"string","format":"uri"},"capturedAt":{"type":"string","format":"date-time"},"sha256":{"type":"string","pattern":"^[0-9a-f]{64}$"}}}}
+      }}
+  }
+}
