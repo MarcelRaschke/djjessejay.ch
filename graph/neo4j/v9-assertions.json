@@ -4,8 +4,8 @@
   "derivedFrom": "website/provenance.json",
   "baselineCommit": "420614ddd6b79896a35196026f96620b1c906caa",
   "notIndependentEvidence": true,
-  "nodeCount": 30,
-  "edgeCount": 36,
+  "nodeCount": 36,
+  "edgeCount": 42,
   "nodes": [
     {
       "id": "repo:index.html",
@@ -194,11 +194,15 @@
         "url": "https://soundcloud.com/jessejay/sets/jesse-jay-juicy-j-blue-dimension-radio-lora-975",
         "sourceClass": "P5",
         "resolution": "resolved",
-        "contentVerification": "not_reverified",
-        "reviewedAt": "2026-11-05",
-        "note": "Candidate imported from closed, unmerged PR #213. Title/date require primary-source review; no track count or publication-date assertion adopted.",
+        "contentVerification": "soundcloud_page_and_oembed",
+        "reviewedAt": "2026-12-18",
+        "note": "Playlist: 6 tracks; release_date 2025-08-22. LoRa listing is context only. SoundCloud created_at: 2025-09-02T14:38:04Z",
         "origin": "https://github.com/MarcelRaschke/djjessejay.ch/pull/213/files",
-        "archiveReceipts": []
+        "archiveReceipts": [],
+        "createdAt": "2025-09-02T14:38:04Z",
+        "durationMs": 21292408,
+        "trackCount": 6,
+        "releaseDate": "2025-08-22"
       }
     },
     {
@@ -209,11 +213,13 @@
         "url": "https://soundcloud.com/jessejay/jesse-jay-im-club-schlaflos-16112018-mp3",
         "sourceClass": "P5",
         "resolution": "resolved",
-        "contentVerification": "not_reverified",
-        "reviewedAt": "2026-11-05",
-        "note": "Candidate imported from closed, unmerged PR #213. Title/date require primary-source review; no track count or publication-date assertion adopted.",
+        "contentVerification": "soundcloud_page_and_oembed",
+        "reviewedAt": "2026-12-18",
+        "note": "Title and description date the set to 2018-11-16; event not independently verified. SoundCloud created_at: 2018-11-18T17:44:41Z",
         "origin": "https://github.com/MarcelRaschke/djjessejay.ch/pull/213/files",
-        "archiveReceipts": []
+        "archiveReceipts": [],
+        "createdAt": "2018-11-18T17:44:41Z",
+        "durationMs": 10560881
       }
     },
     {
@@ -224,10 +230,138 @@
         "url": "https://soundcloud.com/jessejay/blue-dimension-space-night-26",
         "sourceClass": "P5",
         "resolution": "resolved",
-        "contentVerification": "not_reverified",
-        "reviewedAt": "2026-11-05",
-        "note": "Candidate imported from closed, unmerged PR #213. Title/date require primary-source review; no track count or publication-date assertion adopted.",
+        "contentVerification": "soundcloud_page_and_oembed",
+        "reviewedAt": "2026-12-18",
+        "note": "Title dates the set to 2026-03-26; LoRa listing does not authenticate audio. SoundCloud created_at: 2026-03-30T17:04:31Z",
         "origin": "https://github.com/MarcelRaschke/djjessejay.ch/pull/213/files",
+        "archiveReceipts": [],
+        "createdAt": "2026-03-30T17:04:31Z",
+        "durationMs": 21164427
+      }
+    },
+    {
+      "id": "lora:gsn",
+      "label": "Source",
+      "properties": {
+        "id": "lora:gsn",
+        "url": "https://www.lora.ch/radio/sendungen/galaxy-space-night",
+        "sourceClass": "P1",
+        "resolution": "resolved",
+        "reviewedAt": "2026-12-18",
+        "contentVerification": "station_listing",
+        "note": "Archived programme listing only; no individual host or start year established.",
+        "archiveReceipts": [
+          {
+            "sourceId": "lora:gsn",
+            "originalUrl": "https://www.lora.ch/radio/sendungen/galaxy-space-night",
+            "captureUrl": "https://web.archive.org/web/20250124163400id_/https://www.lora.ch/radio/sendungen/galaxy-space-night",
+            "capturedAt": "2025-01-24T16:34:00Z",
+            "cdxSha1Base32": "TRLLQUAI4WQL4KFWAN2YRV6FCYL5ONTN",
+            "sha256": "dda9d299136fb895d4c720aa1c7e88941eb101b105ee36d6b2ee5093c05615dd",
+            "checkedAt": "2026-12-18",
+            "scope": "programme listing only"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lora:bd",
+      "label": "Source",
+      "properties": {
+        "id": "lora:bd",
+        "url": "https://www.lora.ch/radio/sendungen/blue-dimension",
+        "sourceClass": "P1",
+        "resolution": "resolved",
+        "reviewedAt": "2026-12-18",
+        "contentVerification": "station_listing",
+        "note": "Includes earlier Galaxy Space Night listings. Historical cadence and listed dates vary.",
+        "archiveReceipts": [
+          {
+            "sourceId": "lora:bd",
+            "originalUrl": "https://www.lora.ch/radio/sendungen/blue-dimension",
+            "captureUrl": "https://web.archive.org/web/20250420225358id_/https://www.lora.ch/radio/sendungen/blue-dimension",
+            "capturedAt": "2025-04-20T22:53:58Z",
+            "cdxSha1Base32": "VKXFGFXT3DKFGVRPXPCTZWAPUDJ7ZA55",
+            "sha256": "925d031ea5ddc956f033e20faa9ea55b2a1a6ddef53742c55c03b26e9b32360c",
+            "checkedAt": "2026-12-18",
+            "scope": "programme listing only"
+          },
+          {
+            "sourceId": "lora:bd",
+            "originalUrl": "https://www.lora.ch/radio/sendungen/blue-dimension",
+            "captureUrl": "https://web.archive.org/web/20251011035855id_/https://www.lora.ch/radio/sendungen/blue-dimension",
+            "capturedAt": "2025-10-11T03:58:55Z",
+            "cdxSha1Base32": "FYNO3UHQF6NISSSPJ5F6EUFLKKR7TW6Z",
+            "sha256": "af749bd674347d7a7abab517039d8933415300d2500f917e08e5c5065b5fad8e",
+            "checkedAt": "2026-12-18",
+            "scope": "programme listing only"
+          },
+          {
+            "sourceId": "lora:bd",
+            "originalUrl": "https://www.lora.ch/radio/sendungen/blue-dimension",
+            "captureUrl": "https://web.archive.org/web/20260819060507id_/https://www.lora.ch/radio/sendungen/blue-dimension",
+            "capturedAt": "2026-08-19T06:05:07Z",
+            "cdxSha1Base32": "T7H3GKAKFUSR3STD5UX4VGTXUJVQ7DKR",
+            "sha256": "f7e35a5cccf987f06d7ced879830083ba7baf16c88b5a8fcd2762200c8fa0261",
+            "checkedAt": "2026-12-18",
+            "scope": "programme listing only"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lora:2026-12-11",
+      "label": "Source",
+      "properties": {
+        "id": "lora:2026-12-11",
+        "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2026-12-11",
+        "sourceClass": "P1",
+        "resolution": "resolved",
+        "reviewedAt": "2026-12-18",
+        "contentVerification": "station_listing",
+        "note": "Station programme entry, not proof of transmission or recording identity.",
+        "archiveReceipts": []
+      }
+    },
+    {
+      "id": "lora:2026-12-18",
+      "label": "Source",
+      "properties": {
+        "id": "lora:2026-12-18",
+        "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2026-12-18",
+        "sourceClass": "P1",
+        "resolution": "resolved",
+        "reviewedAt": "2026-12-18",
+        "contentVerification": "station_listing",
+        "note": "Station programme entry, not proof of transmission or recording identity.",
+        "archiveReceipts": []
+      }
+    },
+    {
+      "id": "lora:2025-08-22",
+      "label": "Source",
+      "properties": {
+        "id": "lora:2025-08-22",
+        "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2025-08-22",
+        "sourceClass": "P1",
+        "resolution": "resolved",
+        "reviewedAt": "2026-12-18",
+        "contentVerification": "station_listing",
+        "note": "Station programme entry, not proof of transmission or recording identity.",
+        "archiveReceipts": []
+      }
+    },
+    {
+      "id": "lora:2026-03-27",
+      "label": "Source",
+      "properties": {
+        "id": "lora:2026-03-27",
+        "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2026-03-27",
+        "sourceClass": "P1",
+        "resolution": "resolved",
+        "reviewedAt": "2026-12-18",
+        "contentVerification": "station_listing",
+        "note": "Station programme entry, not proof of transmission or recording identity.",
         "archiveReceipts": []
       }
     },
@@ -269,6 +403,11 @@
           "date": "2026-11-05",
           "method": "source-reference normalization; historical observed_time preserved",
           "independentlyArchived": false
+        },
+        "artistConfirmation": {
+          "date": "2026-12-18",
+          "scope": "First-party statement only; not independent approval",
+          "method": "Explicit artist confirmation in project conversation"
         }
       }
     },
@@ -310,6 +449,11 @@
           "date": "2026-11-05",
           "method": "source-reference normalization; historical observed_time preserved",
           "independentlyArchived": false
+        },
+        "artistConfirmation": {
+          "date": "2026-12-18",
+          "scope": "First-party statement only; not independent approval",
+          "method": "Explicit artist confirmation in project conversation"
         }
       }
     },
@@ -350,6 +494,11 @@
           "date": "2026-11-05",
           "method": "source-reference normalization; historical observed_time preserved",
           "independentlyArchived": false
+        },
+        "artistConfirmation": {
+          "date": "2026-12-18",
+          "scope": "First-party statement only; not independent approval",
+          "method": "Explicit artist confirmation in project conversation"
         }
       }
     },
@@ -391,6 +540,11 @@
           "date": "2026-11-05",
           "method": "source-reference normalization; historical observed_time preserved",
           "independentlyArchived": false
+        },
+        "artistConfirmation": {
+          "date": "2026-12-18",
+          "scope": "First-party statement only; not independent approval",
+          "method": "Explicit artist confirmation in project conversation"
         }
       }
     },
@@ -433,6 +587,11 @@
           "date": "2026-11-05",
           "method": "source-reference normalization; historical observed_time preserved",
           "independentlyArchived": false
+        },
+        "artistConfirmation": {
+          "date": "2026-12-18",
+          "scope": "First-party statement only; not independent approval",
+          "method": "Explicit artist confirmation in project conversation"
         }
       }
     },
@@ -449,13 +608,15 @@
           "end": null,
           "precision": "unknown"
         },
-        "observed_time": "2026-08-23",
+        "observed_time": "2026-12-18",
         "confidence": 0.82,
         "status": "supported",
         "sourceClass": "P3",
         "sources": [
           "soundcloud:galaxy-space-night",
-          "residentadvisor:event-896816"
+          "residentadvisor:event-896816",
+          "lora:gsn",
+          "lora:bd"
         ],
         "review_state": "human_review_required",
         "assessmentHistory": [
@@ -466,13 +627,46 @@
             "confidence": 0.82,
             "review_state": "reviewed",
             "observed_time": "2026-08-23"
+          },
+          {
+            "id": "claim:galaxy-space-night",
+            "subject": "artist:dj-jesse-jay",
+            "predicate": "ASSOCIATED_WITH",
+            "value": "Galaxy Space Night",
+            "valid_time": {
+              "start": null,
+              "end": null,
+              "precision": "unknown"
+            },
+            "observed_time": "2026-08-23",
+            "confidence": 0.82,
+            "status": "supported",
+            "sourceClass": "P3",
+            "sources": [
+              "soundcloud:galaxy-space-night",
+              "residentadvisor:event-896816",
+              "lora:gsn",
+              "lora:bd"
+            ],
+            "review_state": "human_review_required",
+            "sourceResolution": "partial",
+            "lastAssessment": {
+              "date": "2026-11-05",
+              "method": "source-reference normalization; historical observed_time preserved",
+              "independentlyArchived": false
+            }
           }
         ],
         "sourceResolution": "partial",
         "lastAssessment": {
-          "date": "2026-11-05",
-          "method": "source-reference normalization; historical observed_time preserved",
+          "date": "2026-12-18",
+          "method": "Station listing context only",
           "independentlyArchived": false
+        },
+        "artistConfirmation": {
+          "date": "2026-12-18",
+          "scope": "First-party statement only; not independent approval",
+          "method": "Explicit artist confirmation in project conversation"
         }
       }
     },
@@ -489,14 +683,15 @@
           "end": null,
           "precision": "unknown"
         },
-        "observed_time": "2026-08-23",
+        "observed_time": "2026-12-18",
         "confidence": 0.76,
         "status": "supported",
         "sourceClass": "P5",
         "sources": [
           "repo:index.html",
           "soundcloud:blue-dimension-2026",
-          "repo:canonical-profile"
+          "repo:canonical-profile",
+          "lora:bd"
         ],
         "review_state": "human_review_required",
         "assessmentHistory": [
@@ -507,13 +702,46 @@
             "confidence": 0.76,
             "review_state": "human_review_recommended",
             "observed_time": "2026-08-23"
+          },
+          {
+            "id": "claim:blue-dimension",
+            "subject": "artist:dj-jesse-jay",
+            "predicate": "PRESENTS",
+            "value": "Blue Dimension",
+            "valid_time": {
+              "start": null,
+              "end": null,
+              "precision": "unknown"
+            },
+            "observed_time": "2026-08-23",
+            "confidence": 0.76,
+            "status": "supported",
+            "sourceClass": "P5",
+            "sources": [
+              "repo:index.html",
+              "soundcloud:blue-dimension-2026",
+              "repo:canonical-profile",
+              "lora:bd"
+            ],
+            "review_state": "human_review_required",
+            "sourceResolution": "partial",
+            "lastAssessment": {
+              "date": "2026-11-05",
+              "method": "source-reference normalization; historical observed_time preserved",
+              "independentlyArchived": false
+            }
           }
         ],
         "sourceResolution": "partial",
         "lastAssessment": {
-          "date": "2026-11-05",
-          "method": "source-reference normalization; historical observed_time preserved",
+          "date": "2026-12-18",
+          "method": "Station listing context only",
           "independentlyArchived": false
+        },
+        "artistConfirmation": {
+          "date": "2026-12-18",
+          "scope": "First-party statement only; not independent approval",
+          "method": "Explicit artist confirmation in project conversation"
         }
       }
     },
@@ -555,6 +783,11 @@
           "date": "2026-11-05",
           "method": "source-reference normalization; historical observed_time preserved",
           "independentlyArchived": false
+        },
+        "artistConfirmation": {
+          "date": "2026-12-18",
+          "scope": "First-party statement only; not independent approval",
+          "method": "Explicit artist confirmation in project conversation"
         }
       }
     },
@@ -564,19 +797,20 @@
       "properties": {
         "id": "claim:current-radio-schedule",
         "subject": "show:blue-dimension",
-        "predicate": "HAS_CURRENT_PUBLIC_SCHEDULE",
-        "value": null,
+        "predicate": "HAS_PROGRAMME_LISTINGS",
+        "value": "Blue Dimension: two six-hour listings, nights of 10/11 and 17/18 December 2026",
         "valid_time": {
-          "start": "2026-08-09",
-          "end": null,
+          "start": "2026-12-10",
+          "end": "2026-12-18",
           "precision": "day"
         },
-        "observed_time": "2026-08-23",
-        "confidence": 0,
-        "status": "unreviewed",
-        "sourceClass": "P8",
+        "observed_time": "2026-12-18",
+        "confidence": 0.9,
+        "status": "supported",
+        "sourceClass": "P1",
         "sources": [
-          "radio-lora:blue-dimension-url-404-2026-08-09"
+          "lora:2026-12-11",
+          "lora:2026-12-18"
         ],
         "review_state": "human_review_required",
         "assessmentHistory": [
@@ -587,12 +821,37 @@
             "confidence": 0,
             "review_state": "human_review_required",
             "observed_time": "2026-08-23"
+          },
+          {
+            "id": "claim:current-radio-schedule",
+            "subject": "show:blue-dimension",
+            "predicate": "HAS_CURRENT_PUBLIC_SCHEDULE",
+            "value": null,
+            "valid_time": {
+              "start": "2026-08-09",
+              "end": null,
+              "precision": "day"
+            },
+            "observed_time": "2026-08-23",
+            "confidence": 0,
+            "status": "unreviewed",
+            "sourceClass": "P8",
+            "sources": [
+              "radio-lora:blue-dimension-url-404-2026-08-09"
+            ],
+            "review_state": "human_review_required",
+            "sourceResolution": "partial",
+            "lastAssessment": {
+              "date": "2026-11-05",
+              "method": "source-reference normalization; historical observed_time preserved",
+              "independentlyArchived": false
+            }
           }
         ],
-        "sourceResolution": "partial",
+        "sourceResolution": "resolved",
         "lastAssessment": {
-          "date": "2026-11-05",
-          "method": "source-reference normalization; historical observed_time preserved",
+          "date": "2026-12-18",
+          "method": "Station listing context only",
           "independentlyArchived": false
         }
       }
@@ -635,6 +894,11 @@
           "date": "2026-11-05",
           "method": "source-reference normalization; historical observed_time preserved",
           "independentlyArchived": false
+        },
+        "artistConfirmation": {
+          "date": "2026-12-18",
+          "scope": "First-party statement only; not independent approval",
+          "method": "Explicit artist confirmation in project conversation"
         }
       }
     },
@@ -676,6 +940,11 @@
           "date": "2026-11-05",
           "method": "source-reference normalization; historical observed_time preserved",
           "independentlyArchived": false
+        },
+        "artistConfirmation": {
+          "date": "2026-12-18",
+          "scope": "First-party statement only; not independent approval",
+          "method": "Explicit artist confirmation in project conversation"
         }
       }
     },
@@ -717,6 +986,11 @@
           "date": "2026-11-05",
           "method": "source-reference normalization; historical observed_time preserved",
           "independentlyArchived": false
+        },
+        "artistConfirmation": {
+          "date": "2026-12-18",
+          "scope": "First-party statement only; not independent approval",
+          "method": "Explicit artist confirmation in project conversation"
         }
       }
     },
@@ -733,20 +1007,48 @@
           "end": null,
           "precision": "day"
         },
-        "observed_time": "2026-10-27",
-        "confidence": 0,
-        "status": "unreviewed",
+        "observed_time": "2026-12-18",
+        "confidence": 0.75,
+        "status": "supported",
         "sourceClass": "P5",
         "sources": [
-          "source:blue-dimension-playlist-2025"
+          "source:blue-dimension-playlist-2025",
+          "lora:2025-08-22"
         ],
         "review_state": "human_review_required",
         "sourceResolution": "resolved",
         "lastAssessment": {
-          "date": "2026-11-05",
-          "method": "imported candidate from PR #213; observed_time and valid_time are inherited, not newly verified",
+          "date": "2026-12-18",
+          "method": "SoundCloud page and oEmbed; publication metadata only",
           "independentlyArchived": false
-        }
+        },
+        "assessmentHistory": [
+          {
+            "id": "claim:blue-dimension-playlist-2025",
+            "subject": "artist:dj-jesse-jay",
+            "predicate": "PUBLISHED_PLAYLIST",
+            "value": "Jesse Jay & Juicy J @ Blue Dimension Radio LoRa 97,5",
+            "valid_time": {
+              "start": "2025-09-02",
+              "end": null,
+              "precision": "day"
+            },
+            "observed_time": "2026-10-27",
+            "confidence": 0,
+            "status": "unreviewed",
+            "sourceClass": "P5",
+            "sources": [
+              "source:blue-dimension-playlist-2025"
+            ],
+            "review_state": "human_review_required",
+            "sourceResolution": "resolved",
+            "lastAssessment": {
+              "date": "2026-11-05",
+              "method": "imported candidate from PR #213; observed_time and valid_time are inherited, not newly verified",
+              "independentlyArchived": false
+            }
+          }
+        ]
       }
     },
     {
@@ -755,16 +1057,16 @@
       "properties": {
         "id": "claim:schlaflos-live-recording-2018",
         "subject": "artist:dj-jesse-jay",
-        "predicate": "PUBLISHED_LIVE_SET",
+        "predicate": "PUBLISHED_SET",
         "value": "Jesse Jay im Club-Schlaflos 16.11.2018",
         "valid_time": {
-          "start": "2018-11-16",
+          "start": "2018-11-18",
           "end": null,
           "precision": "day"
         },
-        "observed_time": "2026-10-27",
-        "confidence": 0,
-        "status": "unreviewed",
+        "observed_time": "2026-12-18",
+        "confidence": 0.75,
+        "status": "supported",
         "sourceClass": "P5",
         "sources": [
           "source:schlaflos-live-recording-2018"
@@ -772,10 +1074,37 @@
         "review_state": "human_review_required",
         "sourceResolution": "resolved",
         "lastAssessment": {
-          "date": "2026-11-05",
-          "method": "imported candidate from PR #213; observed_time and valid_time are inherited, not newly verified",
+          "date": "2026-12-18",
+          "method": "SoundCloud page and oEmbed; publication metadata only",
           "independentlyArchived": false
-        }
+        },
+        "assessmentHistory": [
+          {
+            "id": "claim:schlaflos-live-recording-2018",
+            "subject": "artist:dj-jesse-jay",
+            "predicate": "PUBLISHED_LIVE_SET",
+            "value": "Jesse Jay im Club-Schlaflos 16.11.2018",
+            "valid_time": {
+              "start": "2018-11-16",
+              "end": null,
+              "precision": "day"
+            },
+            "observed_time": "2026-10-27",
+            "confidence": 0,
+            "status": "unreviewed",
+            "sourceClass": "P5",
+            "sources": [
+              "source:schlaflos-live-recording-2018"
+            ],
+            "review_state": "human_review_required",
+            "sourceResolution": "resolved",
+            "lastAssessment": {
+              "date": "2026-11-05",
+              "method": "imported candidate from PR #213; observed_time and valid_time are inherited, not newly verified",
+              "independentlyArchived": false
+            }
+          }
+        ]
       }
     },
     {
@@ -787,24 +1116,52 @@
         "predicate": "PUBLISHED_SET",
         "value": "Blue Dimension - Space Night 26.03.26, Jesse Jay all night long",
         "valid_time": {
-          "start": "2026-03-26",
+          "start": "2026-03-30",
           "end": null,
           "precision": "day"
         },
-        "observed_time": "2026-10-27",
-        "confidence": 0,
-        "status": "unreviewed",
+        "observed_time": "2026-12-18",
+        "confidence": 0.75,
+        "status": "supported",
         "sourceClass": "P5",
         "sources": [
-          "source:blue-dimension-space-night-2026"
+          "source:blue-dimension-space-night-2026",
+          "lora:2026-03-27"
         ],
         "review_state": "human_review_required",
         "sourceResolution": "resolved",
         "lastAssessment": {
-          "date": "2026-11-05",
-          "method": "imported candidate from PR #213; observed_time and valid_time are inherited, not newly verified",
+          "date": "2026-12-18",
+          "method": "SoundCloud page and oEmbed; publication metadata only",
           "independentlyArchived": false
-        }
+        },
+        "assessmentHistory": [
+          {
+            "id": "claim:blue-dimension-space-night-2026",
+            "subject": "artist:dj-jesse-jay",
+            "predicate": "PUBLISHED_SET",
+            "value": "Blue Dimension - Space Night 26.03.26, Jesse Jay all night long",
+            "valid_time": {
+              "start": "2026-03-26",
+              "end": null,
+              "precision": "day"
+            },
+            "observed_time": "2026-10-27",
+            "confidence": 0,
+            "status": "unreviewed",
+            "sourceClass": "P5",
+            "sources": [
+              "source:blue-dimension-space-night-2026"
+            ],
+            "review_state": "human_review_required",
+            "sourceResolution": "resolved",
+            "lastAssessment": {
+              "date": "2026-11-05",
+              "method": "imported candidate from PR #213; observed_time and valid_time are inherited, not newly verified",
+              "independentlyArchived": false
+            }
+          }
+        ]
       }
     }
   ],
@@ -895,6 +1252,16 @@
       "type": "CITES"
     },
     {
+      "from": "claim:galaxy-space-night",
+      "to": "lora:gsn",
+      "type": "CITES"
+    },
+    {
+      "from": "claim:galaxy-space-night",
+      "to": "lora:bd",
+      "type": "CITES"
+    },
+    {
       "from": "claim:blue-dimension",
       "to": "repo:index.html",
       "type": "CITES"
@@ -907,6 +1274,11 @@
     {
       "from": "claim:blue-dimension",
       "to": "repo:canonical-profile",
+      "type": "CITES"
+    },
+    {
+      "from": "claim:blue-dimension",
+      "to": "lora:bd",
       "type": "CITES"
     },
     {
@@ -926,7 +1298,12 @@
     },
     {
       "from": "claim:current-radio-schedule",
-      "to": "radio-lora:blue-dimension-url-404-2026-08-09",
+      "to": "lora:2026-12-11",
+      "type": "CITES"
+    },
+    {
+      "from": "claim:current-radio-schedule",
+      "to": "lora:2026-12-18",
       "type": "CITES"
     },
     {
@@ -980,6 +1357,11 @@
       "type": "CITES"
     },
     {
+      "from": "claim:blue-dimension-playlist-2025",
+      "to": "lora:2025-08-22",
+      "type": "CITES"
+    },
+    {
       "from": "claim:schlaflos-live-recording-2018",
       "to": "source:schlaflos-live-recording-2018",
       "type": "CITES"
@@ -987,6 +1369,11 @@
     {
       "from": "claim:blue-dimension-space-night-2026",
       "to": "source:blue-dimension-space-night-2026",
+      "type": "CITES"
+    },
+    {
+      "from": "claim:blue-dimension-space-night-2026",
+      "to": "lora:2026-03-27",
       "type": "CITES"
     }
   ]

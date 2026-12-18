@@ -65,7 +65,51 @@ def check_site(site, write=False):
     return manifest
 
 
+# Static markup is pinned. Only the observed opaque challenge fields vary.
+EDGE = 'https://djjessejay.ch'
+ORIGIN = 'https://marcelraschke.github.io/djjessejay.ch'
+SEARCH = (
+    b'<meta name="agent:instructions" content="Use this search API to find '
+    b'relevant content across this site with keywords or natural-language '
+    b'queries, instead of crawling individual pages. Results are returned '
+    b'in Markdown."><meta name="agent:endpoint" '
+    b'content="https://djjessejay.ch/.well-known/search?q={query}">'
+    b'<meta name="agent:method" content="GET">'
+    b'<meta name="agent:documentation" content="https://developers.'
+    b'cloudflare.com/ai-search/how-to/search-for-agents/">'
+)
+TAIL = (
+    b",i:60};(function(){if(!document.body)return;var l=window.location,o;"
+    b"try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL("
+    b"l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/"
+    b"challenge-platform/scripts/precursor/main.js?ray="
+)
+END = (
+    b"',s=document.createElement('script');s.src=o?new URL(u,o).href:u;"
+    b"document.head.appendChild(s);})();</script>"
+)
+CHALLENGE = re.compile(
+    re.escape(b"<script>window.__CF$cv$params={r:'")
+    + rb"(?P<ray>[a-f0-9]{16})',t:'[A-Za-z0-9+/]{14}==',"
+    + rb"u:'[a-f0-9]{32}',ut:'[A-Za-z0-9_-]{194}'"
+    + re.escape(TAIL) + rb"(?P=ray)" + re.escape(END)
+    + rb"(?=</body>)"
+)
+
+
+def edge_payload(path, data):
+    """Remove at most one exact insertion per known HTML anchor."""
+    if path not in ('', 'index.html', FILES[4]):
+        return data
+    anchor = b'<body>' if path == FILES[4] else b'<link rel="canonical"'
+    data = data.replace(SEARCH + anchor, anchor, 1)
+    return CHALLENGE.sub(b'', data, count=1)
+
+
 def check_live(manifest, base):
+    if base == EDGE:
+        check_live(manifest, ORIGIN)
+
     def fetch(path):
         url = base.rstrip('/') + '/' + path
         request = Request(url, headers={'User-Agent': 'djjj-provenance-check'})
@@ -73,7 +117,8 @@ def check_live(manifest, base):
             if response.status != 200 or response.url != url:
                 raise ValueError('unexpected status/redirect: ' + url)
             return response.read()
-    if json.loads(fetch(MARKER)) != manifest:
+    marker = (json.dumps(manifest, indent=2) + '\n').encode()
+    if fetch(MARKER) != marker:
         raise ValueError('public deploy commit/manifest mismatch')
     for entry in manifest['files']:
         paths = [entry['path']]
@@ -81,6 +126,8 @@ def check_live(manifest, base):
             paths.append('')  # Worker caches / separately from /index.html.
         for path in paths:
             data = fetch(path)
+            if base == EDGE:
+                data = edge_payload(path, data)
             if len(data) != entry['size'] or digest(data) != entry['sha256']:
                 raise ValueError('public bytes differ: ' + (path or '/'))
 

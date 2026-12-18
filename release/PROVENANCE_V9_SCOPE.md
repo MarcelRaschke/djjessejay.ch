@@ -8,14 +8,24 @@ Status: NOT READY. This change prepares reviewable artifacts; it does not certif
 
 - 15 ledger claims and a source registry preserving historical observations and original reference IDs.
 - New source-linked archive status; canonical Markdown appendix and a static HTML counterpart.
-- Deterministic assertion graph (15 claims, 15 sources, 36 CITES edges), JSON plus standalone Cypher. The graph does not promote assertions to facts. The CI roundtrip imports this logical snapshot twice into an empty isolated Neo4j 2026.10.1 Community container and compares every node property and edge. The job records the actual image digest and snapshot hashes. This is not a binary database backup; successful execution must be evidenced by the PR checks.
+- Deterministic assertion graph (15 claims, 21 sources, 42 CITES edges), JSON plus standalone Cypher. The graph does not promote assertions to facts. The CI roundtrip imports this logical snapshot twice into an empty isolated Neo4j 2026.10.1 Community container and compares every node property and edge. The job records the actual image digest and snapshot hashes. This is not a binary database backup; successful execution must be evidenced by the PR checks.
 - Draft ZIP packager with per-file UTF-8 byte sizes and SHA-256, ZIP readback validation, and an explicit RC hold.
 
 ## Evidence review
 
-Existing claim values and historical observations are retained. The artist-name claim is downgraded from verified to supported; profile evidence is P5, not presumed P4. Previous assessments remain in assessmentHistory. Three candidates from closed PR #213 are imported as unreviewed, confidence 0; publication dates and track counts are not adopted. Four historical source references remain partial/unresolved and are explicitly listed by archive-status and the appendix. They must not be treated as independently verified.
+2026-12-18: Eleven artist confirmations are first-party statements only.
+Independent human review is still required for all 15 claims. Four raw LoRa
+Wayback captures match the CDX SHA-1 digests; SHA-256 values cover the raw
+id_ responses. Recheck by hashing each captureUrl and comparing both digests
+(SHA-1 in base32, SHA-256 in hex). The offline package check pins the receipt
+inventory; it cannot assert continued availability. Captures document historical
+listings only. Four historical references remain unresolved or partial.
 
-Resident Advisor event 896816 was retrieved via search on 2026-11-05 (possibly cached); it supports the 2016 GSN association only. SoundCloud retrieval was restricted. Wayback CDX was inaccessible. No capture URL or receipt was fabricated.
+The two December programme entries do not establish a perpetual schedule.
+SoundCloud page and oEmbed metadata support publication, not performance or
+airplay. created_at is distinct from the title date and release_date. Confidence
+0.90 denotes direct station listings; 0.75 denotes first-party metadata only.
+Earlier candidate assessments are retained in assessmentHistory.
 
 ## Deployment
 
@@ -23,11 +33,11 @@ CI, the Pages workflow and `npm run build:pages` use `scripts/stage-pages-site.m
 
 `assets/provenance-status.svg` is the canonical badge. The index links it to the public HTML appendix and displays NOT_READY. It describes the evidence hold, not successful archival certification. The schema JSON must match an actual inline JSON-LD block in index.html.
 
-`website/deploy-provenance.json` is generated into the staged bundle (not committed or included in the draft release ZIP). It records the checked-out source commit plus size/SHA-256 of index.html, the three v9 JSON files, public appendix and badge. The index may contain the configured build-time public site key. After deploy/cache purge the workflow compares public bytes to that build manifest and runs the existing live-edge assertions, including WWW. Passing local checks does not establish publication.
+`website/deploy-provenance.json` is generated into the staged bundle (not committed or included in the draft release ZIP). It records the checked-out source commit plus size/SHA-256 of index.html, the three v9 JSON files, public appendix and badge. The index may contain the configured build-time public site key. The live checker requires exact Pages origin bytes and verifies the edge against that manifest, allowing only the pinned search metadata and challenge template at known HTML positions. Template drift fails closed. The workflow then checks the host and runs the existing live-edge assertions, including WWW. Passing local checks does not establish publication.
 
 The draft ZIP scope is explicit in `scripts/package-provenance-v9.py::PAYLOAD`. `archive/MANIFEST.json` inventories repository scope; the generated root `MANIFEST.json` inventories actual release payload bytes. The Pages artifact, generated deployment marker, dependency trees, CI logs and runtime secrets are not release payload. Review record: [2026-12-03](V9_ACCEPTANCE_REVIEW_2026-12-03.md).
 
-PR #213 remains closed at maintainer request; its imported source candidates are unreviewed. No RC publication is implied by this preparation.
+PR #213 remains closed at maintainer request; its three imports now have a metadata review only. No RC publication is implied by this preparation.
 
 ## Commands
 
