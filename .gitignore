@@ -52,6 +52,7 @@ Thumbs.db
 !infra/cloudflare/migrations/*.sql
 !docs/d1/*.sql
 *.xml
+!sitemap.xml
 
 # Video files (large assets, not needed for GitHub Pages deployment)
 *.mov
