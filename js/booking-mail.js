@@ -42,7 +42,7 @@
       if (!el.checkValidity()) {
         el.focus();
         var label = form.querySelector('label[for="' + el.id + '"]');
-        var name = label ? label.textContent.replace('*', '').trim() : required[i];
+        var name = label ? label.textContent.replace(/\*/g, '').trim() : required[i];
         setStatus('Bitte „' + name + '“ ausfüllen' + (el.type === 'email' && el.value ? ' (gültige E-Mail-Adresse)' : '') + '.', true);
         return false;
       }
