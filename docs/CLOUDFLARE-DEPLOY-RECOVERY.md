@@ -114,27 +114,49 @@ www location: (keine) (erwartet https://djjessejay.ch/)
    -> FEHLGESCHLAGEN: WWW redirects to apex
 ```
 
-That output is a real defect, but it does not show that the deployed Worker is
-stale. Checked on 2026-12-18 against the script returned by the Cloudflare API:
-the deployed `wdjjj` already runs its hostname check before its own cache
-lookup, and `https://www.djjessejay.ch/?probe=<n>` returns the expected 301 to
-the apex. Only the plain URL returns 200, and that answer comes from a Cloudflare
-cache entry shared with the apex: `cf-cache-status: HIT` with the same `age` as
-the apex request, on `/`, `/robots.txt`, `/sitemap.xml` and `/404.html`. The
-response also carries `x-proxy-cache`, which neither the deployed script nor any
-version of `wdjjj.js` in this repository sets.
+That output is a real defect. Which layer causes it is not yet established.
+Measured on 2026-12-18:
 
-So something in front of the Worker answers `www` from a cache whose key ignores
-the host, even though both routes are bound to `wdjjj` (see
-`release/V9_ACCEPTANCE_REVIEW_2026-12-03.md`). The assertion passes only while no
-such entry exists. That is why `Live Site Smoke` was green once, on 2026-11-23,
-and red on almost every other run. The responsible rule or layer is not yet
-identified; look at the zone's Cache Rules and Transform Rules in the Cloudflare
-dashboard and give the cache key the host, or bypass the cache for `www`.
+- The plain `https://www.djjessejay.ch/` returns 200 with `cf-cache-status: HIT`.
+  So do `/robots.txt`, `/sitemap.xml` and `/404.html`.
+- The cache entry is shared with the apex, and the query string does not
+  separate them. `https://djjessejay.ch/?probe=<n>` (MISS) followed by
+  `https://www.djjessejay.ch/?probe=<n>` returns a 200 HIT. A `www` URL that
+  nothing has cached yet returns the expected 301, because the Worker runs on a
+  miss.
+- Responses carry `x-proxy-cache: MISS`, also on a HIT. The script returned for
+  `wdjjj` by the Cloudflare API does not set that header, and neither does
+  `wdjjj.js` on `main`. A version that does exists only on the branch
+  `fix/worker-cache-resilience` (PR #190, closed without merge). The script that
+  serves traffic may therefore differ from the one the API returned. That was
+  not verified.
 
-The deployed Worker is still older than `main` for other reasons (health payload,
-Access service token, D1 analytics). Redeploying it is a separate step and is not
-expected to turn this assertion green by itself.
+Two explanations fit, and neither is confirmed:
+
+1. The active version has Workers Cache turned on (`cache.enabled`, stored per
+   Worker version). That cache sits in front of the Worker, its key ignores the
+   host, and zone Cache Rules do not affect it. `wrangler.toml` has no `[cache]`
+   block, on `main` or on that branch.
+2. The active version is an older script whose cache lookup runs before its
+   hostname check. This file gave that explanation on 2026-11-24.
+
+To decide, open Workers & Pages, then `wdjjj`, then Deployments in the
+Cloudflare dashboard. Read the active version ID (`release/V9_ACCEPTANCE_REVIEW_2026-12-03.md`
+records `62d80d07-b607-412d-8e5a-308ab3c0580c`), its settings and its code. The
+cache analytics are on the Metrics page. Zone Cache Rules and Transform Rules are
+an unlikely cause, because a Worker runs before them.
+
+The assertion passes only while nothing is cached for the requested path. That is
+why `Live Site Smoke` was green once, on 2026-11-23, and red on almost every
+other run.
+
+The script the API returned is older than `main` (health payload, Access service
+token, D1 analytics). Deploying `main` replaces the active version and is the
+likely fix under both explanations; confirm it with `scripts/verify-live-edge.sh`
+afterwards. The emergency token path cannot do that today: the diagnose-only run
+on 2026-12-18 (run 50209817741) got HTTP 401 with error code 1000 from both
+token-verification endpoints, so `CLOUDFLARE_API_TOKEN` has to be replaced first,
+or Workers Builds repaired as described above.
 
 ## Problem and behavior
 
