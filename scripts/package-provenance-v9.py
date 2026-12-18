@@ -101,17 +101,33 @@ def validate():
         status["readiness"] == "NOT_READY",
         "draft must not claim readiness",
     )
+    # Offline pin of the four reviewed raw LoRa replays. Never infer
+    # claim-level verification from a programme listing.
+    receipts = status["archiveReceipts"]
+    inventory = read_json("archive/MANIFEST.json")
+    pinned = (
+        "d09e4b461dee4243d11e7419e5bace71c3ccaf9ddbb70bbd7c2f4b01664b3d73"
+    )
+    encoded = json.dumps(receipts, sort_keys=True).encode()
     require(
-        status["verifiedArchiveReceiptCount"] == 0
-        and not status["archiveReceipts"],
-        "new receipts need reviewed gate implementation",
+        status["verifiedArchiveReceiptCount"] == len(receipts) == 4
+        and hashlib.sha256(encoded).hexdigest() == pinned
+        and inventory["archiveReceipts"] == receipts
+        and [r for src in sources.values()
+             for r in src["archiveReceipts"]] == receipts
+        and all(r["sourceId"] == src["id"]
+                and r["originalUrl"] == src["url"]
+                for src in sources.values() for r in src["archiveReceipts"]),
+        "archive receipt inventory or source mismatch",
     )
     expected = [
         {
             "id": c["id"], "status": c["status"],
             "review_state": c["review_state"], "sources": c["sources"],
             "sourceResolution": c["sourceResolution"],
-            "archiveStatus": "MISSING",
+            "archiveStatus": "PARTIAL" if any(
+                sources[sid]["archiveReceipts"] for sid in c["sources"]
+            ) else "MISSING",
         }
         for c in claims
     ]
@@ -349,7 +365,7 @@ def build(output):
         "ZIP, SHA-256, sizes and tamper rejection."
     )
     print(
-        "NOT READY: independent archive captures, source review, Neo4j "
+        "NOT READY: archive coverage, source review, Neo4j "
         "import, human approval and public-content checks remain required."
     )
 
@@ -364,7 +380,7 @@ def main():
     args = parser.parse_args()
     if args.rc:
         parser.error(
-            "RC publication is held: independent receipts and human release "
+            "RC publication is held: archive coverage and human release "
             "gates are incomplete. Draft packaging cannot authorize a release."
         )
     if args.site_check:

@@ -39,6 +39,47 @@ class PublicProvenanceTests(unittest.TestCase):
             shutil.copyfile(ROOT / name, target)
         self.manifest = CHECK.check_site(self.site, write=True)
 
+    def test_edge_exact_templates_only(self):
+        ray = b'a' * 16
+        script = (
+            b"<script>window.__CF$cv$params={r:'" + ray
+            + b"',t:'MTc5NzU3MzUwMg==',u:'" + b'b' * 32
+            + b"',ut:'" + b'_' * 194 + b"'" + CHECK.TAIL + ray + CHECK.END
+        )
+        for path in ('', 'index.html', CHECK.FILES[4]):
+            original = (self.site / (path or 'index.html')).read_bytes()
+            anchor = (b'<body>' if path == CHECK.FILES[4]
+                      else b'<link rel="canonical"')
+            page = original.replace(anchor, CHECK.SEARCH + anchor, 1)
+            page = page.replace(b'</body>', script + b'</body>', 1)
+            self.assertEqual(len(page) - len(original), 1127)
+            self.assertEqual(CHECK.edge_payload(path, page), original)
+            for bad in (
+                page.replace(b'main.js?', b'other.js?'),
+                page.replace(b'?ray=' + ray, b'?ray=' + b'c' * 16),
+                page.replace(script, script * 2),
+                page.replace(CHECK.SEARCH, CHECK.SEARCH * 2),
+                page.replace(b'agent:method', b'agent:other'),
+                page.replace(b'</body>', b'<script>x()</script></body>'),
+                page.replace(b'DJ Jesse Jay', b'Changed claim'),
+            ):
+                self.assertNotEqual(CHECK.edge_payload(path, bad), original)
+            for name in CHECK.FILES[1:4] + (CHECK.FILES[5],):
+                self.assertEqual(CHECK.edge_payload(name, page), page)
+
+    def test_receipt_tampering(self):
+        package = load('package-provenance-v9')
+        status = json.loads((self.site / CHECK.FILES[1]).read_text())
+        status['archiveReceipts'][0]['sha256'] = '0' * 64
+        read = package.read_json
+
+        def altered(p):
+            return status if p == CHECK.FILES[1] else read(p)
+
+        package.read_json = altered
+        with self.assertRaisesRegex(ValueError, 'archive receipt'):
+            package.validate()
+
     def test_staged_bytes_and_commit(self):
         self.assertEqual(CHECK.check_site(self.site), self.manifest)
 
