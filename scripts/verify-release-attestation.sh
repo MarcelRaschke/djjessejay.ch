@@ -73,11 +73,21 @@ echo "::group::Verify Sigstore/In-Toto release attestation"
 # extension, so the issuer is matched permissively while the identity
 # (SAN URI) is pinned. The in-toto subject digest is a git tag-object sha1,
 # so it is passed explicitly instead of the blob's sha256.
+#
+# GitHub's hosted instance has no transparency log: the bundle carries no log
+# entry and the trusted root lists no log, so cosign's default of requiring one
+# can never be met (--insecure-ignore-tlog only lifts that requirement). The
+# time of signing is established by the RFC 3161 timestamp in the bundle,
+# checked against GitHub's timestamp authorities (--use-signed-timestamps).
+# Without it cosign validates the certificate at the current time and breaks
+# whenever GitHub rotates its CA window, as it did on 2026-12-11.
 cosign verify-blob-attestation \
   --bundle "$BUNDLE" \
   --new-bundle-format \
   --trusted-root "$workdir/github-trusted-root.json" \
   --insecure-ignore-sct \
+  --use-signed-timestamps \
+  --insecure-ignore-tlog \
   --type "$PREDICATE_TYPE" \
   --certificate-oidc-issuer-regexp ".*" \
   --certificate-identity "$CERT_IDENTITY" \
