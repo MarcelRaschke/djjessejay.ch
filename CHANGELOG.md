@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Added
+- `visuals/hello-world-tetsuo/`: Lyric-Experience zu Tetsuo — hello, world (v3.0) als eigene Visual-Seite mit Kapitel- und Transkript-Navigation, lokal ladbarer Audio-/Videodatei und Canvas-/WebGL2-/WebGPU-Darstellung. CSS und JS liegen als `hello-world.css`/`hello-world.js` extern vor (strikte Site-CSP, kein Inline-Code); ONNX Runtime Web wird nur aus einem lokalen `ort/`-Bundle geladen, kein CDN.
 - Audioreaktive Hero-Schicht auf der V2-Startseite: Blue-Dimension-Referenz-Visual als dekorative Hintergrundebene mit subtiler Idle-Animation, optionalem lokalem Mikrofon-Mitschnitt (Web Audio AnalyserNode, keine Aufnahme, keine Datenübertragung) und `window.BDSNHero`-Brücke für die geplante WebGPU-Pipeline (`js/bdsn-hero.js`, `assets/blue-dimension-reference-visual.svg`).
 
 ### Provenance
@@ -16,6 +17,9 @@ All notable changes to this project will be documented in this file.
 - `workers/pgp-directory`: Wildcard-CORS auf die Public-Key-Antworten (`/pgp.txt`, `/cy8er.djjessejay.ch.asc`) beschränkt; JSON-Endpunkte (`/`, `/health`, Fehler) antworten ohne `Access-Control-Allow-Origin`.
 - `render-farm/render-farm-master.js` bindet standardmäßig `127.0.0.1` statt `0.0.0.0`; LAN-Exposure nur noch explizit über `RENDER_BIND_HOST=0.0.0.0`.
 - `honeypot/honeypot-middleware.js` nutzt SHA-256 statt SHA-1 für den Pfad-Fingerprint.
+
+### Removed
+- `.github/workflows/quickshare_deploy.yml` (Sentinel-Core / QuickShare): der Workflow ist seit seiner Einführung in keinem Lauf gestartet, weil er nicht auf Commit-SHAs gepinnte Actions nutzt, die das Repository sperrt. Zusätzlich verweist er auf eine nicht offizielle Action (`actions/artifacts`) und eine ungültige GCP-Region.
 
 ### Fixed
 - `sitemap.xml` ergänzt: `robots.txt` verweist seit jeher auf `https://djjessejay.ch/sitemap.xml`, die URL antwortete live mit 404. Die Datei ist über `lib/public-site.js` im Pages-Artefakt freigegeben, `.gitignore` nimmt sie von der `*.xml`-Sperre aus.
