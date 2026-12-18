@@ -114,13 +114,27 @@ www location: (keine) (erwartet https://djjessejay.ch/)
    -> FEHLGESCHLAGEN: WWW redirects to apex
 ```
 
-That output is the drift detector working, not a flake. A `www` request that
-returns the apex document with 200 instead of a 301 can only come from a Worker
-whose cache lookup runs before its hostname check; in `wdjjj.js` the hostname
-check is line 350 and the cache lookup is the line 399 cache key construction,
-so the deployed Worker is older than `main` whenever those two disagree.
-Redirecting `www` is a Worker-deployment concern, not an origin one: the origin
-cannot see the hostname.
+That output is a real defect, but it does not show that the deployed Worker is
+stale. Checked on 2026-12-18 against the script returned by the Cloudflare API:
+the deployed `wdjjj` already runs its hostname check before its own cache
+lookup, and `https://www.djjessejay.ch/?probe=<n>` returns the expected 301 to
+the apex. Only the plain URL returns 200, and that answer comes from a Cloudflare
+cache entry shared with the apex: `cf-cache-status: HIT` with the same `age` as
+the apex request, on `/`, `/robots.txt`, `/sitemap.xml` and `/404.html`. The
+response also carries `x-proxy-cache`, which neither the deployed script nor any
+version of `wdjjj.js` in this repository sets.
+
+So something in front of the Worker answers `www` from a cache whose key ignores
+the host, even though both routes are bound to `wdjjj` (see
+`release/V9_ACCEPTANCE_REVIEW_2026-12-03.md`). The assertion passes only while no
+such entry exists. That is why `Live Site Smoke` was green once, on 2026-11-23,
+and red on almost every other run. The responsible rule or layer is not yet
+identified; look at the zone's Cache Rules and Transform Rules in the Cloudflare
+dashboard and give the cache key the host, or bypass the cache for `www`.
+
+The deployed Worker is still older than `main` for other reasons (health payload,
+Access service token, D1 analytics). Redeploying it is a separate step and is not
+expected to turn this assertion green by itself.
 
 ## Problem and behavior
 
