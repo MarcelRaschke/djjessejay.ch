@@ -1,5 +1,5 @@
-# flake8: noqa: E501
 #!/usr/bin/env python3
+# flake8: noqa: E501
 """Validator fuer website/provenance.json (Schema 1.3.x). Nur Standardbibliothek.
 
 Aufruf: python3 -I scripts/validate_provenance.py [pfad] [--strict] [--public]
