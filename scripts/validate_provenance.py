@@ -97,7 +97,9 @@ def main(argv):
         ):
             E(f"{i}: P6 ohne Commit-SHA in URL")
         for r in s.get("archiveReceipts", []):
-            for f in ("archiveUrl", "capturedAt", "sha256"):
+            if "captureUrl" not in r and "archiveUrl" not in r:
+                E(f"{i}: archiveReceipt ohne captureUrl")
+            for f in ("capturedAt", "sha256"):
                 if f not in r:
                     E(f"{i}: archiveReceipt ohne {f}")
         if s["sourceClass"] in ("P0",) and not s.get("archiveReceipts"):
