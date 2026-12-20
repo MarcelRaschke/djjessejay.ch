@@ -40,8 +40,8 @@
         "sourceClass":{"$ref":"#/$defs/class"},
         "resolution":{"enum":["resolved","partial","unresolved"]},
         "reviewedAt":{"$ref":"#/$defs/date"},
-        "archiveReceipts":{"type":"array","items":{"type":"object","required":["archiveUrl","capturedAt","sha256"],
-          "properties":{"archiveUrl":{"type":"string","format":"uri"},"capturedAt":{"type":"string","format":"date-time"},"sha256":{"type":"string","pattern":"^[0-9a-f]{64}$"}}}}
+        "archiveReceipts":{"type":"array","items":{"type":"object","required":["capturedAt","sha256"], "anyOf":[{"required":["captureUrl"]},{"required":["archiveUrl"]}],
+          "properties":{"captureUrl":{"type":"string","format":"uri"},"archiveUrl":{"type":"string","format":"uri"},"capturedAt":{"type":"string","format":"date-time"},"sha256":{"type":"string","pattern":"^[0-9a-f]{64}$"}}}}
       }}
   }
 }
