@@ -26,6 +26,7 @@ const EVENT_TYPES = new Set([
 ]);
 
 const STRIP_RESPONSE_HEADERS = new Set([
+  "access-control-allow-origin",
   "content-security-policy",
   "content-security-policy-report-only",
   "strict-transport-security",
@@ -54,10 +55,10 @@ const OWN_HEADERS = {
     "script-src-attr 'none'",
     "style-src 'self' 'unsafe-inline'",
     "font-src 'self'",
-    "img-src 'self' data: blob: https:",
+    "img-src 'self' data: blob:",
     "connect-src 'self' https://challenges.cloudflare.com https://soundcloud.com https://api.soundcloud.com",
     "frame-src 'self' https://challenges.cloudflare.com https://w.soundcloud.com https://soundcloud.com",
-    "media-src 'self' blob: https:",
+    "media-src 'self' blob:",
   ].join("; "),
   "strict-transport-security": "max-age=31536000; includeSubDomains",
   "x-content-type-options": "nosniff",
