@@ -90,6 +90,24 @@ test('edge CSP script-src and style-src stay pinned', async () => {
   assert.deepEqual(directives.get('style-src').split(' '), ["'self'", "'unsafe-inline'"]);
 });
 
+test('edge response drops the upstream CORS header', async () => {
+  globalThis.fetch = async () => new Response(html, {
+    status: 200,
+    headers: {
+      'content-type': 'text/html; charset=utf-8',
+      'access-control-allow-origin': '*',
+    },
+  });
+  const res = await worker.fetch(new Request('https://djjessejay.ch/'), {}, ctx());
+  assert.equal(res.headers.get('access-control-allow-origin'), null);
+});
+
+test('edge CSP keeps images and media on the site origin', async () => {
+  const directives = await edgeDirectives();
+  assert.deepEqual(directives.get('img-src').split(' '), ["'self'", 'data:', 'blob:']);
+  assert.deepEqual(directives.get('media-src').split(' '), ["'self'", 'blob:']);
+});
+
 test('edge CSP is applied to generated error pages', async () => {
   globalThis.fetch = async () => { throw new Error('origin unreachable'); };
   const res = await worker.fetch(new Request('https://djjessejay.ch/kontakt/'), {}, ctx());

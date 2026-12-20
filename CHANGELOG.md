@@ -25,6 +25,7 @@ All notable changes to this project will be documented in this file.
 - `honeypot/honeypot-middleware.js` nutzt SHA-256 statt SHA-1 für den Pfad-Fingerprint.
 
 ### Removed
+- `hero-test.html`: unfertige, öffentlich erreichbare Testseite der Blue-Dimension-Hero-Animation, die Google Fonts nachlud und damit gegen die Site-CSP verstieß; Public-Allowlist, Smoke-Test und Doku entsprechend angepasst.
 - `.github/workflows/quickshare_deploy.yml` (Sentinel-Core / QuickShare): der Workflow ist seit seiner Einführung in keinem Lauf gestartet, weil er nicht auf Commit-SHAs gepinnte Actions nutzt, die das Repository sperrt. Zusätzlich verweist er auf eine nicht offizielle Action (`actions/artifacts`) und eine ungültige GCP-Region.
 
 ### Fixed
@@ -33,6 +34,10 @@ All notable changes to this project will be documented in this file.
 - Verify Neo4j snapshot metadata with scalar count queries instead of parsing Cypher plain output as CSV; retain duplicate and inventory checks.
 - CSP von `index-legacy.html` erlaubt `connect-src 'self'`; der Formular-Versand an `/api/contact` war bisher vom Browser blockiert.
 - CSP des Cloudflare Workers `wdjjj` von Google reCAPTCHA auf Cloudflare Turnstile umgestellt (`challenges.cloudflare.com`); Google Fonts und `api.anthropic.com` aus der Frontend-CSP entfernt, da `index.html` keine externen Fonts lädt und der Anthropic-Proxy serverseitig läuft.
+
+### Security
+- Cloudflare Worker `wdjjj`: durchgereichten Header `Access-Control-Allow-Origin: *` der GitHub-Pages-Herkunft entfernt; ohne CORS-Konsumenten war er eine unnötige Leseerlaubnis für fremde Origins.
+- CSP des Workers `wdjjj`: `img-src` und `media-src` auf `'self'`, `data:` und `blob:` beschränkt statt auf beliebige HTTPS-Origins.
 
 ### Removed
 - `scripts/replace-recaptcha-key.mjs`, ersetzt durch `scripts/inject-site-keys.mjs`.

@@ -34,12 +34,9 @@ A CSS-based animation that works on all browsers:
 - Same 12-phase structure
 - ~50KB vs ~5MB for full version
 
-### 3. Test Page (`hero-test.html`)
+### 3. Test Page (removed)
 
-A standalone page to preview and test the animation with:
-- Play/Pause/Reset controls
-- Phase indicator
-- Progress bar
+The standalone preview page was removed from the public site: it was unfinished, reachable without being linked, and loaded Google Fonts that the site CSP blocks. The animation modules above stay in `js/`.
 - Keyboard shortcuts (Space, R)
 
 ### 4. Styles (`css/hero-animation.css`)
@@ -125,7 +122,6 @@ css/
 
 ANIMATION_README.md        (13KB) - Complete documentation
 IMPLEMENTATION_SUMMARY.md  (This file)
-hero-test.html             (13KB) - Test page
 ```
 
 **Total: ~109KB of new code**
@@ -134,7 +130,7 @@ hero-test.html             (13KB) - Test page
 
 ### Quick Start
 
-1. **Test the animation**: Open `hero-test.html` in your browser
+1. **Try the animation**: Import `js/hero-animation.js` as shown in `ANIMATION_README.md`
 2. **Integrate with site**: Add the container and script to your HTML
 3. **Customize**: Modify colors, timing, and artwork
 
@@ -279,9 +275,9 @@ animation.options;             // Configuration
 
 ## Testing & Debugging
 
-### Test Page
+### Local Preview
 
-Open `hero-test.html` to see:
+Mount `BlueDimensionHeroAnimation` on a container to see:
 - Full animation sequence
 - Play/Pause/Reset buttons
 - Phase indicator
@@ -388,7 +384,7 @@ The animation is **production-ready** and can be deployed immediately. It will w
 
 **Next Steps:**
 
-1. Review the test page (`hero-test.html`)
+1. Review the animation modules in `js/`
 2. Integrate with your main website
 3. Customize colors and timing to your preference
 4. Add your own artwork if desired
