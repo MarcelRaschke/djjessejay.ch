@@ -17,7 +17,6 @@ Lokal: `python3 scripts/secrets-audit.py static`
 
 ### Offene Härtungspunkte aus dem Inventar
 
-- `GCP_SA_KEY`, `GCP_cy8er`: kein Workflow nutzt sie mehr (`quickshare_deploy.yml` wurde entfernt). Im Repository unter Settings → Secrets löschen und den Service-Account-Key in GCP widerrufen; danach aus dem Inventar entfernen. Bis dahin meldet der Audit `STALE`.
 - `CLOUDFLARE_ACCOUNT_ID`, `AUDIO_HOST_ROOT_PUB_B64`: nicht geheim, besser als Repository-Variablen.
 - `CLOUDFLARE_API_TOKEN` (Workers) und `CF_CACHE_PURGE_TOKEN` (nur Cache Purge) bleiben getrennt.
 

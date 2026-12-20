@@ -27,6 +27,7 @@ All notable changes to this project will be documented in this file.
 
 ### Removed
 - `.github/workflows/quickshare_deploy.yml` (Sentinel-Core / QuickShare): der Workflow ist seit seiner Einführung in keinem Lauf gestartet, weil er nicht auf Commit-SHAs gepinnte Actions nutzt, die das Repository sperrt. Zusätzlich verweist er auf eine nicht offizielle Action (`actions/artifacts`) und eine ungültige GCP-Region.
+- Inventar-Einträge `GCP_SA_KEY` und `GCP_cy8er` (`.github/secrets-inventory.json`) und der zugehörige Punkt unter "Offene Härtungspunkte" in `docs/SECRET-MANAGEMENT.md`: kein Workflow nutzt die Secrets seit der Entfernung von `quickshare_deploy.yml`. Die Secrets sind im Repository gelöscht und der Service-Account-Key in GCP widerrufen (Angabe des Repository-Eigentümers; der Remote-Audit konnte es noch nicht bestätigen, weil `SECRETS_AUDIT_TOKEN` für den Workflow nicht sichtbar ist).
 
 ### Fixed
 - `sitemap.xml` ergänzt: `robots.txt` verweist seit jeher auf `https://djjessejay.ch/sitemap.xml`, die URL antwortete live mit 404. Die Datei ist über `lib/public-site.js` im Pages-Artefakt freigegeben, `.gitignore` nimmt sie von der `*.xml`-Sperre aus.
