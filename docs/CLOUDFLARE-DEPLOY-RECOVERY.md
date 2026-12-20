@@ -22,7 +22,10 @@ On 2026-12-18 and again on 2026-12-20 the Worker was deployed from `main` by
 hand, with no stored token, through the path in "Deploy from a phone, without a
 token" below. The second deploy put #328 live (version
 `9837462c-e722-4947-8528-977b13bca582`, uploaded 07:19 UTC). Neither deploy
-touched the Workers Builds settings, so the paragraph above still holds.
+touched the Workers Builds settings. The fields were reported as corrected on
+2026-12-20, but nothing confirmed it: no Workers Builds result is attached to the
+commits merged that day (#331, #329, #328). The paragraph above stays until a
+run on `main` succeeds.
 
 That failure mode is the reason. A hand-made API token with a TTL blocked every
 deploy from 2026-10-22 to at least 2026-11-05; the preflight reported
