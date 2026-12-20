@@ -18,6 +18,7 @@ All notable changes to this project will be documented in this file.
 - Record four historical LoRa captures, artist statements and SoundCloud metadata. Check raw Pages origin before validating narrowly scoped Cloudflare HTML transformations.
 
 ### Changed
+- Startseite: Header zeigt die Chrome-Wortmarke `assets/dj-jesse-jay-wordmark.webp` (transparenter Hintergrund, 300 × 90 px) statt Emblem-Siegel und Textmarke; „BLUE DIMENSION // 97.5“ bleibt als abgetrennte Zeile erhalten und wird unter 560 px Breite ausgeblendet.
 - Bot-Schutz des Kontaktformulars von Google reCAPTCHA v3 auf Cloudflare Turnstile umgestellt (`lib/turnstile.js`, `TURNSTILE_SECRET_KEY`, Repository-Variable `TURNSTILE_SITE_KEY`). Prüfung fail closed inklusive Hostname und Action; keine Google-Cookies mehr.
 - `/api/contact` schreibt Name und E-Mail nicht mehr ins Erfolgs-Log.
 - `workers/pgp-directory`: Wildcard-CORS auf die Public-Key-Antworten (`/pgp.txt`, `/cy8er.djjessejay.ch.asc`) beschränkt; JSON-Endpunkte (`/`, `/health`, Fehler) antworten ohne `Access-Control-Allow-Origin`.
