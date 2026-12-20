@@ -2,6 +2,18 @@
 
 **Date:** 2026-04-07 19:07:17 (UTC)
 
+> **Korrekturhinweis (2026-12-20):** Zwei Empfehlungen dieses Berichts treffen auf den
+> Stack dieses Repositorys nicht zu und werden nicht umgesetzt:
+>
+> - **Webpack-Fehler beheben:** Es gibt kein Webpack im Repository. Der Build nutzt
+>   Tailwind (`npm run build:css`) und `scripts/stage-pages-site.mjs`.
+> - **MyISAM zu InnoDB, latin1 zu utf8mb4:** Das Repository nutzt PostgreSQL mit Drizzle
+>   (`control-center/foss/api/drizzle/0000_foss_control_center.sql`) und SQLite (`db/schema.sql`,
+>   `scripts/db-init.mjs`). MySQL-spezifische Begriffe passen nicht zum Stack.
+>
+> Die Bewertung "Database Modernization Needs 4/10" und die Webpack-Empfehlung unten sind
+> deshalb gegenstandslos; die übrigen Empfehlungen bleiben bestehen. Begründung und Status aller übrigen Punkte: `docs/UMSETZUNGSPLAN.md`.
+
 ## Summary
 This audit report documents the issues identified during the review of the repository **MarcelRaschke/djjessejay.ch** along with recommendations to address them.
 
