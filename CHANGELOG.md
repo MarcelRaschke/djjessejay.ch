@@ -51,6 +51,7 @@ All notable changes to this project will be documented in this file.
 - System prompts are server-authoritative; clients send only a feature id and user input, preventing system-role prompt injection from the client.
 - Added stricter rate limiting for the AI proxy endpoint.
 - reCAPTCHA key injection now replaces only the canonical `YOUR_RECAPTCHA_SITE_KEY` placeholder (no partial substring replacement of the JS constant name).
+- Edge-CSP (`infra/cloudflare/wdjjj.js`) setzt `script-src-attr 'none'`; Inline-Event-Handler-Attribute und `javascript:`-URLs sind damit gesperrt. `test/wdjjj-csp.test.mjs` fixiert die gehärteten Direktiven und schlägt fehl, sobald eine Direktive entfernt oder erweitert wird oder ein Inline-Handler in die öffentliche Allowlist gelangt. `script-src` behält `'unsafe-inline'`, weil Cloudflare pro Request ein Inline-Precursor-Skript in HTML-Antworten injiziert; Begründung und Restrisiko stehen in `SECURITY.md`.
 
 ### Changed
 - Pull request template now asks for a changelog entry.
