@@ -51,6 +51,7 @@ const OWN_HEADERS = {
     "form-action 'self'",
     "upgrade-insecure-requests",
     "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com",
+    "script-src-attr 'none'",
     "style-src 'self' 'unsafe-inline'",
     "font-src 'self'",
     "img-src 'self' data: blob: https:",

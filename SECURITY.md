@@ -97,6 +97,21 @@ Archive and identity claims must not be silently upgraded. Claim status changes 
 
 Generated text, generated images and model outputs are not evidence. They may only be used as presentation or transformation layers.
 
+## Content Security Policy
+
+The public Content Security Policy is not declared as a `<meta>` tag in the HTML. It is emitted as a response header by the edge worker in `infra/cloudflare/wdjjj.js`, which strips upstream security headers and sets its own. `test/wdjjj-csp.test.mjs` locks the hardened directives and fails when a directive is removed or widened.
+
+`script-src` keeps `'unsafe-inline'` because Cloudflare injects a per-request inline precursor script into every HTML response of the challenge platform, independently of user agent and path. The worker cannot hash or nonce that script: it is added after the worker's response leaves the edge. Because CSP Level 3 makes browsers ignore `'unsafe-inline'` as soon as the directive contains any nonce or hash source, adding hashes would either be ineffective or break the bot protection that `AGENTS.md` requires to stay intact.
+
+Compensating controls are therefore enforced structurally instead of through hashes:
+
+- `script-src-attr 'none'` blocks inline event handler attributes and `javascript:` URLs.
+- The public allowlist ships no such attribute, no `javascript:` URL and no handler built into generated markup; the same test fails if one appears.
+- `object-src 'none'`, `base-uri 'self'`, `frame-ancestors 'self'` and `form-action 'self'` stay in force.
+- Untrusted input never reaches the DOM unescaped: server output is escaped in `server.js`, and client rendering uses `textContent` or an escaping helper.
+
+Revisit the `'unsafe-inline'` exception once the zone stops injecting inline challenge script into proxied HTML responses. Until then, a hash-based `script-src` is a documented residual risk, not a missing control.
+
 ## Embargoed Fixes
 
 A protected branch is not confidential. Branch protection limits who can mutate the branch, but it does not restrict read access in a public repository.
