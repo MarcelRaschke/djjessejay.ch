@@ -27,6 +27,7 @@ All notable changes to this project will be documented in this file.
 - `workers/pgp-directory`: Wildcard-CORS auf die Public-Key-Antworten (`/pgp.txt`, `/cy8er.djjessejay.ch.asc`) beschränkt; JSON-Endpunkte (`/`, `/health`, Fehler) antworten ohne `Access-Control-Allow-Origin`.
 - `render-farm/render-farm-master.js` bindet standardmäßig `127.0.0.1` statt `0.0.0.0`; LAN-Exposure nur noch explizit über `RENDER_BIND_HOST=0.0.0.0`.
 - `honeypot/honeypot-middleware.js` nutzt SHA-256 statt SHA-1 für den Pfad-Fingerprint.
+- `docs/CLOUDFLARE-DEPLOY-RECOVERY.md`: zweiter Deploy von Hand (2026-12-20, Worker-Version `9837462c-e722-4947-8528-977b13bca582`) mit den gemessenen Live-Werten nach #328 festgehalten; im Handy-Deploy neu: DNS-Ausfall im proot-Gast, Kontoprüfung vor dem Upload, Hinweise zu Prompts und Aufräumen. `/api/health` antwortet weiter 530.
 
 ### Removed
 - `hero-test.html`: unfertige, öffentlich erreichbare Testseite der Blue-Dimension-Hero-Animation, die Google Fonts nachlud und damit gegen die Site-CSP verstieß; Public-Allowlist, Smoke-Test und Doku entsprechend angepasst.
