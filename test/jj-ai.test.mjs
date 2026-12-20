@@ -30,7 +30,8 @@ test('mix grounding carries provenance status and no unsupported details', () =>
     assert.ok(mix.evidence, mix.id);
     assert.match(prompt, new RegExp(`id: ${mix.id} .*Belegstatus: ${mix.evidence.status}`));
   }
-  assert.match(prompt, /no track count or publication-date assertion adopted/);
+  assert.match(prompt, /Erfinde keine Tracklisten, Tracktitel, Trackzahlen/);
+  assert.match(prompt, /Titel und Daten von Sets mit Belegstatus "unreviewed" gibst du als Angabe laut SoundCloud wieder, nicht als geprüfte Tatsache/);
   assert.ok(!/Aufnahmen|tracks?\s*:/i.test(JSON.stringify(knowledge.catalog.map(({ evidence, ...m }) => m))), 'no track counts in catalog');
   assert.ok(!knowledge.claims.some((c) => c.id === 'claim:civil-name'));
   assert.match(prompt, /BELEGSTATUS/);
