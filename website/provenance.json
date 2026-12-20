@@ -143,48 +143,6 @@
       }
     },
     {
-      "id": "claim:civil-name",
-      "subject": "artist:dj-jesse-jay",
-      "predicate": "HAS_PUBLIC_CIVIL_NAME_REFERENCE",
-      "value": "Michael Fellner",
-      "valid_time": {
-        "start": null,
-        "end": null,
-        "precision": "unknown"
-      },
-      "observed_time": "2026-08-23",
-      "confidence": 0.7,
-      "status": "supported",
-      "sourceClass": "P6",
-      "sources": [
-        "repo:index.html",
-        "repo:CLAUDE.md",
-        "repo:canonical-profile"
-      ],
-      "review_state": "human_review_required",
-      "assessmentHistory": [
-        {
-          "recordedIn": "https://github.com/MarcelRaschke/djjessejay.ch/blob/420614ddd6b79896a35196026f96620b1c906caa/website/provenance.json",
-          "status": "supported",
-          "sourceClass": "P6",
-          "confidence": 0.7,
-          "review_state": "human_review_recommended",
-          "observed_time": "2026-08-23"
-        }
-      ],
-      "sourceResolution": "resolved",
-      "lastAssessment": {
-        "date": "2026-11-05",
-        "method": "source-reference normalization; historical observed_time preserved",
-        "independentlyArchived": false
-      },
-      "artistConfirmation": {
-        "date": "2026-12-18",
-        "scope": "First-party statement only; not independent approval",
-        "method": "Explicit artist confirmation in project conversation"
-      }
-    },
-    {
       "id": "claim:location",
       "subject": "artist:dj-jesse-jay",
       "predicate": "LOCATED_IN",

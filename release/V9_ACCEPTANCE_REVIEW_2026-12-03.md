@@ -31,7 +31,6 @@ For every claim below, schema, source-ID resolution, appendix status/class/sourc
 | Claim | Ledger status | Source resolution | Required review |
 | --- | --- | --- | --- |
 | claim:artist-name | supported | resolved | human_review_required |
-| claim:civil-name | supported | resolved | human_review_required |
 | claim:location | supported | resolved | human_review_required |
 | claim:active-since | supported | resolved | human_review_required |
 | claim:radio-association | supported | partial | human_review_required |

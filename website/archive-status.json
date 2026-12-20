@@ -7,7 +7,7 @@
   "readiness": "NOT_READY",
   "ledger": "provenance.json",
   "appendix": "../presskit/ARCHIVE_CITATION_APPENDIX.html",
-  "claimCount": 15,
+  "claimCount": 14,
   "verifiedArchiveReceiptCount": 4,
   "archiveReceipts": [
     {
@@ -60,18 +60,6 @@
         "repo:index.html",
         "repo:CLAUDE.md",
         "soundcloud:jessejay"
-      ],
-      "sourceResolution": "resolved",
-      "archiveStatus": "MISSING"
-    },
-    {
-      "id": "claim:civil-name",
-      "status": "supported",
-      "review_state": "human_review_required",
-      "sources": [
-        "repo:index.html",
-        "repo:CLAUDE.md",
-        "repo:canonical-profile"
       ],
       "sourceResolution": "resolved",
       "archiveStatus": "MISSING"

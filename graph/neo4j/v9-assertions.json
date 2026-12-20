@@ -4,8 +4,8 @@
   "derivedFrom": "website/provenance.json",
   "baselineCommit": "420614ddd6b79896a35196026f96620b1c906caa",
   "notIndependentEvidence": true,
-  "nodeCount": 36,
-  "edgeCount": 42,
+  "nodeCount": 35,
+  "edgeCount": 39,
   "nodes": [
     {
       "id": "repo:index.html",
@@ -395,52 +395,6 @@
             "sourceClass": "P4",
             "confidence": 0.95,
             "review_state": "reviewed",
-            "observed_time": "2026-08-23"
-          }
-        ],
-        "sourceResolution": "resolved",
-        "lastAssessment": {
-          "date": "2026-11-05",
-          "method": "source-reference normalization; historical observed_time preserved",
-          "independentlyArchived": false
-        },
-        "artistConfirmation": {
-          "date": "2026-12-18",
-          "scope": "First-party statement only; not independent approval",
-          "method": "Explicit artist confirmation in project conversation"
-        }
-      }
-    },
-    {
-      "id": "claim:civil-name",
-      "label": "Claim",
-      "properties": {
-        "id": "claim:civil-name",
-        "subject": "artist:dj-jesse-jay",
-        "predicate": "HAS_PUBLIC_CIVIL_NAME_REFERENCE",
-        "value": "Michael Fellner",
-        "valid_time": {
-          "start": null,
-          "end": null,
-          "precision": "unknown"
-        },
-        "observed_time": "2026-08-23",
-        "confidence": 0.7,
-        "status": "supported",
-        "sourceClass": "P6",
-        "sources": [
-          "repo:index.html",
-          "repo:CLAUDE.md",
-          "repo:canonical-profile"
-        ],
-        "review_state": "human_review_required",
-        "assessmentHistory": [
-          {
-            "recordedIn": "https://github.com/MarcelRaschke/djjessejay.ch/blob/420614ddd6b79896a35196026f96620b1c906caa/website/provenance.json",
-            "status": "supported",
-            "sourceClass": "P6",
-            "confidence": 0.7,
-            "review_state": "human_review_recommended",
             "observed_time": "2026-08-23"
           }
         ],
@@ -1179,21 +1133,6 @@
     {
       "from": "claim:artist-name",
       "to": "soundcloud:jessejay",
-      "type": "CITES"
-    },
-    {
-      "from": "claim:civil-name",
-      "to": "repo:index.html",
-      "type": "CITES"
-    },
-    {
-      "from": "claim:civil-name",
-      "to": "repo:CLAUDE.md",
-      "type": "CITES"
-    },
-    {
-      "from": "claim:civil-name",
-      "to": "repo:canonical-profile",
       "type": "CITES"
     },
     {
