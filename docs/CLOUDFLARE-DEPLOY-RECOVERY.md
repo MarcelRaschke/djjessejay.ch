@@ -18,10 +18,11 @@ path (`deploy_with_token=true`) remains the only way to deploy until then, and
 it needs a valid token. The three settings are necessary but not sufficient on
 their own; see "Order of operations" below for the secrets that gate the upload.
 
-On 2026-12-18 the Worker was deployed from `main` by hand, with no stored token,
-through the path in "Deploy from a phone, without a token" below. That put the
-current code live. It did not touch the Workers Builds settings, so the
-paragraph above still holds.
+On 2026-12-18 and again on 2026-12-20 the Worker was deployed from `main` by
+hand, with no stored token, through the path in "Deploy from a phone, without a
+token" below. The second deploy put #328 live (version
+`9837462c-e722-4947-8528-977b13bca582`, uploaded 07:19 UTC). Neither deploy
+touched the Workers Builds settings, so the paragraph above still holds.
 
 That failure mode is the reason. A hand-made API token with a TTL blocked every
 deploy from 2026-10-22 to at least 2026-11-05; the preflight reported
@@ -173,6 +174,20 @@ from Access. `Live Site Smoke` does not see this: its API assertion only checks
 that `DELETE /api/health` is refused with 405, which the Worker does before it
 contacts the origin.
 
+Measured on 2026-12-20 after deploying `main` (`12b8bc8`, with #328) as Worker
+version `9837462c-e722-4947-8528-977b13bca582`, uploaded 07:19 UTC:
+
+- `/__wdjjj/health` reports the new version, and `modified_on` of `wdjjj` in the
+  account equals the upload time.
+- `access-control-allow-origin` was present on `/`, `/datenschutz.html`,
+  `/impressum.html`, `/booking.html`, `/sitemap.xml` and `/artist-profile.json`
+  before the deploy. It is absent on all six afterwards.
+- The CSP reads `img-src 'self' data: blob:` and `media-src 'self' blob:`. Both
+  had carried `https:`.
+- `/hero-test.html` returns 404.
+- `scripts/verify-live-edge.sh` passes all six assertions.
+- `/api/health` still answers 530, so the tunnel still has no connector.
+
 ## Deploy from a phone, without a token
 
 Wrangler does not start on Termux itself. It loads `workerd` at startup, for
@@ -183,8 +198,9 @@ Error: Unsupported platform: android arm64 LE
 ```
 
 Inside a Debian guest of `proot-distro` Node reports `linux`, and the deploy
-works. It ran this way on 2026-12-18 (arm64 phone, Termux, `proot-distro`
-Debian) and replaced the active version with `main`. No API token is involved.
+works. It ran this way on 2026-12-18 and on 2026-12-20 (arm64 phone, Termux,
+`proot-distro` Debian, 13 "trixie" the second time) and replaced the active
+version with `main` each time. No API token is involved.
 `wrangler login --device` uses OAuth device authorization (Wrangler 4.119.0 or
 later), prints a URL and a code to approve in the phone's browser, and needs no
 localhost callback.
@@ -208,6 +224,28 @@ Pitfalls met on the way:
 - **Secrets.** `[secrets] required` makes the upload fail while any of the three
   is missing. Set only the missing ones, before `deploy`; `secret list` prints
   names, not values.
+- **DNS in the guest.** On 2026-12-20 the first run stopped at the first network
+  call with `curl: (28) Resolving timed out after 20000 milliseconds`, although
+  the guest started and `df` and the local tools worked. `proot-distro` writes
+  `/etc/resolv.conf` at every login, and the name server it chose did not answer
+  on that network. Which server was listed, and whether Termux itself resolved,
+  was not recorded. Replacing the entries with public resolvers let the run
+  through. The step tried `1.1.1.1 9.9.9.9`, `8.8.8.8 8.8.4.4`,
+  `9.9.9.9 149.112.112.112` and `94.140.14.14 1.0.0.1` in turn, and which one
+  answered was not recorded either. Test with `getent hosts registry.npmjs.org`,
+  and write the file from the script that runs the deploy, because the next
+  login rewrites it:
+
+  ```bash
+  printf 'nameserver 1.1.1.1\nnameserver 9.9.9.9\noptions timeout:3 attempts:1\n' > /etc/resolv.conf
+  ```
+- **Account.** `wrangler whoami` lists the accounts of the login. Check that
+  `CLOUDFLARE_ACCOUNT_ID` is among them before `deploy`, so a login made in the
+  wrong browser account fails early. The output also contains an email address,
+  so test it with `grep` and keep it out of logs.
+- **Prompts.** `login --device` and `secret put` prompt on the terminal. The
+  2026-12-20 run kept them off `tee`; whether Wrangler would have failed with
+  piped output was not tried.
 
 Inside the guest:
 
@@ -229,8 +267,18 @@ $W deploy
 $W logout
 ```
 
-Afterwards remove `~/wr` (about 200 MB). The OAuth login covers Wrangler's
-default scopes for the whole account, so log out when done.
+The 2026-12-20 run wrapped these commands in a script that checked, in order:
+free space (at least 700 MB), `curl`, `git` and `xz`, Node 22.12 or later with
+platform `linux` at `/usr/local/bin/node`, that Wrangler starts, that the clone
+of `main` holds the change it was meant to deploy, the login and account, the
+three secret names, a `deploy --dry-run`, and then `deploy`. Afterwards it read
+the version from `/__wdjjj/health` before and after, checked the headers and ran
+`scripts/verify-live-edge.sh`. The script is not kept in the repository.
+
+Afterwards remove `~/wr` (about 200 MB) once the deploy has succeeded; after a
+failed run it saves downloading the 162 MB `workerd` package again. The OAuth
+login covers Wrangler's default scopes for the whole account, so log out when
+done, and also when the run stops early.
 
 ## Problem and behavior
 
