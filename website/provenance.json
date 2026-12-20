@@ -1096,5 +1096,19 @@
       "note": "Station programme entry, not proof of transmission or recording identity.",
       "archiveReceipts": []
     }
+  ],
+  "withdrawnClaims": [
+    {
+      "id": "claim:civil-name",
+      "predicate": "HAS_PUBLIC_CIVIL_NAME_REFERENCE",
+      "withdrawnAt": "2026-12-20",
+      "reason": "Removed from public provenance data at the maintainer's request (privacy, revDSG). The value is intentionally not retained here.",
+      "lastStatus": "supported",
+      "lastSourceClass": "P6",
+      "lastConfidence": 0.7,
+      "lastObservedTime": "2026-08-23",
+      "lastReviewState": "human_review_required",
+      "previousRecord": "https://github.com/MarcelRaschke/djjessejay.ch/blob/d8bc79d40a835224bec739b5d30cfa3a68f85509/website/provenance.json"
+    }
   ]
 }
