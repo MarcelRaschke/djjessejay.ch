@@ -14,6 +14,22 @@ from urllib.error import HTTPError
 import zipfile
 
 
+def allowed_heads(event_name, event, checkout, parents):
+    """SHAs a run and its Pages artifact may report as their head commit.
+
+    A pull_request run checks out refs/pull/N/merge: that ref is the PR head
+    commit itself while the branch is up to date with the base branch, and a
+    merge commit whose second parent is the PR head once both diverge. The PR
+    head stays the authoritative source commit in both shapes.
+    """
+    if event_name != 'pull_request':
+        return {checkout}
+    head = event['pull_request']['head']['sha']
+    if checkout != head and (len(parents) != 2 or parents[1] != head):
+        raise ValueError('PR merge commit parent mismatch')
+    return {checkout, head}
+
+
 def verify(data, site):
     with zipfile.ZipFile(io.BytesIO(data)) as archive:
         if archive.namelist() != ['artifact.tar']:
@@ -89,17 +105,17 @@ def main():
         raise ValueError('checkout commit mismatch')
     with open(os.environ['GITHUB_EVENT_PATH']) as event_file:
         event = json.load(event_file)
-    expected_head = checkout
+    parents = []
     if os.environ['GITHUB_EVENT_NAME'] == 'pull_request':
-        expected_head = event['pull_request']['head']['sha']
         parents = subprocess.check_output(
             ['git', 'show', '-s', '--format=%P', checkout], text=True,
         ).split()
-        if len(parents) != 2 or parents[1] != expected_head:
-            raise ValueError('PR merge commit parent mismatch')
+    heads = allowed_heads(
+        os.environ['GITHUB_EVENT_NAME'], event, checkout, parents,
+    )
     run_meta = api(f'/actions/runs/{run}')
-    if (run_meta['head_sha'] != expected_head
-            or meta['workflow_run']['head_sha'] != expected_head):
+    if (run_meta['head_sha'] not in heads
+            or meta['workflow_run']['head_sha'] not in heads):
         raise ValueError('artifact source commit mismatch')
     marker = json.loads(
         (args.site / 'website/deploy-provenance.json').read_text()

@@ -175,6 +175,34 @@ class PublicProvenanceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'unexpected Pages tar'):
             UPLOAD.verify(self.package(extra=True), self.site)
 
+    def test_push_head_is_the_checkout(self):
+        self.assertEqual(
+            UPLOAD.allowed_heads('push', {}, 'a' * 40, []), {'a' * 40},
+        )
+
+    def test_pull_request_merge_commit_keeps_head(self):
+        head, base = 'b' * 40, 'c' * 40
+        event = {'pull_request': {'head': {'sha': head}}}
+        self.assertEqual(
+            UPLOAD.allowed_heads('pull_request', event, 'd' * 40,
+                                 [base, head]),
+            {'d' * 40, head},
+        )
+
+    def test_pull_request_up_to_date_merge_ref_is_the_head(self):
+        head = 'b' * 40
+        event = {'pull_request': {'head': {'sha': head}}}
+        self.assertEqual(
+            UPLOAD.allowed_heads('pull_request', event, head, [head]),
+            {head},
+        )
+
+    def test_pull_request_merge_commit_must_end_in_head(self):
+        event = {'pull_request': {'head': {'sha': 'b' * 40}}}
+        for parents in (['c' * 40, 'e' * 40], ['c' * 40], []):
+            with self.assertRaisesRegex(ValueError, 'merge commit parent'):
+                UPLOAD.allowed_heads('pull_request', event, 'd' * 40, parents)
+
 
 if __name__ == '__main__':
     unittest.main()
