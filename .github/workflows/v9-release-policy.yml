@@ -1,0 +1,21 @@
+name: v9 Release Policy
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  release-policy:
+    name: v9 Release Policy Gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Enforce release hold
+        run: |
+          test -s policy/release-policy.v9.0.1.yaml
+          echo '::error::BLOCKED: authenticated origin, HTTP root causes, artifact binding, branch protection and strict release attestation are not independently verified.'
+          exit 1
