@@ -1,0 +1,29 @@
+schema_version: '1.0'
+release: v9.0.1
+mode: fail-closed
+default_decision: BLOCKED
+manual_override: false
+automatic_fallback: false
+preserve_access: true
+preserve_github_origin: true
+expose_secrets: false
+required_gates:
+  - python_lint
+  - python_tests
+  - dual_origin_regression
+  - artifact_commit_binding
+  - branch_protection
+  - http_404_root_cause
+  - http_503_root_cause
+  - authenticated_origin
+  - release_attestation
+http_status:
+  404: BLOCKED
+  503: BLOCKED
+origin_authentication_required: true
+transparency_log_required: true
+missing_evidence: BLOCKED
+unknown_status: BLOCKED
+skipped_check: BLOCKED
+merge_before_validation: false
+deploy_before_validation: false
