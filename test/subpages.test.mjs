@@ -1,4 +1,4 @@
-// Guards für Impressum, Booking und Visual Lab (visuals/wellen):
+// Guards für Impressum, Booking und Visual Lab (visuals/wellen, visuals/signalmatrix):
 // strikte Site-CSP (kein Inline-Code, keine Fremd-Origins), kein Netzwerkzugriff
 // in Booking- und Visualizer-Skript, Pflichtangaben im Impressum, Verlinkung.
 import { test } from 'node:test';
@@ -14,9 +14,9 @@ const code = (f) => read(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*
 const require = createRequire(import.meta.url);
 const { isPublicFile } = require('../lib/public-site.js');
 
-const PAGES = ['impressum.html', 'booking.html', 'visuals/wellen/index.html'];
-const SCRIPTS = ['js/booking-mail.js', 'visuals/wellen/wellen.js'];
-const STYLES = ['css/subpage.css', 'visuals/wellen/wellen.css'];
+const PAGES = ['impressum.html', 'booking.html', 'visuals/wellen/index.html', 'visuals/signalmatrix/index.html'];
+const SCRIPTS = ['js/booking-mail.js', 'visuals/wellen/wellen.js', 'visuals/signalmatrix/signalmatrix.js'];
+const STYLES = ['css/subpage.css', 'visuals/wellen/wellen.css', 'visuals/signalmatrix/signalmatrix.css'];
 
 test('alle neuen Dateien existieren und sind öffentlich', () => {
   for (const f of [...PAGES, ...SCRIPTS, ...STYLES]) {
@@ -58,13 +58,18 @@ test('Stylesheets ohne Fremd-Origins und @import', () => {
 });
 
 test('Visualizer nutzt nur lokale Datei und kein Mikrofon', () => {
-  const js = code('visuals/wellen/wellen.js');
-  assert.match(js, /URL\.createObjectURL/);
-  assert.match(js, /URL\.revokeObjectURL/);
-  assert.doesNotMatch(js, /getUserMedia|mediaDevices/);
-  assert.match(js, /prefers-reduced-motion/);
-  const html = read('visuals/wellen/index.html');
-  assert.match(html, /<input[^>]+type="file"[^>]+accept="audio\/\*"/);
+  for (const [jsFile, htmlFile] of [
+    ['visuals/wellen/wellen.js', 'visuals/wellen/index.html'],
+    ['visuals/signalmatrix/signalmatrix.js', 'visuals/signalmatrix/index.html']
+  ]) {
+    const js = code(jsFile);
+    assert.match(js, /URL\.createObjectURL/, jsFile);
+    assert.match(js, /URL\.revokeObjectURL/, jsFile);
+    assert.doesNotMatch(js, /getUserMedia|mediaDevices/, jsFile);
+    assert.match(js, /prefers-reduced-motion/, jsFile);
+    const html = read(htmlFile);
+    assert.match(html, /<input[^>]+type="file"[^>]+accept="audio\/\*"/, htmlFile);
+  }
 });
 
 test('Booking-Formular sendet nur per mailto an die Booking-Adresse', () => {
