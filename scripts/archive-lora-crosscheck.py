@@ -1,0 +1,266 @@
+#!/usr/bin/env python3
+# flake8: noqa: E501
+"""Abgleich: dokumentierte Blue-Dimension-Sendungen gegen LoRa-Ausgaben.
+
+Jede Freitags-Ausgabe unter
+`https://www.lora.ch/radio/ausgaben/blue-dimension-<datum>` wird auf
+HTTP 200 (Ausgabe existiert) oder 404 (keine Ausgabe) geprueft und mit
+den Set-Records aus `archive/sets/` verknuepft.
+
+Eine Ausgabe gilt als belegt, wenn ein Set-Record ein `airdate` am
+Ausgabetag oder am Vortag traegt (die Sendung startet in der Nacht
+Do/Fr um 00:00).
+
+Modi:
+
+  --offline   Snapshot gegen Registry pruefen, kein Netzwerk (CI auf PR)
+  --fetch     LoRa abfragen, Bericht schreiben (Schedule/Dispatch)
+  --write     mit --fetch: Snapshot aktualisieren
+  --fail-on-gap  Exit 1, wenn belegte Ausgaben ohne Aufzeichnung sind
+  --fail-on-drift Exit 1, wenn eine frueher belegte Ausgabe 404 liefert
+"""
+
+import argparse
+import datetime
+import json
+import sys
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SETS = ROOT / "archive/sets"
+SNAPSHOT = ROOT / "archive/lora/ausgaben-snapshot.json"
+URL_TEMPLATE = "https://www.lora.ch/radio/ausgaben/blue-dimension-{}"
+USER_AGENT = "djjessejay.ch archive crosscheck (+https://djjessejay.ch)"
+PROGRAMME = "Blue Dimension"
+
+
+def fridays(start, end):
+    day = start + datetime.timedelta(days=(4 - start.weekday()) % 7)
+    while day <= end:
+        yield day
+        day += datetime.timedelta(days=7)
+
+
+def load_sets():
+    records = []
+    for path in sorted(SETS.glob("*.json")):
+        if path.name == "index.json":
+            continue
+        records.append(json.loads(path.read_text(encoding="utf-8")))
+    return records
+
+
+def sets_by_airdate(records):
+    mapping = {}
+    for record in records:
+        if record.get("airdate"):
+            mapping.setdefault(record["airdate"], []).append(record["id"])
+    return mapping
+
+
+def links_for(day, mapping):
+    """Sendung startet in der Nacht Do/Fr um 00:00."""
+    ids = list(mapping.get(day.isoformat(), []))
+    ids += mapping.get((day - datetime.timedelta(days=1)).isoformat(), [])
+    return sorted(set(ids))
+
+
+def probe(day):
+    url = URL_TEMPLATE.format(day.isoformat())
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            return response.status, url
+    except urllib.error.HTTPError as error:
+        return error.code, url
+    except urllib.error.URLError as error:
+        raise SystemExit("Netzwerkfehler bei {}: {}".format(url, error.reason))
+
+
+def build_ausgaben(days, mapping):
+    ausgaben = []
+    for day in days:
+        status, url = probe(day)
+        if status not in (200, 404):
+            raise SystemExit("Unerwarteter Status {} bei {}".format(status, url))
+        ausgaben.append(
+            {
+                "date": day.isoformat(),
+                "status": status,
+                "programmeDocumented": status == 200,
+                "url": url,
+                "setIds": links_for(day, mapping),
+            }
+        )
+    return ausgaben
+
+
+def summarise(ausgaben):
+    documented = [a for a in ausgaben if a["programmeDocumented"]]
+    return {
+        "checked": len(ausgaben),
+        "documented": len(documented),
+        "notFound": len(ausgaben) - len(documented),
+        "withRecording": len([a for a in documented if a["setIds"]]),
+        "withoutRecording": len([a for a in documented if not a["setIds"]]),
+    }
+
+
+def write_snapshot(payload):
+    SNAPSHOT.parent.mkdir(parents=True, exist_ok=True)
+    SNAPSHOT.write_text(
+        json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+
+
+def read_snapshot():
+    if not SNAPSHOT.exists():
+        raise SystemExit("Snapshot fehlt: " + str(SNAPSHOT))
+    return json.loads(SNAPSHOT.read_text(encoding="utf-8"))
+
+
+def report(ausgaben, summary, out):
+    lines = [
+        "| Ausgabe | Status | Aufzeichnung | Set-Record |",
+        "| --- | --- | --- | --- |",
+    ]
+    for item in ausgaben:
+        sets = ", ".join(item["setIds"]) if item["setIds"] else "—"
+        lines.append(
+            "| {} | {} | {} | {} |".format(
+                item["date"],
+                "200" if item["programmeDocumented"] else "404",
+                "ja" if item["setIds"] else "nein",
+                sets,
+            )
+        )
+    lines.append("")
+    lines.append(
+        "Geprueft: {checked} · Ausgabe belegt: {documented} · davon mit "
+        "Aufzeichnung: {withRecording} · ohne Aufzeichnung: "
+        "{withoutRecording} · keine Ausgabe unter der URL: {notFound}".format(
+            **summary
+        )
+    )
+    text = "\n".join(lines)
+    if out:
+        Path(out).write_text(text + "\n", encoding="utf-8")
+    else:
+        print(text)
+
+
+def offline_check():
+    snapshot = read_snapshot()
+    records = load_sets()
+    ids = {record["id"] for record in records}
+    errors = []
+    for item in snapshot["ausgaben"]:
+        for set_id in item["setIds"]:
+            if set_id not in ids:
+                errors.append(
+                    "{}: Set-Record {} fehlt in archive/sets".format(
+                        item["date"], set_id
+                    )
+                )
+    recomputed = summarise(snapshot["ausgaben"])
+    if recomputed != snapshot["summary"]:
+        errors.append(
+            "Snapshot-Summary passt nicht zu den Eintraegen: {} != {}".format(
+                recomputed, snapshot["summary"]
+            )
+        )
+    mapping = sets_by_airdate(records)
+    for item in snapshot["ausgaben"]:
+        expected = links_for(
+            datetime.date.fromisoformat(item["date"]), mapping
+        )
+        if item["setIds"] != expected:
+            errors.append(
+                "{}: setIds {} != Registry {}".format(
+                    item["date"], item["setIds"], expected
+                )
+            )
+    for message in errors:
+        print("FEHLER  " + message)
+    print(
+        "Offline-Pruefung: {} Ausgaben, {} Fehler".format(
+            len(snapshot["ausgaben"]), len(errors)
+        )
+    )
+    return 1 if errors else 0
+
+
+def fetch(args):
+    start = datetime.date.fromisoformat(args.start)
+    end = datetime.date.fromisoformat(args.end)
+    if end < start:
+        raise SystemExit("--to liegt vor --from")
+    records = load_sets()
+    mapping = sets_by_airdate(records)
+    previous = read_snapshot() if SNAPSHOT.exists() else None
+    ausgaben = build_ausgaben(list(fridays(start, end)), mapping)
+    summary = summarise(ausgaben)
+    drift = []
+    if previous:
+        before = {
+            item["date"]: item["status"] for item in previous["ausgaben"]
+        }
+        for item in ausgaben:
+            if before.get(item["date"]) == 200 and item["status"] != 200:
+                drift.append(
+                    "{}: frueher belegt, jetzt HTTP {}".format(
+                        item["date"], item["status"]
+                    )
+                )
+    payload = {
+        "schemaVersion": "1.0.0",
+        "checkedAt": datetime.datetime.now(datetime.timezone.utc)
+        .replace(microsecond=0)
+        .isoformat()
+        .replace("+00:00", "Z"),
+        "urlTemplate": URL_TEMPLATE,
+        "userAgent": USER_AGENT,
+        "programme": PROGRAMME,
+        "range": {"from": start.isoformat(), "to": end.isoformat()},
+        "note": "HTTP 200 belegt eine Programm-Ausgabe der Station, nicht Audio-Inhalt, Tracklist oder Verlauf. HTTP 404 bedeutet: unter dieser URL keine Ausgabe auffindbar (Sommerpause oder nicht archiviert).",
+        "ausgaben": ausgaben,
+        "summary": summary,
+    }
+    report(ausgaben, summary, args.report)
+    if args.write:
+        write_snapshot(payload)
+        print("Snapshot geschrieben: " + str(SNAPSHOT.relative_to(ROOT)))
+    for item in drift:
+        print("DRIFT   " + item)
+    print(json.dumps(summary, ensure_ascii=False))
+    if drift and args.fail_on_drift:
+        return 1
+    if summary["withoutRecording"] and args.fail_on_gap:
+        return 1
+    return 0
+
+
+def main(argv):
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    parser.add_argument("--offline", action="store_true")
+    parser.add_argument("--fetch", action="store_true")
+    parser.add_argument("--write", action="store_true")
+    parser.add_argument("--fail-on-gap", action="store_true")
+    parser.add_argument("--fail-on-drift", action="store_true")
+    parser.add_argument("--start", default="2026-01-02")
+    parser.add_argument("--end", default="2026-12-18")
+    parser.add_argument("--report", help="Markdown-Bericht in diese Datei")
+    args = parser.parse_args(argv)
+    if args.offline == args.fetch:
+        parser.error("genau eines von --offline oder --fetch angeben")
+    return offline_check() if args.offline else fetch(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

@@ -1,0 +1,91 @@
+name: archive-lora-crosscheck
+
+# Zwei Aufgaben:
+# 1. PR-Gate (offline): Registry, Snapshot, Seitenblock und Tests muessen
+#    zusammenpassen. Kein Netzwerk, damit PRs deterministisch bleiben.
+# 2. Wochenlauf (Netzwerk): jede Freitags-Ausgabe bei Radio LoRa pruefen,
+#    Drift gegen den versionierten Snapshot melden und den frischen
+#    Snapshot als Artefakt bereitstellen. Der Lauf schreibt nichts ins
+#    Repository; der Snapshot wird per PR uebernommen.
+
+on:
+  pull_request:
+    paths:
+      - "archive/**"
+      - "blue-dimension.html"
+      - "scripts/archive-*.py"
+      - "test/test_archive_*.py"
+      - "test/fixtures/**"
+      - ".github/workflows/archive-lora-crosscheck.yml"
+  schedule:
+    # Samstags nach der Do/Fr-Sendung.
+    - cron: "17 5 * * 6"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: archive-lora-crosscheck-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  offline:
+    name: Registry, Snapshot und Seitenblock (offline)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Set-Registry pruefen
+        run: python3 scripts/archive-sync-soundcloud.py --check
+
+      - name: Snapshot gegen Registry pruefen
+        run: python3 scripts/archive-lora-crosscheck.py --offline
+
+      - name: Archiv-Block der Blue-Dimension-Seite pruefen
+        run: python3 scripts/archive-render-bd-page.py --check
+
+      - name: Tests
+        run: >-
+          python3 -m unittest
+          test.test_archive_registry
+          test.test_archive_lora_crosscheck
+          test.test_archive_bd_page
+
+  lora:
+    name: LoRa-Ausgaben abgleichen
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Ausgaben abgleichen
+        run: >-
+          python3 scripts/archive-lora-crosscheck.py --fetch --write
+          --report "$RUNNER_TEMP/lora-ausgaben.md" --fail-on-drift
+
+      - name: Bericht in die Job-Zusammenfassung
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/lora-ausgaben.md" ]; then
+            cat "$RUNNER_TEMP/lora-ausgaben.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Aktualisierten Snapshot bereitstellen
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lora-ausgaben-snapshot
+          path: archive/lora/ausgaben-snapshot.json
+          if-no-files-found: error
