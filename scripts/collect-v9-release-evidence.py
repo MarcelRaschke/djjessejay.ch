@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Collect GitHub CI evidence; deny release until all gates are verified."""
 import json
+import importlib.util
+from pathlib import Path
+import tempfile
 import os
 import subprocess
 import sys
@@ -82,6 +85,28 @@ def collect():
     except (OSError, ValueError, KeyError, TypeError,
             subprocess.SubprocessError):
         evidence["branch_protection"] = "UNVERIFIED"
+    # Run the existing byte-level verifier against the checked-out candidate.
+    # No credentials are supplied to untrusted pull-request code.
+    if os.environ["GITHUB_EVENT_NAME"] == "workflow_dispatch":
+        try:
+            spec = importlib.util.spec_from_file_location(
+                "provenance", "scripts/check-public-provenance.py",
+            )
+            verifier = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(verifier)
+            with tempfile.TemporaryDirectory() as tmp:
+                site = Path(tmp)
+                for name in verifier.FILES:
+                    target = site / name
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_bytes(Path(name).read_bytes())
+                manifest = verifier.check_site(site, write=True)
+                verifier.check_live(manifest, verifier.EDGE)
+            evidence["live_byte_readback"] = "PASS"
+            # Byte equality alone cannot prove Access enforcement.
+        except (OSError, ValueError, KeyError,
+                subprocess.SubprocessError):
+            evidence["live_byte_readback"] = "BLOCKED"
     authorized = all(value == "PASS" for value in evidence.values())
     return {"source_commit": sha, "gates": evidence,
             "production_integrity": "AUTHORIZED" if authorized else "BLOCKED"}
