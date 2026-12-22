@@ -6,6 +6,7 @@ import io
 import json
 from pathlib import Path
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location(
@@ -57,6 +58,48 @@ class LinkTests(unittest.TestCase):
         self.assertEqual(
             LORA.links_for(datetime.date(2026, 4, 3), self.mapping), []
         )
+
+
+    def test_other_series_never_counts_as_recording(self):
+        mapping = LORA.sets_by_airdate([
+            {"id": "set:bd", "series": "Blue Dimension",
+             "airdate": "2026-10-02"},
+            {"id": "set:club", "series": "Groove Box",
+             "airdate": "2026-10-02"},
+            {"id": "set:none", "series": None, "airdate": "2026-10-02"},
+        ])
+        self.assertEqual(mapping, {"2026-10-02": ["set:bd"]})
+
+
+class FetchTests(unittest.TestCase):
+    def run_fetch(self, status, *extra):
+        written = []
+        with mock.patch.object(
+            LORA, "probe", lambda day: (status, "https://example.invalid")
+        ), mock.patch.object(
+            LORA, "write_snapshot", written.append
+        ), contextlib.redirect_stdout(io.StringIO()):
+            code = LORA.main(["--fetch", "--write", *extra])
+        return code, written
+
+    def test_default_range_runs_until_today(self):
+        before = datetime.datetime.now(datetime.timezone.utc).date()
+        _, written = self.run_fetch(200)
+        after = datetime.datetime.now(datetime.timezone.utc).date()
+        end = datetime.date.fromisoformat(written[0]["range"]["to"])
+        self.assertTrue(before <= end <= after)
+        last = datetime.date.fromisoformat(written[0]["ausgaben"][-1]["date"])
+        self.assertLess((end - last).days, 7)
+
+    def test_explicit_end_is_kept(self):
+        _, written = self.run_fetch(200, "--end", "2026-02-06")
+        self.assertEqual(written[0]["range"]["to"], "2026-02-06")
+        self.assertEqual(written[0]["ausgaben"][-1]["date"], "2026-02-06")
+
+    def test_drift_fails_but_still_writes_snapshot(self):
+        code, written = self.run_fetch(404, "--fail-on-drift")
+        self.assertEqual(code, 1)
+        self.assertEqual(len(written), 1)
 
 
 class SummaryTests(unittest.TestCase):

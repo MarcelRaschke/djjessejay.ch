@@ -67,10 +67,18 @@ jobs:
         with:
           python-version: "3.12"
 
+      # Der Bericht entsteht erst nach vollstaendiger Abfrage. Nur dann ist
+      # der Snapshot frisch, auch wenn der Lauf danach wegen Drift scheitert.
       - name: Ausgaben abgleichen
-        run: >-
-          python3 scripts/archive-lora-crosscheck.py --fetch --write
-          --report "$RUNNER_TEMP/lora-ausgaben.md" --fail-on-drift
+        id: abgleich
+        run: |
+          code=0
+          python3 scripts/archive-lora-crosscheck.py --fetch --write \
+            --report "$RUNNER_TEMP/lora-ausgaben.md" --fail-on-drift || code=$?
+          if [ -f "$RUNNER_TEMP/lora-ausgaben.md" ]; then
+            echo "snapshot=fresh" >> "$GITHUB_OUTPUT"
+          fi
+          exit "$code"
 
       - name: Bericht in die Job-Zusammenfassung
         if: always()
@@ -80,6 +88,7 @@ jobs:
           fi
 
       - name: Aktualisierten Snapshot bereitstellen
+        if: ${{ !cancelled() && steps.abgleich.outputs.snapshot == 'fresh' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: lora-ausgaben-snapshot

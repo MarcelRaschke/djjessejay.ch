@@ -51,7 +51,7 @@ python3 scripts/archive-sync-soundcloud.py --fetch
 # Registry prüfen (kein Netzwerk)
 python3 scripts/archive-sync-soundcloud.py --check
 
-# LoRa-Ausgaben online prüfen und Snapshot erneuern
+# LoRa-Ausgaben online prüfen und Snapshot erneuern (ohne --end: bis heute)
 python3 scripts/archive-lora-crosscheck.py --fetch --write \
   --start 2026-01-02 --end 2026-12-18 --report /tmp/lora.md
 
@@ -74,9 +74,9 @@ python3 -m unittest discover -s test -p 'test_archive_*.py'
    Snapshot, `--check` auf dem Seitenblock, danach die Tests. Kein Netzwerk,
    damit ein PR nicht von lora.ch abhängt.
 2. **Samstags und per `workflow_dispatch` (online):** alle Freitags-Ausgaben
-   prüfen, Bericht in die Job-Zusammenfassung schreiben, den erneuerten
-   Snapshot als Artefakt bereitstellen und bei Drift (früher belegte Ausgabe
-   liefert jetzt 404) fehlschlagen. Der Lauf schreibt nichts ins Repository;
+   bis zum Lauftag prüfen, Bericht in die Job-Zusammenfassung schreiben, den
+   erneuerten Snapshot als Artefakt bereitstellen und bei Drift (früher belegte
+   Ausgabe liefert jetzt 404) fehlschlagen; das Artefakt gibt es auch dann. Der Lauf schreibt nichts ins Repository;
    die Übernahme des Snapshots ist ein eigener PR.
 
 ## Grenzen
@@ -86,8 +86,10 @@ python3 -m unittest discover -s test -p 'test_archive_*.py'
 - **404 heißt nicht „keine Sendung“.** Die Station archiviert rollierend;
   404 kann auch „nicht (mehr) archiviert“ bedeuten.
 - **Die Sendung startet in der Nacht Do/Fr um 00:00.** Deshalb gilt eine
-  Ausgabe als belegt, wenn ein Datensatz `airdate` am Ausgabetag oder am
-  Vortag trägt.
+  Ausgabe als belegt, wenn ein Datensatz der Reihe `Blue Dimension` `airdate`
+  am Ausgabetag oder am Vortag trägt. Sets anderer Reihen zählen nicht.
+- **Ohne `airdate` kein Datum auf der Seite.** Der Block zeigt dann `unknown`
+  und nennt das Upload-Datum ausdrücklich als `uploaded`.
 - **Der Feed reicht nicht bis 1997.** Die Pagination von SoundCloud endet
   beim ältesten aktuell ausgelieferten Item; ältere Sets brauchen andere
   Quellen (Wayback, CDR, Tracklisten).

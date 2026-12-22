@@ -47,10 +47,11 @@ def load_snapshot():
 
 
 def recordings(records):
+    """Neueste Sendung zuerst; Records ohne Sendetermin stehen am Ende."""
     selected = [r for r in records if r["series"] == SERIES]
     return sorted(
         selected,
-        key=lambda r: (r["airdate"] or r["published_at"], r["id"]),
+        key=lambda r: (r["airdate"] or "", r["published_at"], r["id"]),
         reverse=True,
     )
 
@@ -67,11 +68,10 @@ def cell(value, css=None):
     return "<span>{}</span>".format(value)
 
 
-def link(href, label, css=None):
-    anchor = '<a href="{}" rel="noopener noreferrer">{}</a>'.format(
+def anchor(href, label):
+    return '<a href="{}" rel="noopener noreferrer">{}</a>'.format(
         html.escape(href), html.escape(label)
     )
-    return cell(anchor, css)
 
 
 def render(limit):
@@ -103,7 +103,7 @@ def render(limit):
         "        "
         + row(
             [
-                cell("Date"),
+                cell("Airdate"),
                 cell("Freq"),
                 cell("Programme"),
                 cell("Duration"),
@@ -113,14 +113,17 @@ def render(limit):
         ),
     ]
     for record in shows:
-        date = record["airdate"] or record["published_at"]
+        # Ein Upload-Datum ist kein Sendetermin: nie als Datum ausgeben.
+        programme = anchor(record["canonical_url"], record["title"])
+        if not record["airdate"]:
+            programme += " · uploaded " + html.escape(record["published_at"])
         out.append(
             "        "
             + row(
                 [
-                    cell(date),
+                    cell(record["airdate"] or "unknown"),
                     cell("97.5"),
-                    link(record["canonical_url"], record["title"], "log__t"),
+                    cell(programme, "log__t"),
                     cell(record["duration"]),
                     cell("SC " + record["platform_track_id"], "log__hash"),
                 ]
@@ -150,7 +153,7 @@ def render(limit):
                 [
                     cell(item["date"]),
                     cell("97.5"),
-                    link(item["url"], "blue-dimension " + item["date"]),
+                    cell(anchor(item["url"], "blue-dimension " + item["date"])),
                     cell("yes" if item["setIds"] else "\u2014"),
                     cell("LoRa", "log__hash"),
                 ]

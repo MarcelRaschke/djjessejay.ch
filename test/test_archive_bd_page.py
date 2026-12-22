@@ -42,6 +42,25 @@ class PageBlockTests(unittest.TestCase):
             self.assertIn(record["canonical_url"], content)
             self.assertIn("SC " + record["platform_track_id"], content)
 
+    def test_upload_date_is_never_shown_as_airdate(self):
+        rows = block().splitlines()
+        undated = 0
+        for record in RENDER.recordings(RENDER.load_sets()):
+            row = next(
+                r for r in rows if "SC " + record["platform_track_id"] in r
+            )
+            if record["airdate"]:
+                self.assertIn("<span>" + record["airdate"] + "</span>", row)
+                self.assertNotIn("uploaded", row)
+                continue
+            undated += 1
+            self.assertIn("<span>unknown</span>", row)
+            self.assertIn("uploaded " + record["published_at"], row)
+            self.assertNotIn(
+                "<span>" + record["published_at"] + "</span>", row
+            )
+        self.assertGreater(undated, 0)
+
     def test_links_are_safe_and_claims_stay_bounded(self):
         content = block()
         self.assertNotIn("<script", content)

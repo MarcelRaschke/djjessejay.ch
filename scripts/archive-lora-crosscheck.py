@@ -7,9 +7,9 @@ Jede Freitags-Ausgabe unter
 HTTP 200 (Ausgabe existiert) oder 404 (keine Ausgabe) geprueft und mit
 den Set-Records aus `archive/sets/` verknuepft.
 
-Eine Ausgabe gilt als belegt, wenn ein Set-Record ein `airdate` am
-Ausgabetag oder am Vortag traegt (die Sendung startet in der Nacht
-Do/Fr um 00:00).
+Eine Ausgabe gilt als belegt, wenn ein Set-Record der Reihe Blue Dimension
+ein `airdate` am Ausgabetag oder am Vortag traegt (die Sendung startet in
+der Nacht Do/Fr um 00:00). Sets anderer Reihen zaehlen nicht.
 
 Modi:
 
@@ -55,7 +55,7 @@ def load_sets():
 def sets_by_airdate(records):
     mapping = {}
     for record in records:
-        if record.get("airdate"):
+        if record.get("airdate") and record.get("series") == PROGRAMME:
             mapping.setdefault(record["airdate"], []).append(record["id"])
     return mapping
 
@@ -195,7 +195,11 @@ def offline_check():
 
 def fetch(args):
     start = datetime.date.fromisoformat(args.start)
-    end = datetime.date.fromisoformat(args.end)
+    end = (
+        datetime.date.fromisoformat(args.end)
+        if args.end
+        else datetime.datetime.now(datetime.timezone.utc).date()
+    )
     if end < start:
         raise SystemExit("--to liegt vor --from")
     records = load_sets()
@@ -254,7 +258,7 @@ def main(argv):
     parser.add_argument("--fail-on-gap", action="store_true")
     parser.add_argument("--fail-on-drift", action="store_true")
     parser.add_argument("--start", default="2026-01-02")
-    parser.add_argument("--end", default="2026-12-18")
+    parser.add_argument("--end", help="letzter Tag (YYYY-MM-DD), Standard: heute")
     parser.add_argument("--report", help="Markdown-Bericht in diese Datei")
     args = parser.parse_args(argv)
     if args.offline == args.fetch:
