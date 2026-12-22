@@ -59,7 +59,6 @@ class LinkTests(unittest.TestCase):
             LORA.links_for(datetime.date(2026, 4, 3), self.mapping), []
         )
 
-
     def test_other_series_never_counts_as_recording(self):
         mapping = LORA.sets_by_airdate([
             {"id": "set:bd", "series": "Blue Dimension",
