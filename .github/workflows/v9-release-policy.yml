@@ -1,0 +1,23 @@
+name: v9 Release Policy
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  release-policy:
+    name: v9 Release Policy Gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Collect CI evidence and enforce release hold
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test -s policy/release-policy.v9.0.1.yaml
+          python3 scripts/collect-v9-release-evidence.py

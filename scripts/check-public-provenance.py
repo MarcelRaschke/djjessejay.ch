@@ -5,9 +5,11 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import os
 from xml.etree import ElementTree
 import subprocess
-from urllib.request import Request, urlopen
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, build_opener, HTTPRedirectHandler
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = (
@@ -68,6 +70,14 @@ def check_site(site, write=False):
 # Static markup is pinned. Only the observed opaque challenge fields vary.
 EDGE = 'https://djjessejay.ch'
 ORIGIN = 'https://marcelraschke.github.io/djjessejay.ch'
+PAGES = 'https://djjj-4z6.pages.dev'
+
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
 SEARCH = (
     b'<meta name="agent:instructions" content="Use this search API to find '
     b'relevant content across this site with keywords or natural-language '
@@ -107,16 +117,38 @@ def edge_payload(path, data):
 
 
 def check_live(manifest, base):
+    if base not in (EDGE, ORIGIN, PAGES):
+        raise ValueError('unapproved origin')
     if base == EDGE:
         check_live(manifest, ORIGIN)
+        check_live(manifest, PAGES)
+    headers = {
+        'User-Agent': 'djjj-provenance-check',
+        'Accept-Encoding': 'identity',
+    }
+    if base == PAGES:
+        for env, header in [('CF_ACCESS_CLIENT_ID', 'CF-Access-Client-Id'),
+                            ('CF_ACCESS_CLIENT_SECRET',
+                             'CF-Access-Client-Secret')]:
+            if not os.environ.get(env):
+                raise ValueError('missing Access credential: ' + env)
+            headers[header] = os.environ[env]
 
     def fetch(path):
         url = base.rstrip('/') + '/' + path
-        request = Request(url, headers={'User-Agent': 'djjj-provenance-check'})
-        with urlopen(request, timeout=30) as response:
-            if response.status != 200 or response.url != url:
-                raise ValueError('unexpected status/redirect: ' + url)
-            return response.read()
+        request = Request(url, headers=headers)
+        try:
+            opener = build_opener(NoRedirect())
+            with opener.open(request, timeout=30) as response:
+                if response.status != 200 or response.url != url:
+                    raise ValueError('unexpected status/redirect: ' + url)
+                if response.headers.get('x-wdjjj-stale') == '1':
+                    raise ValueError('stale upstream response: ' + url)
+                return response.read()
+        except HTTPError as exc:
+            raise ValueError(f'HTTP {exc.code}: {url}') from None
+        except URLError:
+            raise ValueError('transport failure: ' + url) from None
     marker = (json.dumps(manifest, indent=2) + '\n').encode()
     if fetch(MARKER) != marker:
         raise ValueError('public deploy commit/manifest mismatch')
@@ -141,7 +173,12 @@ def main():
     manifest = check_site(args.site, args.write)
     if args.live_url:
         check_live(manifest, args.live_url)
-    print('PASS: public bytes and commit', manifest['sourceCommit'])
+    label = 'local artifact'
+    if args.live_url == EDGE:
+        label = 'dual-origin and edge bytes'
+    elif args.live_url:
+        label = 'single endpoint bytes'
+    print('PASS: ' + label + ' and commit', manifest['sourceCommit'])
 
 
 if __name__ == '__main__':

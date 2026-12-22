@@ -5,6 +5,7 @@ import hashlib
 import io
 import json
 import os
+import subprocess
 from pathlib import Path
 import tarfile
 import time
@@ -73,7 +74,6 @@ def main():
         raise ValueError('unexpected artifact name')
     # Use gh for the authenticated redirect to blob storage. It does not
     # forward the API bearer token to the signed download host.
-    import subprocess
     data = subprocess.check_output([
         'gh', 'api', f'repos/{repo}/actions/artifacts/{artifact_id}/zip',
     ])
@@ -82,8 +82,30 @@ def main():
         raise ValueError('artifact download size mismatch')
     if meta.get('digest') != 'sha256:' + digest:
         raise ValueError('artifact download digest mismatch or absent')
-    if meta['workflow_run']['head_sha'] != os.environ['GITHUB_SHA']:
+    checkout = subprocess.check_output(
+        ['git', 'rev-parse', 'HEAD'], text=True,
+    ).strip()
+    if checkout != os.environ['GITHUB_SHA']:
+        raise ValueError('checkout commit mismatch')
+    with open(os.environ['GITHUB_EVENT_PATH']) as event_file:
+        event = json.load(event_file)
+    expected_head = checkout
+    if os.environ['GITHUB_EVENT_NAME'] == 'pull_request':
+        expected_head = event['pull_request']['head']['sha']
+        parents = subprocess.check_output(
+            ['git', 'show', '-s', '--format=%P', checkout], text=True,
+        ).split()
+        if len(parents) != 2 or parents[1] != expected_head:
+            raise ValueError('PR merge commit parent mismatch')
+    run_meta = api(f'/actions/runs/{run}')
+    if (run_meta['head_sha'] != expected_head
+            or meta['workflow_run']['head_sha'] != expected_head):
         raise ValueError('artifact source commit mismatch')
+    marker = json.loads(
+        (args.site / 'website/deploy-provenance.json').read_text()
+    )
+    if marker['sourceCommit'] != checkout:
+        raise ValueError('artifact manifest checkout mismatch')
     count = verify(data, args.site)
     if args.save_zip:
         args.save_zip.write_bytes(data)
