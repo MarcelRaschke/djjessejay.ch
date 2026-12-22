@@ -61,14 +61,27 @@ def collect():
                     )
     except (OSError, ValueError, KeyError, subprocess.SubprocessError):
         evidence["ci_api"] = "BLOCKED"
-    # These gates require independent trusted verification. Never accept
-    # repository-supplied PASS assertions or expose Access credentials.
     for gate in (
         "branch_protection", "http_404_root_cause",
         "http_503_root_cause", "authenticated_origin",
         "release_attestation",
     ):
         evidence[gate] = "UNVERIFIED"
+    try:
+        protection = api(f"{base}/branches/main/protection")
+        checks = protection["required_status_checks"]
+        contexts = set(checks.get("contexts", []))
+        contexts.update(x["context"] for x in checks.get("checks", []))
+        if (checks["strict"] and "v9 Release Policy Gate" in contexts
+                and protection["enforce_admins"]["enabled"]
+                and not protection["allow_force_pushes"]["enabled"]
+                and not protection["allow_deletions"]["enabled"]):
+            evidence["branch_protection"] = "PASS"
+        else:
+            evidence["branch_protection"] = "BLOCKED"
+    except (OSError, ValueError, KeyError, TypeError,
+            subprocess.SubprocessError):
+        evidence["branch_protection"] = "UNVERIFIED"
     authorized = all(value == "PASS" for value in evidence.values())
     return {"source_commit": sha, "gates": evidence,
             "production_integrity": "AUTHORIZED" if authorized else "BLOCKED"}
