@@ -10,6 +10,7 @@ import tarfile
 import tempfile
 import threading
 import unittest
+from unittest.mock import patch
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -122,7 +123,9 @@ class PublicProvenanceTests(unittest.TestCase):
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
         try:
-            yield f'http://127.0.0.1:{server.server_port}'
+            base = f'http://127.0.0.1:{server.server_port}'
+            with patch.object(CHECK, 'ORIGIN', base):
+                yield base
         finally:
             server.shutdown()
             server.server_close()
