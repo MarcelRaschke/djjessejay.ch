@@ -4,6 +4,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 
 
 def api(path):
@@ -14,7 +15,8 @@ def api(path):
 
 def collect():
     repo = os.environ["GITHUB_REPOSITORY"]
-    event = json.load(open(os.environ["GITHUB_EVENT_PATH"]))
+    with open(os.environ["GITHUB_EVENT_PATH"]) as event_file:
+        event = json.load(event_file)
     sha = event.get("pull_request", {}).get("head", {}).get(
         "sha", os.environ["GITHUB_SHA"],
     )
@@ -67,11 +69,20 @@ def collect():
         "release_attestation",
     ):
         evidence[gate] = "UNVERIFIED"
+    authorized = all(value == "PASS" for value in evidence.values())
     return {"source_commit": sha, "gates": evidence,
-            "production_integrity": "BLOCKED"}
+            "production_integrity": "AUTHORIZED" if authorized else "BLOCKED"}
 
 
 if __name__ == "__main__":
-    report = collect()
+    for attempt in range(12):
+        report = collect()
+        gates = report["gates"]
+        ci_gates = ("python_lint", "python_tests",
+                    "artifact_commit_binding", "dual_origin_regression")
+        if all(gates.get(gate) == "PASS" for gate in ci_gates):
+            break
+        if attempt < 11:
+            time.sleep(10)
     print(json.dumps(report, indent=2, sort_keys=True))
-    sys.exit(1)
+    sys.exit(0 if report["production_integrity"] == "AUTHORIZED" else 1)
