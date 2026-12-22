@@ -26,7 +26,7 @@
     "archive:check": "python3 scripts/archive-sync-soundcloud.py --check && python3 scripts/archive-lora-crosscheck.py --offline && python3 scripts/archive-render-bd-page.py --check",
     "archive:lora": "python3 scripts/archive-lora-crosscheck.py --fetch --write",
     "archive:render": "python3 scripts/archive-render-bd-page.py --write",
-    "test:archive": "python3 -m unittest test.test_archive_registry test.test_archive_lora_crosscheck test.test_archive_bd_page"
+    "test:archive": "python3 -m unittest discover -s test -p 'test_archive_*.py'"
   },
   "keywords": [
     "dj",

@@ -63,8 +63,7 @@ python3 scripts/archive-render-bd-page.py --write
 python3 scripts/archive-render-bd-page.py --check
 
 # Tests
-python3 -m unittest test.test_archive_registry \
-  test.test_archive_lora_crosscheck test.test_archive_bd_page
+python3 -m unittest discover -s test -p 'test_archive_*.py'
 ```
 
 ## CI
