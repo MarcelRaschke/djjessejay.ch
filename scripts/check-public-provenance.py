@@ -142,6 +142,8 @@ def check_live(manifest, base):
             with opener.open(request, timeout=30) as response:
                 if response.status != 200 or response.url != url:
                     raise ValueError('unexpected status/redirect: ' + url)
+                if response.headers.get('x-wdjjj-stale') == '1':
+                    raise ValueError('stale upstream response: ' + url)
                 return response.read()
         except HTTPError as exc:
             raise ValueError(f'HTTP {exc.code}: {url}') from None
