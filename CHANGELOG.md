@@ -5,6 +5,9 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Added
+- Set-Registry `archive/sets/`: ein Datensatz pro veröffentlichter Aufzeichnung, Primärschlüssel ist die SoundCloud-GUID, Dateiname die Track-ID; `airdate` (Sendung) und `published_at` (Upload) bleiben getrennte Felder. Erzeugt von `scripts/archive-sync-soundcloud.py`, abgeleitete Übersicht in `archive/sets/index.json`, Schema in `archive/schema.yml` (1.2.0) und Runbook in `docs/ARCHIVE_REGISTRY.md`.
+- LoRa-Ausgaben-Abgleich `scripts/archive-lora-crosscheck.py` mit versioniertem Nachweis `archive/lora/ausgaben-snapshot.json` und dem Workflow `.github/workflows/archive-lora-crosscheck.yml` (offline als PR-Gate, online samstags mit Drift-Prüfung und Snapshot-Artefakt).
+- `scripts/archive-render-bd-page.py` erzeugt den belegten Archiv-Block auf `blue-dimension.html` aus Registry und Snapshot; `docs/ARCHIVE_FEED_FINDINGS_2026-12-22.md` hält die vier Feed-Befunde mit Belegen fest.
 - Visual Lab „Wellen im Takt“ (`visuals/wellen/`): audioreaktiver Visualizer für eine lokal gewählte Audiodatei mit den Ansichten Wellen, Spektrum (Log-Frequenzachse 40 Hz bis 16 kHz) und Signalring (vierfach symmetrisch, J•Ր-Emblem). Web Audio AnalyserNode, kein Netzwerkzugriff, kein Mikrofon, Leerlauf bei 124 BPM, `prefers-reduced-motion` respektiert.
 - Eigene Seiten `impressum.html` (Angaben nach Art. 3 Abs. 1 lit. s UWG, Haftung, Urheberrecht) und `booking.html` (Formular baut eine mailto-E-Mail oder kopiert den Text, nichts wird übertragen; ohne JavaScript direkter mailto-Link).
 - Startseite: Karten „Im Mix: vier Klangfarben“, Chronik 1997 / seit 2001 (als historische Eigenangabe gekennzeichnet) / heute, Teaser und Navigationseintrag Visual Lab.
@@ -20,9 +23,11 @@ All notable changes to this project will be documented in this file.
 
 ### Provenance
 - Prepare v9 source registry, honest archive-status JSON, aligned citation appendix with public HTML, and derived assertion graph. Add draft-only packaging with ZIP hash/size verification and shared CI/deployment bundle checks plus isolated Neo4j import/readback; full archive coverage and human review remain pending.
+- Resolve `soundcloud:blue-dimension-2026` and `soundcloud:galaxy-space-night` to concrete first-party track pages (HTTP 200 on 2026-12-22), set `resolution: resolved` and flag both sources `human_review_required`. No claim status, confidence or `sourceResolution` changed; archive receipts remain absent.
 - Record four historical LoRa captures, artist statements and SoundCloud metadata. Check raw Pages origin before validating narrowly scoped Cloudflare HTML transformations.
 
 ### Changed
+- `blue-dimension.html`: dokumentierter Archiv-Block mit Links zu veröffentlichten Aufzeichnungen und zu den belegten LoRa-Ausgaben; die bisherigen Beispielzeilen der Visual-Matrix sind als Referenzdaten gekennzeichnet, der Block nennt nur Programm-Nachweise und keine Aussagen zu Tracklist, Audioinhalt oder künftigem Sendeplan.
 - Startseite: Header zeigt die Chrome-Wortmarke `assets/dj-jesse-jay-wordmark.webp` (transparenter Hintergrund, 300 × 90 px) statt Emblem-Siegel und Textmarke; „BLUE DIMENSION // 97.5“ bleibt als abgetrennte Zeile erhalten und wird unter 560 px Breite ausgeblendet.
 - Bot-Schutz des Kontaktformulars von Google reCAPTCHA v3 auf Cloudflare Turnstile umgestellt (`lib/turnstile.js`, `TURNSTILE_SECRET_KEY`, Repository-Variable `TURNSTILE_SITE_KEY`). Prüfung fail closed inklusive Hostname und Action; keine Google-Cookies mehr.
 - `/api/contact` schreibt Name und E-Mail nicht mehr ins Erfolgs-Log.
