@@ -1,0 +1,46 @@
+{
+  "id": "set:sc-2096523567",
+  "type": "Set",
+  "title": "BD 07.05.25 JJ & Juicy J",
+  "artist": "artist:dj-jesse-jay",
+  "series": "Blue Dimension",
+  "platform": "soundcloud",
+  "guid": "tag:soundcloud,2010:tracks/2096523567",
+  "platform_track_id": "2096523567",
+  "canonical_url": "https://soundcloud.com/jessejay/bd-07-05-25-jj-juicy-j",
+  "media_url": "https://feeds.soundcloud.com/stream/2096523567-jessejay-bd-07-05-25-jj-juicy-j.mp3",
+  "published_at": "2025-05-15",
+  "published_at_precision": "day",
+  "airdate": "2025-05-07",
+  "airdate_precision": "day",
+  "duration": "05:25:48",
+  "duration_seconds": 19548,
+  "byte_length": 781926190,
+  "valid_time": {
+    "start": "2025-05-07",
+    "end": null,
+    "precision": "day"
+  },
+  "observed_time": "2026-12-22",
+  "last_seen_at": "2026-12-22",
+  "sourceClass": "P5",
+  "sources": [
+    "soundcloud:jessejay"
+  ],
+  "status": "unreviewed",
+  "confidence": 0.0,
+  "review_state": "human_review_required",
+  "archive_type": "longform_dj_set",
+  "cue_grid_verified": false,
+  "tracklist_verified": false,
+  "artwork_verified": false,
+  "copyright_status": "unknown",
+  "ai_generated_material": "unknown",
+  "description": "DEBUE",
+  "derived": {
+    "slug": "bd-07-05-25-jj-juicy-j",
+    "series_evidence": "title",
+    "airdate_evidence": "title",
+    "bitrate_kbps": 320.0
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "id": "set:sc-138516684",
+  "type": "Set",
+  "title": "SPRINGSPACE! - Mango View",
+  "artist": "artist:dj-jesse-jay",
+  "series": "Galaxy Space Night",
+  "platform": "soundcloud",
+  "guid": "tag:soundcloud,2010:tracks/138516684",
+  "platform_track_id": "138516684",
+  "canonical_url": "https://soundcloud.com/jessejay/springspace-mango-view",
+  "media_url": "https://feeds.soundcloud.com/stream/138516684-jessejay-springspace-mango-view.mp3",
+  "published_at": "2014-03-08",
+  "published_at_precision": "day",
+  "airdate": "2014-03-07",
+  "airdate_precision": "day",
+  "duration": "05:58:39",
+  "duration_seconds": 21519,
+  "byte_length": 860706568,
+  "valid_time": {
+    "start": "2014-03-07",
+    "end": null,
+    "precision": "day"
+  },
+  "observed_time": "2026-12-22",
+  "last_seen_at": "2026-12-22",
+  "sourceClass": "P5",
+  "sources": [
+    "soundcloud:jessejay"
+  ],
+  "status": "unreviewed",
+  "confidence": 0.0,
+  "review_state": "human_review_required",
+  "archive_type": "longform_dj_set",
+  "cue_grid_verified": false,
+  "tracklist_verified": false,
+  "artwork_verified": false,
+  "copyright_status": "unknown",
+  "ai_generated_material": "unknown",
+  "description": "Live Recording, Galaxy Space Night @ Radio Lora 97,5Mhz, 07.03.2014 Pic: On the way to Mango View (Ko Tao) Timetable: 00:00 - 05:10 Jesse Jay 05:10 - end Mango View Souvenir",
+  "derived": {
+    "slug": "springspace-mango-view",
+    "series_evidence": "title",
+    "airdate_evidence": "description",
+    "bitrate_kbps": 320.0
+  }
+}
