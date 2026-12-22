@@ -1,0 +1,17 @@
+{
+  "name": "Afteraua — Second Sleep #001",
+  "description": "DJ-Set-Artefakt: Live-Mix-Reinterpretation (Afterhour, 12.01.2020). 15 Tracks, 3 Akte — eine Reise von Ambient über Techno zurück zum Morgen. Jedes Artefakt repräsentiert ein einzigartiges Mix-Segment.",
+  "image": "ipfs://<CID_DES_BILDES>/set-artwork.png",
+  "animation_url": "ipfs://<CID_DES_ARTEFAKTS>/artifact.html",
+  "external_url": "https://soundcloud.com/jessejay",
+  "attributes": [
+    { "trait_type": "Genre", "value": "Ambient / Techno" },
+    { "trait_type": "Format", "value": "HTML Artefakt" },
+    { "trait_type": "BPM-Range", "value": "118-130" },
+    { "trait_type": "Dauer", "value": "~100 Minuten" },
+    { "trait_type": "Akt 1", "value": "Der Ausklang" },
+    { "trait_type": "Akt 2", "value": "Die Gegenbewegung" },
+    { "trait_type": "Akt 3", "value": "Der Morgen" },
+    { "trait_type": "Edition", "value": "1 von 1" }
+  ]
+}

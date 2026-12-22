@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Afteraua — Second Sleep · Set-Artefakt</title>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --fg: #e8e6e1;
+    --dim: #8a8894;
+    --accent: #6ee7d8;
+    --accent2: #b088f0;
+    --card: #131318;
+    --line: #26262e;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+  header { padding: 3rem 2rem 1.5rem; text-align: center; }
+  header h1 { font-size: clamp(1.6rem, 4vw, 2.6rem); letter-spacing: 0.12em; font-weight: 300; }
+  header p { color: var(--dim); margin-top: 0.6rem; font-size: 0.9rem; }
+
+  canvas#curve { width: 100%; height: 220px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+  .curve-wrap { max-width: 900px; margin: 2rem auto; padding: 0 1.5rem; }
+
+  .acts { max-width: 900px; margin: 0 auto 3rem; padding: 0 1.5rem; display: grid; gap: 1.5rem; }
+  .act { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 1.5rem; }
+  .act h2 { font-size: 1.1rem; font-weight: 400; letter-spacing: 0.08em; margin-bottom: 1rem; }
+  .act .meta { color: var(--dim); font-size: 0.8rem; margin-bottom: 1rem; }
+
+  ul.tracks { list-style: none; }
+  ul.tracks li { border-bottom: 1px dashed var(--line); padding: 0.4rem 0; }
+  ul.tracks li:last-child { border-bottom: none; }
+
+  .track-row {
+    display: flex; align-items: center; gap: 0.8rem;
+    cursor: pointer; padding: 0.4rem 0.3rem; border-radius: 6px;
+    transition: background 0.15s;
+  }
+  .track-row:hover { background: rgba(110,231,216,0.06); }
+  .track-row .num { color: var(--dim); font-size: 0.75rem; width: 2ch; }
+  .track-row .title { color: var(--fg); flex: 1; }
+  .track-row .artist { color: var(--accent); font-size: 0.85rem; }
+  .track-row .dur { color: var(--dim); font-size: 0.8rem; white-space: nowrap; }
+  .track-row .playbtn {
+    background: transparent; border: 1px solid var(--accent);
+    color: var(--accent); border-radius: 50%;
+    width: 26px; height: 26px; cursor: pointer; font-size: 0.7rem;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+  }
+  .track-row .playbtn:hover { background: var(--accent); color: var(--bg); }
+  .track-row.playing { color: var(--accent); }
+  .track-row.playing .title { color: var(--accent); }
+
+  .track-detail {
+    display: none; padding: 0.6rem 0.3rem 0.9rem; font-size: 0.82rem;
+    color: var(--dim); border-left: 2px solid var(--accent); margin: 0.3rem 0 0.3rem 0.4rem;
+  }
+  .track-detail.open { display: block; }
+  .track-detail a { color: var(--accent2); text-decoration: none; margin-right: 1rem; }
+  .track-detail a:hover { text-decoration: underline; }
+
+  .sc-embed {
+    max-width: 900px; margin: 0 auto 2rem; padding: 0 1.5rem;
+  }
+  .sc-embed iframe {
+    width: 100%; height: 300px; border: 0; border-radius: 8px;
+  }
+  .sc-embed .placeholder {
+    background: var(--card); border: 1px dashed var(--line);
+    border-radius: 8px; padding: 1.5rem; color: var(--dim); font-size: 0.85rem;
+    text-align: center;
+  }
+
+  audio.preview { width: 100%; margin-top: 0.5rem; height: 32px; filter: invert(0.9); }
+  .missing { color: var(--dim); font-style: italic; font-size: 0.78rem; margin-top: 0.4rem; }
+  .viz {
+    height: 4px; background: var(--line); border-radius: 4px; margin-top: 0.5rem;
+    overflow: hidden;
+  }
+  .viz span { display: block; height: 100%; background: var(--accent); width: 0; transition: width 0.1s linear; }
+
+  footer { text-align: center; color: var(--dim); font-size: 0.75rem; padding: 2rem; border-top: 1px solid var(--line); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Afteraua — Second Sleep</h1>
+  <p>Set-Artefakt · 15 Tracks · 3 Akte · ≈ 100 Min · Klicke einen Track für Details / Preview</p>
+</header>
+
+<div class="sc-embed" id="sc-embed">
+  <div class="placeholder">
+    SoundCloud-Playlist noch nicht verknüpft — trage deine Playlist-URL im Script ein
+  </div>
+</div>
+
+<main class="curve-wrap">
+  <canvas id="curve" width="900" height="220"></canvas>
+</main>
+
+<section class="acts" id="acts"></section>
+
+<footer>
+  Afteraua — Second Sleep · Artefakt generiert · Web Audio Preview
+</footer>
+
+<script>
+const SET = [
+  { pos:1,  title:"Rhubarb",         artist:"Aphex Twin",    act:"Akt 1 — Der Ausklang",  bpm:0,   dur:"Ambient",   avail:"Bandcamp / Streaming" },
+  { pos:2,  title:"Pop 1",           artist:"GAS",           act:"Akt 1 — Der Ausklang",  bpm:0,   dur:"Ambient",   avail:"Bandcamp / Kompakt" },
+  { pos:3,  title:"No Partial",      artist:"Rhythm & Sound",act:"Akt 1 — Der Ausklang",  bpm:118, dur:"Dub",       avail:"Bandcamp / Bleep" },
+  { pos:4,  title:"Leeching",        artist:"Porter Ricks",  act:"Akt 1 — Der Ausklang",  bpm:122, dur:"Dub Techno",avail:"Bandcamp / Chain Reaction" },
+  { pos:5,  title:"Beau Mot Plage",  artist:"Isolée",        act:"Akt 1 — Der Ausklang",  bpm:124, dur:"Deep House",avail:"Bandcamp / Beatport" },
+  { pos:6,  title:"Black Russian",   artist:"DVS1",          act:"Akt 2 — Die Gegenbewegung", bpm:127, dur:"Techno", avail:"Beatport / Bandcamp" },
+  { pos:7,  title:"Subzero",         artist:"Ben Klock",     act:"Akt 2 — Die Gegenbewegung", bpm:125, dur:"Techno", avail:"Beatport / Bandcamp" },
+  { pos:8,  title:"The Bells",       artist:"Jeff Mills",    act:"Akt 2 — Die Gegenbewegung", bpm:130, dur:"Techno", avail:"Beatport" },
+  { pos:9,  title:"Energy Flash",    artist:"Joey Beltram",  act:"Akt 2 — Die Gegenbewegung", bpm:132, dur:"Techno", avail:"Beatport" },
+  { pos:10, title:"Spastik",         artist:"Plastikman",    act:"Akt 2 — Die Gegenbewegung", bpm:128, dur:"Minimal", avail:"Beatport / Bandcamp" },
+  { pos:11, title:"Kinder der Ringwelt", artist:"Rødhåd",   act:"Akt 2 — Die Gegenbewegung", bpm:130, dur:"Hypnotic", avail:"Beatport / Bandcamp" },
+  { pos:12, title:"Vega",            artist:"Voices from the Lake", act:"Akt 3 — Der Morgen", bpm:122, dur:"Ambient Techno", avail:"Bandcamp / Beatport" },
+  { pos:13, title:"Glue",            artist:"Bicep",         act:"Akt 3 — Der Morgen",    bpm:124, dur:"Melodic",   avail:"Beatport / Bandcamp" },
+  { pos:14, title:"Avril 14th",      artist:"Aphex Twin",    act:"Akt 3 — Der Morgen",    bpm:0,   dur:"Piano",     avail:"Bandcamp / Streaming" },
+  { pos:15, title:"Dawn Chorus",     artist:"Thom Yorke",    act:"Akt 3 — Der Morgen",    bpm:0,   dur:"Ambient",   avail:"Bandcamp / Streaming" }
+];
+
+// ==== SoundCloud-Playlist einbinden ====
+// Playlist auf deinem SoundCloud-Konto anlegen und URL hier eintragen:
+const SOUNDCLOUD_PLAYLIST_URL = ""; // z.B. "https://soundcloud.com/jessejay/sets/afteraua-second-sleep"
+(function initSoundCloud() {
+  const wrap = document.getElementById('sc-embed');
+  if (!SOUNDCLOUD_PLAYLIST_URL) return;
+  // Widget direkt per iFrame — funktioniert auch unter file:// ohne CORS-Problem
+  const widgetSrc = 'https://w.soundcloud.com/player/?url=' +
+    encodeURIComponent(SOUNDCLOUD_PLAYLIST_URL) +
+    '&color=%236ee7d8&visual=true&show_comments=false';
+  wrap.innerHTML = '<iframe scrolling="no" allow="autoplay" src="' + widgetSrc + '"></iframe>';
+})();
+
+// ==== Eigene Audio-Dateien ====
+// Lege die Tracks als Dateien im Unterordner "audio/" neben diese HTML-Datei:
+// audio/01-rhubarb.mp3, audio/02-pop-1.mp3, ... (Name = Tracknummer + Titel, klein, Bindestriche)
+const AUDIO_DIR = "audio/";
+
+let audioCtx = null, currentSrc = null, currentBtn = null, previewTimer = null;
+
+function synthPreview(bpm) {
+  const ctx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+  audioCtx = ctx;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'sine';
+  osc.frequency.value = 55;
+  gain.gain.value = 0.15;
+  osc.connect(gain).connect(ctx.destination);
+  osc.start();
+  osc.stop(ctx.currentTime + 0.08);
+}
+
+function stopPreview() {
+  if (previewTimer) clearInterval(previewTimer);
+  previewTimer = null;
+}
+
+function initViz(bar) {
+  let t = 0;
+  previewTimer = setInterval(() => {
+    bar.style.width = (Math.abs(Math.sin(t += 0.08)) * 100) + '%';
+  }, 60);
+}
+
+const actsEl = document.getElementById('acts');
+const actNames = [...new Set(SET.map(t => t.act))];
+
+actNames.forEach(name => {
+  const act = document.createElement('div');
+  act.className = 'act';
+  act.innerHTML = '<h2>' + name + '</h2><ul class="tracks"></ul>';
+  const ul = act.querySelector('ul');
+
+  SET.filter(t => t.act === name).forEach(t => {
+    const li = document.createElement('li');
+    li.innerHTML = `
+      <div class="track-row">
+        <span class="playbtn">▶</span>
+        <span class="num">${t.pos}</span>
+        <span class="title">${t.title}</span>
+        <span class="artist">${t.artist}</span>
+        <span class="dur">${t.bpm ? t.bpm + ' BPM' : '—'}</span>
+      </div>
+      <div class="track-detail">
+        <div><strong>${t.title}</strong> · ${t.artist} · ${t.dur}</div>
+        <div class="viz"><span></span></div>
+        <p style="margin:0.4rem 0">Verfügbar: ${t.avail}</p>
+        <a href="https://www.youtube.com/results?search_query=${encodeURIComponent(t.artist + ' ' + t.title)}" target="_blank">▶ YouTube</a>
+        <a href="https://open.spotify.com/search/${encodeURIComponent(t.artist + ' ' + t.title)}" target="_blank">♫ Spotify</a>
+        <a href="https://www.beatport.com/search?q=${encodeURIComponent(t.artist + ' ' + t.title)}" target="_blank">◎ Beatport</a>
+      </div>`;
+    const btn = li.querySelector('.playbtn');
+    const detail = li.querySelector('.track-detail');
+    const viz = li.querySelector('.viz');
+    const vizBar = li.querySelector('.viz span');
+
+    // lokale Audio-Datei, falls vorhanden
+    const fileName = AUDIO_DIR + String(t.pos).padStart(2, '0') + '-' +
+      t.title.toLowerCase().replace(/[^a-z0-9äöüß]+/g, '-') + '.mp3';
+    const audioEl = new Audio(fileName);
+    audioEl.preload = 'metadata';
+    // Existenz-Check: unter http(s) per HEAD, unter file:// per Media-Element
+    // (fetch ist unter file:// durch CORS blockiert, <audio> nicht)
+    let localAvailable = null;
+    if (location.protocol === 'file:') {
+      audioEl.addEventListener('loadedmetadata', () => { localAvailable = true; updateStatus(); }, { once: true });
+      audioEl.addEventListener('error', () => { localAvailable = false; updateStatus(); }, { once: true });
+      audioEl.load();
+    } else {
+      fetch(fileName, { method: 'HEAD' })
+        .then(r => { localAvailable = r.ok; updateStatus(); })
+        .catch(() => { localAvailable = false; updateStatus(); });
+    }
+
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.querySelectorAll('.playbtn').forEach(b => { if (b !== btn) b.textContent = '▶'; });
+      document.querySelectorAll('.viz span').forEach(v => v.style.width = '0');
+      document.querySelectorAll('audio.preview').forEach(a => { a.pause(); a.currentTime = 0; });
+      if (currentBtn === btn && btn.dataset.on === '1') {
+        stopPreview();
+        audioEl.pause();
+        btn.dataset.on = '0';
+        btn.textContent = '▶';
+        return;
+      }
+      currentBtn = btn;
+      btn.dataset.on = '1';
+      btn.textContent = '■';
+      if (t.bpm > 0) {
+        synthPreview(t.bpm);
+        previewTimer && clearInterval(previewTimer);
+        previewTimer = setInterval(() => synthPreview(t.bpm), 60000 / t.bpm);
+      }
+      // lokale Datei parallel abspielen, falls vorhanden
+      audioEl.play().catch(() => {
+        audioEl.pause();
+      });
+    });
+
+    const status = document.createElement('div');
+    status.className = 'missing';
+    function updateStatus() {
+      if (localAvailable === true) {
+        status.textContent = '✓ Lokale Datei gefunden — ▶-Button spielt sie ab';
+        status.style.color = 'var(--accent)';
+      } else if (localAvailable === false) {
+        status.textContent = 'Keine lokale Datei — nur synthetische BPM-Preview';
+        status.style.color = 'var(--dim)';
+      }
+    }
+    status.textContent = 'Lokale Datei: wird geprüft … (' + fileName + ')';
+    detail.appendChild(status);
+
+    li.addEventListener('click', () => {
+      document.querySelectorAll('.track-detail.open').forEach(d => { if (d !== detail) d.classList.remove('open'); });
+      detail.classList.toggle('open');
+    });
+
+    ul.appendChild(li);
+  });
+  actsEl.appendChild(act);
+});
+
+const c = document.getElementById('curve');
+const ctx = c.getContext('2d');
+function draw() {
+  const w = c.width = c.offsetWidth * (window.devicePixelRatio || 1);
+  const h = c.height = c.offsetWidth * 0.45 * (window.devicePixelRatio || 1);
+  ctx.clearRect(0, 0, w, h);
+  ctx.strokeStyle = '#26262e'; ctx.lineWidth = 1;
+  for (let i = 1; i < 4; i++) {
+    ctx.beginPath(); ctx.moveTo(0, (h / 4) * i); ctx.lineTo(w, (h / 4) * i); ctx.stroke();
+  }
+  const pts = [[0,0.55],[0.12,0.42],[0.24,0.5],[0.35,0.75],[0.45,0.9],[0.55,0.82],[0.65,0.6],[0.78,0.48],[0.9,0.38],[1,0.2]];
+  ctx.beginPath();
+  pts.forEach((p, i) => {
+    const x = (p[0] / 100) * (w - 40) + 20;
+    const y = h - 20 - (p[1] / 100) * (h - 40);
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  });
+  ctx.strokeStyle = '#6ee7d8'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.lineTo(w - 20, h * 0.95); ctx.lineTo(20, h * 0.95); ctx.closePath();
+  const grad = ctx.createLinearGradient(0, 0, w, 0);
+  grad.addColorStop(0, 'rgba(110,231,216,0.35)');
+  grad.addColorStop(1, 'rgba(176,136,240,0.15)');
+  ctx.fillStyle = grad; ctx.fill();
+}
+window.addEventListener('resize', draw);
+draw();
+</script>
+
+</body>
+</html>
