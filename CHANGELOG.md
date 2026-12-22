@@ -29,6 +29,7 @@ All notable changes to this project will be documented in this file.
 - `render-farm/render-farm-master.js` bindet standardmäßig `127.0.0.1` statt `0.0.0.0`; LAN-Exposure nur noch explizit über `RENDER_BIND_HOST=0.0.0.0`.
 - `honeypot/honeypot-middleware.js` nutzt SHA-256 statt SHA-1 für den Pfad-Fingerprint.
 - `docs/CLOUDFLARE-DEPLOY-RECOVERY.md`: zweiter Deploy von Hand (2026-12-20, Worker-Version `9837462c-e722-4947-8528-977b13bca582`) mit den gemessenen Live-Werten nach #328 festgehalten; im Handy-Deploy neu: DNS-Ausfall im proot-Gast, Kontoprüfung vor dem Upload, Hinweise zu Prompts und Aufräumen. `/api/health` antwortet weiter 530.
+- `docs/CLOUDFLARE-DEPLOY-RECOVERY.md`: Stand 2026-12-22 geprüft. `/api/health` antwortet wieder 200 (Tunnel hat einen Connector, abgeleitet aus der Antwort), die Workers-Builds-Einstellungen sind weiter unbestätigt („NOT CONFIRMED“ statt „NOT YET IN EFFECT“), die Worker-Version `d326ad9e-5821-45c2-9969-bb30fd83cefd` vom 2026-12-22 13:11 UTC hat keinen belegten Auslöser, und `~/wr` ist laut Betreiber gelöscht. Der Remote-Audit der Secrets bleibt übersprungen, das Löschen von `GCP_SA_KEY`/`GCP_cy8er` ist deshalb nicht bestätigt.
 
 ### Removed
 - `hero-test.html`: unfertige, öffentlich erreichbare Testseite der Blue-Dimension-Hero-Animation, die Google Fonts nachlud und damit gegen die Site-CSP verstieß; Public-Allowlist, Smoke-Test und Doku entsprechend angepasst.
