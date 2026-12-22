@@ -87,8 +87,9 @@ def main():
             if (not candidate['expired']
                     and candidate['workflow_run']['id'] == int(run)):
                 run_meta = api(f'/actions/runs/{run}')
+                run_head = candidate['workflow_run']['head_sha']
                 if (run_meta['head_sha'] == expected_head
-                        and candidate['workflow_run']['head_sha'] == expected_head):
+                        and run_head == expected_head):
                     meta = candidate
                     break
                 failure = 'artifact source commit mismatch'
