@@ -6,6 +6,7 @@ import io
 import json
 from pathlib import Path
 import shutil
+import subprocess
 import tarfile
 import tempfile
 import threading
@@ -174,6 +175,42 @@ class PublicProvenanceTests(unittest.TestCase):
     def test_unexpected_tar_member_rejected(self):
         with self.assertRaisesRegex(ValueError, 'unexpected Pages tar'):
             UPLOAD.verify(self.package(extra=True), self.site)
+
+
+class DownloadZipTests(unittest.TestCase):
+    MISSING = subprocess.CompletedProcess(
+        [], 1, b'{"message":"Not Found"}', b'gh: Not Found (HTTP 404)\n',
+    )
+    READY = subprocess.CompletedProcess([], 0, b'zip-bytes', b'')
+
+    def download(self, results):
+        with patch.object(
+            UPLOAD.subprocess, 'run', side_effect=results,
+        ) as run, patch.object(
+            UPLOAD.time, 'sleep',
+        ) as sleep, contextlib.redirect_stdout(io.StringIO()):
+            try:
+                return UPLOAD.download_zip('owner/repo', 7, attempts=3)
+            finally:
+                self.calls = run.call_count
+                self.sleeps = sleep.call_count
+
+    def test_retries_until_zip_is_available(self):
+        data = self.download([self.MISSING, self.MISSING, self.READY])
+        self.assertEqual(data, b'zip-bytes')
+        self.assertEqual((self.calls, self.sleeps), (3, 2))
+
+    def test_persistent_404_fails(self):
+        with self.assertRaisesRegex(ValueError, 'ZIP unavailable'):
+            self.download([self.MISSING] * 3)
+        self.assertEqual((self.calls, self.sleeps), (3, 2))
+
+    def test_other_errors_are_not_retried(self):
+        for message in (b'gh: Forbidden (HTTP 403)', b'connection reset'):
+            failed = subprocess.CompletedProcess([], 1, b'', message)
+            with self.assertRaises(subprocess.CalledProcessError):
+                self.download([failed, self.READY])
+            self.assertEqual((self.calls, self.sleeps), (1, 0))
 
 
 if __name__ == '__main__':
