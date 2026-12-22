@@ -82,16 +82,30 @@ dead" from "Worker alive, site not served".
    and `API_ORIGIN_HOST` is set, but the deployed Worker sends no Access service
    token, so Access rejects the subrequest. See the ordered prerequisites in
    `infra/cloudflare/wrangler.toml`.
-4. `hermes.cy8er.djjessejay.ch` returns NXDOMAIN (observed 2026-11-06; first
-   recorded in the closed, unmerged PR #169). The zone has no record for it, and
-   this file never listed one. The hostname is nonetheless configured as
-   `TUNNEL_MERGE_HOST` in `workers/superagent-orchestrator/wrangler.jsonc`, so
-   every job accepted by that Worker fails in the queue consumer with a DNS
-   error and lands in `superagent-merge-jobs-dlq` after 3 retries. NXDOMAIN
-   cannot be claimed by an attacker, so no defensive action is required; either
-   publish the tunnel hostname's record or retire the Worker config. If a
-   `cy8er.djjessejay.ch` or wildcard record is ever added, document it here
-   immediately.
+4. `hermes.cy8er.djjessejay.ch` now resolves, but serves no origin and answers
+   `530` with Cloudflare's "Origin DNS error" on every path (verified
+   2026-12-22). This supersedes the NXDOMAIN observation of 2026-11-06, first
+   recorded in the closed, unmerged PR #169. The host now returns
+   `188.114.96.0` / `188.114.97.0` — the same proxied Cloudflare edge as the apex
+   — so a record for `hermes.cy8er` does exist. `cy8er.djjessejay.ch` itself
+   still returns NXDOMAIN, so the record is specific to `hermes.cy8er` and is not
+   a wildcard. Because the name resolves in front of an origin that does not, the
+   tunnel behind it is down or unbound; the record alone proves nothing about the
+   origin. The hostname is configured as `TUNNEL_MERGE_HOST` in
+   `workers/superagent-orchestrator/wrangler.jsonc`. Whether that Worker is
+   deployed is unverified: `.github/workflows/cloudflare-superagent-orchestrator.yml`
+   deploys only on a manual `workflow_dispatch` with `deploy: true`, and no such
+   run exists, so it has never been deployed through CI; a hand
+   `wrangler deploy` cannot be ruled out. A `workers.dev` probe cannot settle it
+   either — from this environment every `*.workers.dev` host answers `502`,
+   including hosts known to exist, so that response says nothing about
+   deployment state. If the Worker is deployed, every accepted job fails in the
+   queue consumer and lands in `superagent-merge-jobs-dlq` after 3 retries; if it
+   was never deployed, no consumer exists and no DLQ traffic can occur. Either
+   restore the tunnel and document the record here, or retire the Worker config.
+   The earlier "NXDOMAIN cannot be claimed" reasoning no longer applies: a
+   `cy8er` record now exists, and this file requires that it be documented and
+   kept accurate.
 
 ## Domain Overview
 
@@ -402,23 +416,44 @@ curl -I https://marcelraschke.github.io/
 
 ---
 
-## Undocumented Hosts (2026-10 Audit)
+## Undocumented Hosts (2026-10 and 2026-12 Audit)
 
 ### hermes.cy8er.djjessejay.ch
 
-**Status**: Not configured (NXDOMAIN as of 2026-10-13).
+**Status**: Configured, but has no reachable origin — `530 Origin DNS error` (verified 2026-12-22).
 
-- No DNS record exists for this host in the Cloudflare zone; queries return NXDOMAIN instead of resolving to Cloudflare edge IPs. Compare: `djjessejay.ch` resolves to `188.114.96.0` / `188.114.97.0` (Cloudflare, proxied).
-- `hermes` is a multi-level subdomain (`hermes.cy8er.djjessejay.ch`). If it is intended to be served through the zone, either add a record for `hermes.cy8er` directly, or add a record for `cy8er` plus a record for `hermes.cy8er` (each label needs its own record or a covering wildcard).
-- No reference to `hermes` or `cy8er` exists anywhere in this repository (code, Workers, or docs). This host is therefore **not** part of the documented deployment. If it is expected to exist, its origin, owner, and purpose must be clarified before it is added here.
-- If the host is not legitimate, no action is needed in DNS — an NXDOMAIN response cannot be "claimed" by an attacker. However, if `cy8er` or wildcard records are ever added, they must be documented here immediately to keep this file authoritative.
+- Re-verified 2026-12-22. The host resolves to `188.114.96.0` / `188.114.97.0`, identical to the apex, and returns `530` with the Cloudflare "Origin DNS error" interstitial on `/` and on `/health`, consistently across repeated requests. The NXDOMAIN observation of 2026-10-13 no longer holds.
+- `cy8er.djjessejay.ch` still returns NXDOMAIN, so the record is specific to `hermes.cy8er` and is not a `cy8er` wildcard. `hermes.cy8er` is a multi-level subdomain; each label needs its own record or a covering wildcard.
+- `hermes` and `cy8er` do appear in this repository: `workers/superagent-orchestrator/wrangler.jsonc` sets `TUNNEL_MERGE_HOST` to this host, and that Worker's README describes the merge server as a VM reached through a Cloudflare Tunnel. The host is therefore part of an intended deployment even though this file never listed a record for it.
+- Impact while the origin is unreachable: **if** `cy8er-superagent-orchestrator` is deployed, every merge job it accepts fails in the queue consumer and lands in `superagent-merge-jobs-dlq` after 3 retries. Whether it is deployed is unverified. Its workflow deploys only on a manual `workflow_dispatch` with `deploy: true`, and no such run exists, so it has never been deployed through CI; a hand `wrangler deploy` cannot be ruled out. A `workers.dev` probe does not settle this: from this environment every `*.workers.dev` host answers `502`, including hosts known to exist.
+- A registered record cannot be taken over by a third party, but resolving to a dead origin is still a serving failure rather than a protection. Either restore the tunnel and document the record here, or retire the Worker config.
+
+### djjj-4z6.pages.dev
+
+**Status**: Undocumented Cloudflare Pages project, Access-gated, and not built by any workflow in this repository (verified 2026-12-22).
+
+- Host observations on 2026-12-22:
+  - `djjj-4z6.pages.dev` → `404`, empty body, no redirect.
+  - `main.djjj-4z6.pages.dev` → `302` to `cy8erspace.cloudflareaccess.com` (Cloudflare Access).
+  - `dcddd0c0.djjj-4z6.pages.dev` → `302` to `cy8erspace.cloudflareaccess.com`.
+- The host resolves to `172.66.44.59` / `172.66.47.197` (Cloudflare Pages), not the apex edge IPs `188.114.96.0` / `188.114.97.0`. It lives outside the `djjessejay.ch` zone and is not controlled by this zone's records.
+- The Access application covers the branch alias and the deployment alias but not the project root, which serves no deployment at all. That is consistent with a private preview surface rather than a public site, and it matches the Access-denial pattern that `.github/workflows/deploy-wdjjj.yml` requires of `origin.djjessejay.ch`.
+- No workflow in this repository deploys to Cloudflare Pages: there is no `pages-action`, no `wrangler pages deploy`, and no reference to `pages.dev` or `djjj-4z6` in code, docs or `.github/workflows/`. Deployments are therefore most likely produced by Cloudflare's own Git integration on this repository — a build path that bypasses `security-gate.yml`, `provenance-gate.yml` and the artifact-digest verification that `static.yml` enforces.
+- `docs/DEPLOYMENT.md` and `CLAUDE.md` describe static hosting as GitHub Pages deployed from `main` via `static.yml`. Cloudflare Pages is not part of the documented architecture, and `/api/*` plus `/ws` routing through the `djjessejay-router` Worker does not cover it.
+- Not verifiable from outside: which commit each alias serves. Access blocks unauthenticated requests, and no Cloudflare API credential was available during this audit, so the preview's age and its content parity with `main` remain unknown. Treat it as unverified content until that is established.
+- Action: either document the project as an intentional preview and pin its Access policy, or delete it. Left unmanaged it can drift from `main`, and it would become public if the Access policy were loosened or a production alias were assigned.
 
 ### djjessejay-ch.paulimausizu.chatgpt.site
 
-**Status**: External ChatGPT site; login-gated ("Continue with ChatGPT"), not publicly readable — content could not be audited as of 2026-10-13.
+**Status**: Publicly readable and audited as of 2026-12-22. It is a paraphrased reconstruction of this project's site, served outside this repository's control.
 
-- This host lives outside the `djjessejay.ch` zone (resolves to Cloudflare IPs `104.18.22.186` / `104.18.23.186`). It is not controlled by this repository's DNS.
-- The path segment `djjessejay-ch` in the hostname suggests it may be a ChatGPT-generated copy or derivative of this site. Because the content is authentication-gated, unauthorized reproduction could not be confirmed or ruled out.
+- The host previously presented a "Continue with ChatGPT" gate and could not be audited (2026-10-13). On 2026-12-22 `/` returns `200` with 49,654 bytes to an unauthenticated client, with no redirect, and the same response to a browser user agent.
+- Still outside the `djjessejay.ch` zone: it resolves to `104.18.22.186` / `104.18.23.186`, unchanged from the 2026-10 audit.
+- It presents itself as the real domain despite being served elsewhere. `<title>` is "DJ Jesse Jay — Blue Dimension", `og:url` is `https://djjessejay.ch/`, and `og:image` is `https://djjessejay.ch/og.png`. Search engines and social cards can therefore attribute this third-party page to `djjessejay.ch`.
+- The content is a paraphrased reconstruction, not a verbatim copy. Comparing the rendered text of `/` with `index.html` found no shared sentence longer than 60 characters and exactly one near-duplicate: "Die musikalische Identität ist in Vinyl-Kultur und Zürcher Underground-Clubkultur verwurzelt."
+- It reproduces this repository's provenance vocabulary and several of its editorial decisions: the claim states `Supported` / `Qualified` / `Pending`, the rule that no current broadcast schedule is published without a live station source, `Galaxy Space Night` framed as qualified first-party history, and an NFT study that states no token was minted and that token ownership alone grants no access.
+- It also carries material that does not exist in this repository: a "virtuelle DJ- und Musikschule", an "NFT Lab" section, and an "iVDJ" browser demo. Its frequency motif is internally inconsistent — `97.5 MHz` in the prose, `97.1 MHz` in the signal console.
+- Authorship is unresolved. Its use of this repository's claim vocabulary suggests the text was produced with access to repository content, but nothing gathered here establishes who operates the site.
 - If the site reproduces or derives from this project's content without authorization, `INCIDENT_RESPONSE.md` defines the project's escalation path; OpenAI also accepts copyright/removal reports via `https://openai.com/policies`.
 
 ## References
