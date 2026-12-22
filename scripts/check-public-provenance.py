@@ -122,10 +122,14 @@ def check_live(manifest, base):
     if base == EDGE:
         check_live(manifest, ORIGIN)
         check_live(manifest, PAGES)
-    headers = {'User-Agent': 'djjj-provenance-check', 'Accept-Encoding': 'identity'}
+    headers = {
+        'User-Agent': 'djjj-provenance-check',
+        'Accept-Encoding': 'identity',
+    }
     if base == PAGES:
         for env, header in [('CF_ACCESS_CLIENT_ID', 'CF-Access-Client-Id'),
-                            ('CF_ACCESS_CLIENT_SECRET', 'CF-Access-Client-Secret')]:
+                            ('CF_ACCESS_CLIENT_SECRET',
+                             'CF-Access-Client-Secret')]:
             if not os.environ.get(env):
                 raise ValueError('missing Access credential: ' + env)
             headers[header] = os.environ[env]
@@ -134,7 +138,8 @@ def check_live(manifest, base):
         url = base.rstrip('/') + '/' + path
         request = Request(url, headers=headers)
         try:
-            with build_opener(NoRedirect()).open(request, timeout=30) as response:
+            opener = build_opener(NoRedirect())
+            with opener.open(request, timeout=30) as response:
                 if response.status != 200 or response.url != url:
                     raise ValueError('unexpected status/redirect: ' + url)
                 return response.read()
@@ -166,7 +171,12 @@ def main():
     manifest = check_site(args.site, args.write)
     if args.live_url:
         check_live(manifest, args.live_url)
-    print('PASS: ' + ('dual-origin and edge bytes' if args.live_url == EDGE else 'single endpoint bytes' if args.live_url else 'local artifact') + ' and commit', manifest['sourceCommit'])
+    label = 'local artifact'
+    if args.live_url == EDGE:
+        label = 'dual-origin and edge bytes'
+    elif args.live_url:
+        label = 'single endpoint bytes'
+    print('PASS: ' + label + ' and commit', manifest['sourceCommit'])
 
 
 if __name__ == '__main__':
