@@ -37,6 +37,32 @@ def verify(data, site):
     return len(actual)
 
 
+def download_zip(repo, artifact_id, attempts=10, delay=3):
+    """Download the artifact ZIP; retry only while GitHub answers 404.
+
+    The ZIP endpoint can lag behind the metadata of the same artifact. Any
+    other failure is final, and the caller still checks size and digest.
+    """
+    # Use gh for the authenticated redirect to blob storage. It does not
+    # forward the API bearer token to the signed download host.
+    command = [
+        'gh', 'api', f'repos/{repo}/actions/artifacts/{artifact_id}/zip',
+    ]
+    for attempt in range(1, attempts + 1):
+        result = subprocess.run(command, capture_output=True)
+        if result.returncode == 0:
+            return result.stdout
+        error = result.stderr.decode(errors='replace').strip()
+        print(f'artifact ZIP attempt {attempt}/{attempts}: {error}')
+        if '(HTTP 404)' not in error:
+            raise subprocess.CalledProcessError(
+                result.returncode, command, stderr=result.stderr,
+            )
+        if attempt < attempts:
+            time.sleep(delay)
+    raise ValueError('current-run Pages artifact ZIP unavailable')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('site', type=Path)
@@ -98,11 +124,7 @@ def main():
         raise ValueError(failure)
     if meta['name'] != 'github-pages':
         raise ValueError('unexpected artifact name')
-    # Use gh for the authenticated redirect to blob storage. It does not
-    # forward the API bearer token to the signed download host.
-    data = subprocess.check_output([
-        'gh', 'api', f'repos/{repo}/actions/artifacts/{artifact_id}/zip',
-    ])
+    data = download_zip(repo, artifact_id)
     digest = hashlib.sha256(data).hexdigest()
     if len(data) != meta['size_in_bytes']:
         raise ValueError('artifact download size mismatch')
