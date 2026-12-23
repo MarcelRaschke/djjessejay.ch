@@ -213,8 +213,11 @@ def reconstruct(path, original, data, headers):
         date = parsedate_to_datetime(headers.get('date', ''))
         need(date.tzinfo is not None, 'invalid HTTP date')
         stamp = int(date.astimezone(timezone.utc).timestamp())
-        need(base64.b64decode(match['stamp'], validate=True) ==
-             str(stamp).encode(), 'JSD timestamp mismatch')
+        # Live responses carry a stamp equal to Date or exactly one second
+        # older. Never accept a later stamp or a larger gap.
+        need(base64.b64decode(match['stamp'], validate=True) in
+             (str(stamp).encode(), str(stamp - 1).encode()),
+             'JSD timestamp mismatch')
         data = data[:jsd] + data[match.end():]
     need(data == original, 'public bytes differ: ' + path)
     return 'PASS_ALLOWLISTED', data

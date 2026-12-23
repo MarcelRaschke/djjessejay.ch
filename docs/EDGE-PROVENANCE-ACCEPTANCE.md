@@ -13,6 +13,11 @@ signature, changed ZIP, and origin/manifest drift are rejected. Apex/WWW, TLS,
 and the signed content check are independent of v9 claim readiness or Sigstore
 release attestation. Bot protection and Cloudflare settings are not changed.
 
+The JSD timestamp must equal the HTTP `Date` header or be exactly one second
+older. In 300 live responses on 2026-12-22, 13 were one second older and none
+was newer. Any other offset is rejected, and the Ray ID must still match
+exactly.
+
 ## Two-phase acceptance
 
 1. Build & Deploy still verifies the _site contents and the downloaded ZIP.
