@@ -92,17 +92,17 @@ dead" from "Worker alive, site not served".
    a wildcard. Because the name resolves in front of an origin that does not, the
    tunnel behind it is down or unbound; the record alone proves nothing about the
    origin. The hostname is configured as `TUNNEL_MERGE_HOST` in
-   `workers/superagent-orchestrator/wrangler.jsonc`. Whether that Worker is
-   deployed is unverified: `.github/workflows/cloudflare-superagent-orchestrator.yml`
-   deploys only on a manual `workflow_dispatch` with `deploy: true`, and no such
-   run exists, so it has never been deployed through CI; a hand
-   `wrangler deploy` cannot be ruled out. A `workers.dev` probe cannot settle it
-   either — from this environment every `*.workers.dev` host answers `502`,
-   including hosts known to exist, so that response says nothing about
-   deployment state. If the Worker is deployed, every accepted job fails in the
-   queue consumer and lands in `superagent-merge-jobs-dlq` after 3 retries; if it
-   was never deployed, no consumer exists and no DLQ traffic can occur. Either
-   restore the tunnel and document the record here, or retire the Worker config.
+   `workers/superagent-orchestrator/wrangler.jsonc`. **Retired 2026-12-23**: that
+   variable, the queue bindings and the hourly cron are removed, `/merge-job`
+   answers `410 Gone` instead of `202`, and the deploy job is gone from
+   `.github/workflows/cloudflare-superagent-orchestrator.yml`, which now only
+   typechecks. The deciding evidence is that the merge server this Worker calls
+   has no reachable origin, no `/merge` implementation exists anywhere in this
+   repository, and the Worker was never deployed through CI — so it advertised
+   acceptance for a pipeline that could never complete. The hostname stays listed
+   here because the record still exists in the zone and still answers `530`;
+   reviving the pipeline needs a reachable merge server and a documented record,
+   not merely the old config back.
    The earlier "NXDOMAIN cannot be claimed" reasoning no longer applies: a
    `cy8er` record now exists, and this file requires that it be documented and
    kept accurate.
@@ -464,9 +464,9 @@ Re-verified with a browser user agent on 2026-12-23:
 
 - Re-verified 2026-12-22. The host resolves to `188.114.96.0` / `188.114.97.0`, identical to the apex, and returns `530` with the Cloudflare "Origin DNS error" interstitial on `/` and on `/health`, consistently across repeated requests. The NXDOMAIN observation of 2026-10-13 no longer holds.
 - `cy8er.djjessejay.ch` still returns NXDOMAIN, so the record is specific to `hermes.cy8er` and is not a `cy8er` wildcard. `hermes.cy8er` is a multi-level subdomain; each label needs its own record or a covering wildcard.
-- `hermes` and `cy8er` do appear in this repository: `workers/superagent-orchestrator/wrangler.jsonc` sets `TUNNEL_MERGE_HOST` to this host, and that Worker's README describes the merge server as a VM reached through a Cloudflare Tunnel. The host is therefore part of an intended deployment even though this file never listed a record for it.
-- Impact while the origin is unreachable: **if** `cy8er-superagent-orchestrator` is deployed, every merge job it accepts fails in the queue consumer and lands in `superagent-merge-jobs-dlq` after 3 retries. Whether it is deployed is unverified. Its workflow deploys only on a manual `workflow_dispatch` with `deploy: true`, and no such run exists, so it has never been deployed through CI; a hand `wrangler deploy` cannot be ruled out. A `workers.dev` probe does not settle this: from this environment every `*.workers.dev` host answers `502`, including hosts known to exist.
-- A registered record cannot be taken over by a third party, but resolving to a dead origin is still a serving failure rather than a protection. Either restore the tunnel and document the record here, or retire the Worker config.
+- `hermes` and `cy8er` do appear in this repository: `workers/superagent-orchestrator/wrangler.jsonc` set `TUNNEL_MERGE_HOST` to this host until the config was retired on 2026-12-23, and that Worker's README described the merge server as a VM reached through a Cloudflare Tunnel. The host was therefore part of an intended deployment even though this file never listed a record for it.
+- Impact: none any more. The orchestrator was **retired on 2026-12-23** — see "Still open" above. `TUNNEL_MERGE_HOST`, the queue bindings and the cron are removed, `/merge-job` answers `410 Gone`, and the deploy job was removed from its workflow. Before retirement the risk was that accepted jobs would fail in the queue consumer and dead-letter after 3 retries; nothing accepts jobs now.
+- A registered record cannot be taken over by a third party, but resolving to a dead origin is still a serving failure rather than a protection. The Worker side is retired; the record itself is the remaining loose end. Either point it at a documented merge server, or delete the record so the zone stops advertising a host this project does not serve.
 - Re-verified 2026-12-23: resolution to `188.114.96.0` / `188.114.97.0` and the `530` interstitial both still hold on `/`. The origin tunnel has not been restored.
 
 ### djjj-4z6.pages.dev
