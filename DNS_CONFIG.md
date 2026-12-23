@@ -416,7 +416,47 @@ curl -I https://marcelraschke.github.io/
 
 ---
 
-## Undocumented Hosts (2026-10 and 2026-12 Audit)
+## Undocumented Hosts (2026-10 to 2026-12 Audit)
+
+### Verification environment and method (2026-12-23)
+
+Every host in this section was re-probed on 2026-12-23 from a sandboxed Linux
+environment. What that environment can and cannot show is itself part of the
+record, because two of the observations below are artifacts of it.
+
+- **All HTTPS egress passes through an HTTP `CONNECT` proxy.** The peer address
+  of every connection is the proxy, never an origin. Connection-level IPv4 and
+  TLS-peer observations are therefore not possible here, and the edge addresses
+  recorded in the 2026-10 and 2026-12 entries below are neither confirmed nor
+  contradicted by this pass.
+- **DNS is observable**, because name resolution does not go through that proxy:
+  `getent hosts` answers from a public resolver and matches the documented
+  addresses for `djjj-4z6.pages.dev` (`172.66.44.59` / `172.66.47.197`) and
+  `djjessejay-ch.paulimausizu.chatgpt.site` (`104.18.22.186` / `104.18.23.186`)
+  exactly.
+- **A `502` with a 12-byte `text/plain` `bad gateway` body and no `cf-ray` is the
+  proxy, not the target.** A domain guaranteed not to exist returns that response
+  byte for byte. Cloudflare-fronted answers in this pass all carried `cf-ray`;
+  the proxy's do not. Do not record such a `502` as an origin observation.
+- **A `403` with a `Just a moment` challenge is bot management, not an outage.**
+  The apex answered `403` to `curl`'s default user agent and `200` to a browser
+  agent in the same pass. Every probe below was repeated with a browser user
+  agent for that reason; a bare `curl` against a Cloudflare-fronted host in this
+  repository proves nothing about availability.
+
+Re-verified with a browser user agent on 2026-12-23:
+
+| Probe | Observed |
+| --- | --- |
+| `https://djjessejay.ch/` | `200`, `x-proxy: wdjjj`, `cf-ray` present |
+| `https://marcelraschke.github.io/djjessejay.ch/` | `200`, 39,561 bytes (`301` without the trailing slash) |
+| `https://marcelraschke.github.io/djjessejay.ch/ivdj-supreme.html` | `200`, 63,115 bytes — identical size to the working-tree file |
+| `https://hermes.cy8er.djjessejay.ch/` | `530`, Cloudflare interstitial, unchanged |
+| `https://djjj-4z6.pages.dev/` | `404`, empty body |
+| `https://main.djjj-4z6.pages.dev/` | `302` to `cy8erspace.cloudflareaccess.com` |
+| `https://dcddd0c0.djjj-4z6.pages.dev/` | `302` to `cy8erspace.cloudflareaccess.com` |
+| `https://djjessejay-ch.paulimausizu.chatgpt.site/` | `200`, 49,654 bytes |
+| `https://2b0ff70ea2347c1e25d4c32c661d6356.r2.cloudflarestorage.com/` | `502` from the proxy — not an observation of R2 |
 
 ### hermes.cy8er.djjessejay.ch
 
@@ -427,6 +467,7 @@ curl -I https://marcelraschke.github.io/
 - `hermes` and `cy8er` do appear in this repository: `workers/superagent-orchestrator/wrangler.jsonc` sets `TUNNEL_MERGE_HOST` to this host, and that Worker's README describes the merge server as a VM reached through a Cloudflare Tunnel. The host is therefore part of an intended deployment even though this file never listed a record for it.
 - Impact while the origin is unreachable: **if** `cy8er-superagent-orchestrator` is deployed, every merge job it accepts fails in the queue consumer and lands in `superagent-merge-jobs-dlq` after 3 retries. Whether it is deployed is unverified. Its workflow deploys only on a manual `workflow_dispatch` with `deploy: true`, and no such run exists, so it has never been deployed through CI; a hand `wrangler deploy` cannot be ruled out. A `workers.dev` probe does not settle this: from this environment every `*.workers.dev` host answers `502`, including hosts known to exist.
 - A registered record cannot be taken over by a third party, but resolving to a dead origin is still a serving failure rather than a protection. Either restore the tunnel and document the record here, or retire the Worker config.
+- Re-verified 2026-12-23: resolution to `188.114.96.0` / `188.114.97.0` and the `530` interstitial both still hold on `/`. The origin tunnel has not been restored.
 
 ### djjj-4z6.pages.dev
 
@@ -442,6 +483,7 @@ curl -I https://marcelraschke.github.io/
 - `docs/DEPLOYMENT.md` and `CLAUDE.md` describe static hosting as GitHub Pages deployed from `main` via `static.yml`. Cloudflare Pages is not part of the documented architecture, and `/api/*` plus `/ws` routing through the `djjessejay-router` Worker does not cover it.
 - Not verifiable from outside: which commit each alias serves. Access blocks unauthenticated requests, and no Cloudflare API credential was available during this audit, so the preview's age and its content parity with `main` remain unknown. Treat it as unverified content until that is established.
 - Action: either document the project as an intentional preview and pin its Access policy, or delete it. Left unmanaged it can drift from `main`, and it would become public if the Access policy were loosened or a production alias were assigned.
+- Re-verified 2026-12-23: root `404` with an empty body, `main.` and `dcddd0c0.` both `302` to `cy8erspace.cloudflareaccess.com`, and the two edge addresses match the ones recorded above. The Access policy still covers the aliases and not the project root.
 
 ### djjessejay-ch.paulimausizu.chatgpt.site
 
@@ -455,6 +497,17 @@ curl -I https://marcelraschke.github.io/
 - It also carries material that does not exist in this repository: a "virtuelle DJ- und Musikschule", an "NFT Lab" section, and an "iVDJ" browser demo. Its frequency motif is internally inconsistent — `97.5 MHz` in the prose, `97.1 MHz` in the signal console.
 - Authorship is unresolved. Its use of this repository's claim vocabulary suggests the text was produced with access to repository content, but nothing gathered here establishes who operates the site.
 - If the site reproduces or derives from this project's content without authorization, `INCIDENT_RESPONSE.md` defines the project's escalation path; OpenAI also accepts copyright/removal reports via `https://openai.com/policies`.
+- Re-verified 2026-12-23: `200` with 49,654 bytes — the same byte count as the 2026-12-22 audit, so the page has not changed since. It still resolves to `104.18.22.186` / `104.18.23.186` and still presents `djjessejay.ch` as its own origin. Newly checked: `/ivdj-supreme.html` returns `404` with a 9-byte body, so the iVDJ demo listed above exists only inside its single page and is not mirrored as a separate document.
+
+### 2b0ff70ea2347c1e25d4c32c661d6356.r2.cloudflarestorage.com
+
+**Status**: The account-level R2 endpoint, built from an identifier this repository publishes on purpose. It is not a bucket URL, and whether anything behind it is publicly readable was **not established** (2026-12-23).
+
+- The label is `CLOUDFLARE_ACCOUNT_ID_PUBLIC` in `.github/workflows/deploy-wdjjj.yml` (line 74), where it is documented as an identifier rather than a credential. The host is therefore derivable by anyone reading this repository, which is the intended state and not a leak. Treat it as public knowledge: it can never be the thing that protects the bucket.
+- `https://<account-id>.r2.cloudflarestorage.com/` is the S3-compatible *account* endpoint. It addresses no bucket on its own, and unauthenticated S3 requests need a bucket path plus SigV4 credentials. Public read access to R2 content is published at a different surface — `https://pub-<hash>.r2.dev`, an `r2.dev` subdomain, or a custom domain. No such surface is declared in this repository: a search of every Markdown, JSON, YAML, JavaScript and TOML file for `r2.dev`, `r2.cloudflarestorage`, `R2_BUCKET` and `bucket_name` returned no hit before this entry was written, and the account ID itself occurred in exactly one place, `CLOUDFLARE_ACCOUNT_ID_PUBLIC`.
+- DNS resolves the host to `172.64.190.1` / `172.64.66.1`, both Cloudflare R2 edge addresses. Resolution alone proves nothing about this account, because every label under `r2.cloudflarestorage.com` resolves to those two addresses — an invented bucket name resolved identically during this pass. The wildcard is Cloudflare's, not this zone's.
+- The `502` recorded against this host in the table above is the sandbox proxy described under *Verification environment*. It answers the identical 12-byte `bad gateway` for a domain that does not exist, it refuses every label in the `r2.cloudflarestorage.com` family, and its responses carry no `cf-ray`. A genuine S3 endpoint (`s3.amazonaws.com`) returned a proper XML `404` through the same proxy, so the block is specific to R2. **The `502` must never be cited as evidence that the bucket is private**, and this audit neither confirms nor denies public exposure.
+- Action, to be run from an environment with direct egress or with credentials: `curl -sS -D - https://pub-<hash>.r2.dev/` for any `r2.dev` publication, and `aws s3api get-bucket-policy --bucket <bucket> --endpoint-url https://<account-id>.r2.cloudflarestorage.com` (or Cloudflare dashboard → R2 → *bucket* → Settings → Public access) to read the actual policy. Until one of those is recorded here, treat the bucket's exposure as unknown rather than as either safe or exposed.
 
 ## References
 

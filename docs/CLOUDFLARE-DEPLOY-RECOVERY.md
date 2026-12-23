@@ -9,23 +9,31 @@ push to `main`. The trust direction is then reversed: Cloudflare holds a
 connection to GitHub instead of GitHub holding a Cloudflare secret, so no
 Cloudflare credential in this repository can expire.
 
-NOT YET IN EFFECT. Workers Builds for `wdjjj` exists in the account but has
-failed on every run since 2026-10-13 because its build command is `gobuild`, a
-command that does not exist. Until the three settings below are corrected once
-in the dashboard, nothing deploys the Worker automatically — neither this
-workflow, which no longer deploys on push, nor Workers Builds. The emergency
-path (`deploy_with_token=true`) remains the only way to deploy until then, and
-it needs a valid token. The three settings are necessary but not sufficient on
-their own; see "Order of operations" below for the secrets that gate the upload.
+NOT CONFIRMED. Workers Builds for `wdjjj` failed on every run from 2026-10-13
+because its build command was `gobuild`, a command that does not exist. The
+owner reported on 2026-12-20 that the three settings below were corrected.
+Nothing has confirmed it: no Workers Builds check or status is attached to the
+merge commits of #328, #329, #331, #332, #340 and #341 (2026-12-20 and
+2026-12-22), the six that were checked. Until a Workers Builds result for a push
+to `main` is seen, treat the settings as unverified. The deploys that are
+verified are the emergency path (`deploy_with_token=true`, which needs a valid
+token) and the phone path below. The three settings are necessary but not
+sufficient on their own; see "Order of operations" below for the secrets that
+gate the upload.
 
 On 2026-12-18 and again on 2026-12-20 the Worker was deployed from `main` by
 hand, with no stored token, through the path in "Deploy from a phone, without a
 token" below. The second deploy put #328 live (version
 `9837462c-e722-4947-8528-977b13bca582`, uploaded 07:19 UTC). Neither deploy
-touched the Workers Builds settings. The fields were reported as corrected on
-2026-12-20, but nothing confirmed it: no Workers Builds result is attached to the
-commits merged that day (#331, #329, #328). The paragraph above stays until a
-run on `main` succeeds.
+touched the Workers Builds settings.
+
+On 2026-12-22 at 13:11:19 UTC the live version changed again, to
+`d326ad9e-5821-45c2-9969-bb30fd83cefd`. No `Deploy wdjjj` run and no commit on
+`main` falls on that time: the commits before and after it merged at 2026-12-20
+19:55 UTC and 2026-12-22 15:51 UTC, and `infra/cloudflare/` has not changed since
+`12b8bc8`. Whether a deploy by hand, a Workers Builds run, or a new version made
+by changing a secret or a setting created it was not established. The version
+list of the Worker in the dashboard shows the source.
 
 That failure mode is the reason. A hand-made API token with a TTL blocked every
 deploy from 2026-10-22 to at least 2026-11-05; the preflight reported
@@ -169,13 +177,14 @@ the Worker code, most likely by a zone-level response-header rule. That was not
 checked in the dashboard. It is a fixed label, not evidence that a cache layer
 of the Worker ran.
 
-`/api/*` is not healthy. It answers 530 with Cloudflare Tunnel error 1033 for
-`origin.djjessejay.ch`. That suggests the Worker's service token now passes
-Access, and that no `cloudflared` connector is attached to the tunnel (step 5 of
-`ORIGIN-PROTECTION-DEPLOYMENT.md`). Before the deploy the same request got a 403
-from Access. `Live Site Smoke` does not see this: its API assertion only checks
-that `DELETE /api/health` is refused with 405, which the Worker does before it
-contacts the origin.
+On 2026-12-18 `/api/*` was not healthy. It answered 530 with Cloudflare Tunnel
+error 1033 for `origin.djjessejay.ch`. That suggested the Worker's service token
+now passed Access, and that no `cloudflared` connector was attached to the
+tunnel (step 5 of `ORIGIN-PROTECTION-DEPLOYMENT.md`). Before the deploy the same
+request got a 403 from Access. `Live Site Smoke` does not see this: its API
+assertion only checks that `DELETE /api/health` is refused with 405, which the
+Worker does before it contacts the origin. That still holds, so a later outage
+of the origin would not turn the smoke test red either.
 
 Measured on 2026-12-20 after deploying `main` (`12b8bc8`, with #328) as Worker
 version `9837462c-e722-4947-8528-977b13bca582`, uploaded 07:19 UTC:
@@ -190,6 +199,23 @@ version `9837462c-e722-4947-8528-977b13bca582`, uploaded 07:19 UTC:
 - `/hero-test.html` returns 404.
 - `scripts/verify-live-edge.sh` passes all six assertions.
 - `/api/health` still answers 530, so the tunnel still has no connector.
+
+Measured on 2026-12-22 at 16:52 and 16:53 UTC, with Worker version
+`d326ad9e-5821-45c2-9969-bb30fd83cefd` live:
+
+- `https://djjessejay.ch/api/health` answers 200 with the backend's health JSON
+  (`status`, `timestamp`, `uptime`, `aiEnabled`, `jjAi`; the shape comes from
+  `server.js`, not from the Worker). Both probes agree. The 530 of 2026-12-20 is
+  gone, so the tunnel has a connector now, attached after that measurement. That
+  is inferred from the response. It was not checked on the origin host, and the
+  connector's start time is not known.
+- `scripts/verify-live-edge.sh` passes all six assertions.
+- `access-control-allow-origin` is still absent on `/`, and the CSP still reads
+  `img-src 'self' data: blob:` and `media-src 'self' blob:`.
+- A `secret-management` run on `main` (51115457187) skipped the remote audit
+  again, because `SECRETS_AUDIT_TOKEN` is not visible to the workflow. So the
+  deletion of `GCP_SA_KEY` and `GCP_cy8er` from the repository secrets is the
+  owner's report and is not confirmed by the audit.
 
 ## Deploy from a phone, without a token
 
@@ -282,6 +308,10 @@ Afterwards remove `~/wr` (about 200 MB) once the deploy has succeeded; after a
 failed run it saves downloading the 162 MB `workerd` package again. The OAuth
 login covers Wrangler's default scopes for the whole account, so log out when
 done, and also when the run stops early.
+
+Done: `~/wr` of the 2026-12-18 and 2026-12-20 runs has been removed on the
+phone. That is the owner's report on 2026-12-22 and cannot be checked from
+outside the phone.
 
 ## Problem and behavior
 
