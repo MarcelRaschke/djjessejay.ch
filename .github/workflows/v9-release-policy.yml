@@ -21,3 +21,18 @@ jobs:
         run: |
           test -s policy/release-policy.v9.0.1.yaml
           python3 scripts/collect-v9-release-evidence.py
+      - name: Record that a pull request cannot authorize a release
+        if: github.event_name == 'pull_request'
+        run: |
+          {
+            echo '### v9 release hold'
+            echo
+            echo 'Evidence was collected and reported above. `production_integrity`'
+            echo 'stays `BLOCKED` until every gate has a verified source, but a pull'
+            echo 'request cannot authorize a release, so this run reports instead of'
+            echo 'gating the merge.'
+            echo
+            echo 'The hold is enforced on `workflow_dispatch` and every other'
+            echo 'non-pull-request event, which still fail on anything but'
+            echo '`production_integrity: AUTHORIZED`.'
+          } >> "$GITHUB_STEP_SUMMARY"
