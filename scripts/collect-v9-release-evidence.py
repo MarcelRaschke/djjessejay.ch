@@ -9,11 +9,15 @@ event keeps the fail-closed behaviour: exit 1 unless every gate is PASS.
 import json
 import importlib.util
 from pathlib import Path
+import re
 import tempfile
 import os
 import subprocess
 import sys
 import time
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import v9_evidence  # noqa: E402
 
 
 def api(path):
@@ -21,6 +25,45 @@ def api(path):
         ["gh", "api", path], text=True, timeout=30,
         stderr=subprocess.PIPE,
     ))
+
+
+def admin_api(path):
+    token = os.environ.get("V9_ADMIN_TOKEN", "").strip()
+    if not token:
+        raise LookupError(
+            "V9_ADMIN_TOKEN is not configured; branch protection needs an "
+            "admin-scoped token, which GITHUB_TOKEN cannot hold"
+        )
+    env = dict(os.environ, GH_TOKEN=token)
+    return json.loads(subprocess.check_output(
+        ["gh", "api", path], text=True, timeout=30,
+        stderr=subprocess.PIPE, env=env,
+    ))
+
+
+def release_tag():
+    policy = Path("policy/release-policy.v9.0.1.yaml")
+    match = re.search(
+        r"^release:\s*'?([^'\s]+)'?\s*$", policy.read_text(), re.MULTILINE,
+    )
+    if not match:
+        raise LookupError(f"{policy} declares no release tag")
+    return match.group(1)
+
+
+def live_evidence(base):
+    producers = (
+        ("http_404_root_cause", v9_evidence.http_404_root_cause),
+        ("http_503_root_cause", v9_evidence.http_503_root_cause),
+        ("authenticated_origin", v9_evidence.authenticated_origin),
+    )
+    measured = {}
+    for gate, producer in producers:
+        measured[gate] = producer()
+    measured["release_attestation"] = v9_evidence.release_attestation(
+        release_tag(), lambda path: api(f"{base}/{path}"),
+    )
+    return measured
 
 
 def collect():
@@ -78,9 +121,9 @@ def collect():
         "release_attestation",
     ):
         evidence[gate] = "UNVERIFIED"
-        reasons[gate] = "no evidence producer in this repository"
+        reasons[gate] = "not measured in this run"
     try:
-        protection = api(f"{base}/branches/main/protection")
+        protection = admin_api(f"{base}/branches/main/protection")
         checks = protection["required_status_checks"]
         contexts = set(checks.get("contexts", []))
         contexts.update(x["context"] for x in checks.get("checks", []))
@@ -92,6 +135,8 @@ def collect():
         else:
             evidence["branch_protection"] = "BLOCKED"
         reasons.pop("branch_protection", None)
+    except LookupError as error:
+        reasons["branch_protection"] = str(error)
     except subprocess.CalledProcessError as error:
         detail = (error.stderr or "").strip().splitlines()
         reasons["branch_protection"] = (
@@ -126,8 +171,25 @@ def collect():
             evidence["live_byte_readback"] = "BLOCKED"
     authorized = all(value == "PASS" for value in evidence.values())
     return {"source_commit": sha, "gates": evidence,
-            "unverified_reasons": reasons,
+            "gate_reasons": reasons,
             "production_integrity": "AUTHORIZED" if authorized else "BLOCKED"}
+
+
+def apply_live_evidence(report, base):
+    measured = live_evidence(base)
+    for gate, (value, reason) in measured.items():
+        report["gates"][gate] = value
+        if value == v9_evidence.PASS:
+            report["gate_reasons"].pop(gate, None)
+        else:
+            report["gate_reasons"][gate] = reason
+    authorized = all(
+        value == "PASS" for value in report["gates"].values()
+    )
+    report["production_integrity"] = (
+        "AUTHORIZED" if authorized else "BLOCKED"
+    )
+    return report
 
 
 if __name__ == "__main__":
@@ -140,6 +202,9 @@ if __name__ == "__main__":
             break
         if attempt < 11:
             time.sleep(10)
+    report = apply_live_evidence(
+        report, f"repos/{os.environ['GITHUB_REPOSITORY']}",
+    )
     print(json.dumps(report, indent=2, sort_keys=True))
     if os.environ.get("GITHUB_EVENT_NAME") == "pull_request":
         print(

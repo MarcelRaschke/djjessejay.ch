@@ -6,6 +6,7 @@ on:
 permissions:
   contents: read
   actions: read
+  attestations: read
 jobs:
   release-policy:
     name: v9 Release Policy Gate
@@ -18,6 +19,7 @@ jobs:
       - name: Collect CI evidence and enforce release hold
         env:
           GH_TOKEN: ${{ github.token }}
+          V9_ADMIN_TOKEN: ${{ secrets.V9_ADMIN_TOKEN }}
         run: |
           test -s policy/release-policy.v9.0.1.yaml
           python3 scripts/collect-v9-release-evidence.py
