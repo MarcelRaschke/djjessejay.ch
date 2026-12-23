@@ -201,6 +201,16 @@ class ReleaseAttestationTest(unittest.TestCase):
         self.assertEqual(value, v9_evidence.UNVERIFIED)
         self.assertIn("unavailable", reason)
 
+    def test_absent_tag_reason_is_readable(self):
+        def digest(tag):
+            raise LookupError(f"tag {tag} does not exist in this repository")
+
+        value, reason = v9_evidence.release_attestation(
+            "v9.0.1", lambda path: {"attestations": []}, digest_fn=digest,
+        )
+        self.assertEqual(value, v9_evidence.UNVERIFIED)
+        self.assertIn("v9.0.1 does not exist", reason)
+
     def test_api_failure_is_unverified(self):
         def api(path):
             raise OSError("gh: Not Found")

@@ -167,23 +167,27 @@ def tag_digest_of(body):
     return hashlib.sha1(b"tag %d\0" % len(raw) + raw).hexdigest()
 
 
+def _cat_tag(tag):
+    return subprocess.check_output(
+        ["git", "cat-file", "tag", tag],
+        text=True, timeout=30, stderr=subprocess.DEVNULL,
+    )
+
+
 def tag_object_digest(tag):
     """Return the attesting SHA-1 of a tag object, fetching it if needed."""
     try:
-        body = subprocess.check_output(
-            ["git", "cat-file", "tag", tag],
-            text=True, timeout=30, stderr=subprocess.DEVNULL,
-        )
+        body = _cat_tag(tag)
     except (OSError, subprocess.SubprocessError):
-        subprocess.check_output(
-            ["git", "fetch", "--no-tags", "origin",
-             f"refs/tags/{tag}:refs/tags/{tag}"],
-            text=True, timeout=90, stderr=subprocess.DEVNULL,
-        )
-        body = subprocess.check_output(
-            ["git", "cat-file", "tag", tag],
-            text=True, timeout=30, stderr=subprocess.DEVNULL,
-        )
+        try:
+            subprocess.check_output(
+                ["git", "fetch", "--no-tags", "origin",
+                 f"refs/tags/{tag}:refs/tags/{tag}"],
+                text=True, timeout=90, stderr=subprocess.DEVNULL,
+            )
+        except (OSError, subprocess.SubprocessError):
+            raise LookupError(f"tag {tag} does not exist in this repository")
+        body = _cat_tag(tag)
     return tag_digest_of(body)
 
 
@@ -196,7 +200,8 @@ def release_attestation(tag, api_fn, digest_fn=tag_object_digest):
     """
     try:
         digest = digest_fn(tag)
-    except (OSError, ValueError, subprocess.SubprocessError) as error:
+    except (OSError, ValueError, LookupError,
+            subprocess.SubprocessError) as error:
         detail = str(error).strip().splitlines()
         reason = detail[-1] if detail else "git could not read the tag object"
         return UNVERIFIED, f"release tag {tag} unavailable: {reason}"
