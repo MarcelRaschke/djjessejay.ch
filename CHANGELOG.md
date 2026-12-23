@@ -5,9 +5,60 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Added
+- Visual Lab „Wellen im Takt“ (`visuals/wellen/`): audioreaktiver Visualizer für eine lokal gewählte Audiodatei mit den Ansichten Wellen, Spektrum (Log-Frequenzachse 40 Hz bis 16 kHz) und Signalring (vierfach symmetrisch, J•Ր-Emblem). Web Audio AnalyserNode, kein Netzwerkzugriff, kein Mikrofon, Leerlauf bei 124 BPM, `prefers-reduced-motion` respektiert.
+- Eigene Seiten `impressum.html` (Angaben nach Art. 3 Abs. 1 lit. s UWG, Haftung, Urheberrecht) und `booking.html` (Formular baut eine mailto-E-Mail oder kopiert den Text, nichts wird übertragen; ohne JavaScript direkter mailto-Link).
+- Startseite: Karten „Im Mix: vier Klangfarben“, Chronik 1997 / seit 2001 (als historische Eigenangabe gekennzeichnet) / heute, Teaser und Navigationseintrag Visual Lab.
+- Datenschutzerklärung: Abschnitte `#booking-formular` und `#visualizer`, Stand 10. Dezember 2026.
+- `test/subpages.test.mjs`: CSP-, Netzwerk-, Pflichtangaben- und Provenance-Guards für die neuen Seiten.
+- `visuals/hello-world-tetsuo/`: Lyric-Experience zu Tetsuo — hello, world (v3.0) als eigene Visual-Seite mit Kapitel- und Transkript-Navigation, lokal ladbarer Audio-/Videodatei und Canvas-/WebGL2-/WebGPU-Darstellung. CSS und JS liegen als `hello-world.css`/`hello-world.js` extern vor (strikte Site-CSP, kein Inline-Code); ONNX Runtime Web wird nur aus einem lokalen `ort/`-Bundle geladen, kein CDN.
+- Audioreaktive Hero-Schicht auf der V2-Startseite: Blue-Dimension-Referenz-Visual als dekorative Hintergrundebene mit subtiler Idle-Animation, optionalem lokalem Mikrofon-Mitschnitt (Web Audio AnalyserNode, keine Aufnahme, keine Datenübertragung) und `window.BDSNHero`-Brücke für die geplante WebGPU-Pipeline (`js/bdsn-hero.js`, `assets/blue-dimension-reference-visual.svg`).
+
+### Documentation
+- `docs/AUDIT_REPORT_2026-04-07.md`: Korrekturhinweis, dass die Empfehlungen zu Webpack und MyISAM/latin1 nicht zum Stack (Tailwind, PostgreSQL/Drizzle, SQLite) passen; `docs/UMSETZUNGSPLAN.md`: P3.2 als umgesetzt markiert, Stand zu P2.6 ergänzt.
+- `DNS_CONFIG.md`: Stand von `hermes.cy8er.djjessejay.ch` von NXDOMAIN auf `530 Origin DNS error` korrigiert (Record existiert, Origin fehlt), das Cloudflare-Pages-Projekt `djjj-4z6.pages.dev` als undokumentierter Host aufgenommen, und der externe Host `djjessejay-ch.paulimausizu.chatgpt.site` von „login-gated" auf öffentlich lesbar (2026-12-22) aktualisiert.
+- `DNS_CONFIG.md`: Prüfstand 2026-12-23 für `djjessejay.ch`, `marcelraschke.github.io/djjessejay.ch` (inkl. `ivdj-supreme.html`), `hermes.cy8er`, `djjj-4z6.pages.dev`, den externen Host sowie den R2-Account-Endpunkt aufgenommen; neuer Abschnitt „Verification environment“ dokumentiert, dass der 502 dieser Umgebung vom Egress-Proxy stammt (kein `cf-ray`, identisch zur Antwort für eine nicht existierende Domain) und dass der 403 der Bot-Challenge und nicht einem Ausfall entspricht. Der R2-Endpunkt `2b0ff70…r2.cloudflarestorage.com` ist als Account-Endpunkt aus dem absichtlich öffentlichen `CLOUDFLARE_ACCOUNT_ID_PUBLIC` eingeordnet; seine öffentliche Lesbarkeit bleibt **unbestätigt**.
+
+### Provenance
+- Prepare v9 source registry, honest archive-status JSON, aligned citation appendix with public HTML, and derived assertion graph. Add draft-only packaging with ZIP hash/size verification and shared CI/deployment bundle checks plus isolated Neo4j import/readback; full archive coverage and human review remain pending.
+- Record four historical LoRa captures, artist statements and SoundCloud metadata. Check raw Pages origin before validating narrowly scoped Cloudflare HTML transformations.
+
+### Changed
+- Startseite: Header zeigt die Chrome-Wortmarke `assets/dj-jesse-jay-wordmark.webp` (transparenter Hintergrund, 300 × 90 px) statt Emblem-Siegel und Textmarke; „BLUE DIMENSION // 97.5“ bleibt als abgetrennte Zeile erhalten und wird unter 560 px Breite ausgeblendet.
+- Bot-Schutz des Kontaktformulars von Google reCAPTCHA v3 auf Cloudflare Turnstile umgestellt (`lib/turnstile.js`, `TURNSTILE_SECRET_KEY`, Repository-Variable `TURNSTILE_SITE_KEY`). Prüfung fail closed inklusive Hostname und Action; keine Google-Cookies mehr.
+- `/api/contact` schreibt Name und E-Mail nicht mehr ins Erfolgs-Log.
+- `workers/pgp-directory`: Wildcard-CORS auf die Public-Key-Antworten (`/pgp.txt`, `/cy8er.djjessejay.ch.asc`) beschränkt; JSON-Endpunkte (`/`, `/health`, Fehler) antworten ohne `Access-Control-Allow-Origin`.
+- `render-farm/render-farm-master.js` bindet standardmäßig `127.0.0.1` statt `0.0.0.0`; LAN-Exposure nur noch explizit über `RENDER_BIND_HOST=0.0.0.0`.
+- `honeypot/honeypot-middleware.js` nutzt SHA-256 statt SHA-1 für den Pfad-Fingerprint.
+- `docs/CLOUDFLARE-DEPLOY-RECOVERY.md`: zweiter Deploy von Hand (2026-12-20, Worker-Version `9837462c-e722-4947-8528-977b13bca582`) mit den gemessenen Live-Werten nach #328 festgehalten; im Handy-Deploy neu: DNS-Ausfall im proot-Gast, Kontoprüfung vor dem Upload, Hinweise zu Prompts und Aufräumen. `/api/health` antwortet weiter 530.
+- `docs/CLOUDFLARE-DEPLOY-RECOVERY.md`: Stand 2026-12-22 geprüft. `/api/health` antwortet wieder 200 (Tunnel hat einen Connector, abgeleitet aus der Antwort), die Workers-Builds-Einstellungen sind weiter unbestätigt („NOT CONFIRMED“ statt „NOT YET IN EFFECT“), die Worker-Version `d326ad9e-5821-45c2-9969-bb30fd83cefd` vom 2026-12-22 13:11 UTC hat keinen belegten Auslöser, und `~/wr` ist laut Betreiber gelöscht. Der Remote-Audit der Secrets bleibt übersprungen, das Löschen von `GCP_SA_KEY`/`GCP_cy8er` ist deshalb nicht bestätigt.
+
+### Removed
+- `hero-test.html`: unfertige, öffentlich erreichbare Testseite der Blue-Dimension-Hero-Animation, die Google Fonts nachlud und damit gegen die Site-CSP verstieß; Public-Allowlist, Smoke-Test und Doku entsprechend angepasst.
+- `.github/workflows/quickshare_deploy.yml` (Sentinel-Core / QuickShare): der Workflow ist seit seiner Einführung in keinem Lauf gestartet, weil er nicht auf Commit-SHAs gepinnte Actions nutzt, die das Repository sperrt. Zusätzlich verweist er auf eine nicht offizielle Action (`actions/artifacts`) und eine ungültige GCP-Region.
+- Inventar-Einträge `GCP_SA_KEY` und `GCP_cy8er` (`.github/secrets-inventory.json`) und der zugehörige Punkt unter "Offene Härtungspunkte" in `docs/SECRET-MANAGEMENT.md`: kein Workflow nutzt die Secrets seit der Entfernung von `quickshare_deploy.yml`. Die Secrets sind im Repository gelöscht und der Service-Account-Key in GCP widerrufen (Angabe des Repository-Eigentümers; der Remote-Audit konnte es noch nicht bestätigen, weil `SECRETS_AUDIT_TOKEN` für den Workflow nicht sichtbar ist).
+
+### Fixed
+- `scripts/check-pages-upload.py`: der ZIP-Download des Pages-Artefakts wird bei HTTP 404 bis zu zehnmal im Abstand von drei Sekunden wiederholt, weil der Endpunkt den Metadaten hinterherlaufen kann. Andere Fehler brechen sofort ab; Größe, Digest, Commit und Inhalt werden unverändert geprüft.
+- `v9 Release Policy Gate` konnte nie grün werden: `http_404_root_cause`, `http_503_root_cause`, `authenticated_origin` und `release_attestation` wurden in `scripts/collect-v9-release-evidence.py` fest auf `UNVERIFIED` gesetzt, ohne dass irgendein Pfad sie auf `PASS` hätte setzen können, und `branch_protection` scheiterte an `403 Resource not accessible by integration`, weil `GITHUB_TOKEN` Brancheschutz nie lesen darf. Der Release-Hold wird jetzt nur noch außerhalb von `pull_request` durchgesetzt (weiterhin fail-closed: Exit 1 ohne `production_integrity: AUTHORIZED`); ein Pull Request sammelt und meldet dieselbe Evidenz, ohne den Merge zu blockieren. Jeder unverifizierte Gate trägt seinen Grund im Feld `gate_reasons` statt als wiederholte `gh`-Fehlerzeile im Log.
+- Die vier Gates ohne Evidenzquelle haben jetzt echte Produzenten in `scripts/v9_evidence.py`: `http_404_root_cause` prüft die kanonischen Pfade und einen echten 404, `http_503_root_cause` verlangt, dass ein AI-`503` durch `jjAi`/`aiEnabled: false` belegt ist, `authenticated_origin` weist die Access-Durchsetzung am Tunnel-Host `origin.djjessejay.ch` ohne Credential nach, und `release_attestation` liest `GET /repos/{owner}/{repo}/attestations/sha1:<Tag-Objekt-Digest>` für das in der Policy genannte Release. `branch_protection` nutzt das optionale Secret `V9_ADMIN_TOKEN`. `PASS` verlangt positive Evidenz, `UNVERIFIED` bleibt für nicht messbare Gates, `BLOCKED` für widerlegte. Dokumentiert in `docs/V9-RELEASE-GATES.md`, mit Tests in `tests/test_v9_release_evidence.py`.
+- `sitemap.xml` ergänzt: `robots.txt` verweist seit jeher auf `https://djjessejay.ch/sitemap.xml`, die URL antwortete live mit 404. Die Datei ist über `lib/public-site.js` im Pages-Artefakt freigegeben, `.gitignore` nimmt sie von der `*.xml`-Sperre aus.
+- Add Pages artifact download/readback and commit-bound public v9 checks, use the shared public allowlist for dist, and integrate an honest NOT_READY provenance badge; retain unresolved source and RC holds. Restore the prior pinned Pages uploader as a recovery candidate.
+- Verify Neo4j snapshot metadata with scalar count queries instead of parsing Cypher plain output as CSV; retain duplicate and inventory checks.
+- CSP von `index-legacy.html` erlaubt `connect-src 'self'`; der Formular-Versand an `/api/contact` war bisher vom Browser blockiert.
+- CSP des Cloudflare Workers `wdjjj` von Google reCAPTCHA auf Cloudflare Turnstile umgestellt (`challenges.cloudflare.com`); Google Fonts und `api.anthropic.com` aus der Frontend-CSP entfernt, da `index.html` keine externen Fonts lädt und der Anthropic-Proxy serverseitig läuft.
+
+### Security
+- Cloudflare Worker `wdjjj`: durchgereichten Header `Access-Control-Allow-Origin: *` der GitHub-Pages-Herkunft entfernt; ohne CORS-Konsumenten war er eine unnötige Leseerlaubnis für fremde Origins.
+- CSP des Workers `wdjjj`: `img-src` und `media-src` auf `'self'`, `data:` und `blob:` beschränkt statt auf beliebige HTTPS-Origins.
+
+### Removed
+- `scripts/replace-recaptcha-key.mjs`, ersetzt durch `scripts/inject-site-keys.mjs`.
+
+### Added
 - Pull request template
 - CI workflow for Python 3.13 and Node 24
 - Feature request issue template update
+- `docs/termux-oneshot.md`: einzelner, selbstgenügsamer Setup-Prompt für KI-Agenten in Termux (autonom, lokal, ohne Push)
 - Server-side AI proxy endpoint `/api/ai/generate` that holds the Anthropic API key only in the server environment and forwards to Anthropic with server-owned system instructions keyed by feature id.
 - Cloudflare Worker routes `/api/*` (GET/HEAD/POST) to the Express backend origin (`API_ORIGIN_HOST`), keeping static-site POST rejection intact for all other paths.
 - GitHub Pages build injects the reCAPTCHA site key into `index.html` when the `RECAPTCHA_SITE_KEY` repository variable is set.
@@ -17,6 +68,7 @@ All notable changes to this project will be documented in this file.
 - System prompts are server-authoritative; clients send only a feature id and user input, preventing system-role prompt injection from the client.
 - Added stricter rate limiting for the AI proxy endpoint.
 - reCAPTCHA key injection now replaces only the canonical `YOUR_RECAPTCHA_SITE_KEY` placeholder (no partial substring replacement of the JS constant name).
+- Edge-CSP (`infra/cloudflare/wdjjj.js`) setzt `script-src-attr 'none'`; Inline-Event-Handler-Attribute und `javascript:`-URLs sind damit gesperrt. `test/wdjjj-csp.test.mjs` fixiert die gehärteten Direktiven und schlägt fehl, sobald eine Direktive entfernt oder erweitert wird oder ein Inline-Handler in die öffentliche Allowlist gelangt. `script-src` behält `'unsafe-inline'`, weil Cloudflare pro Request ein Inline-Precursor-Skript in HTML-Antworten injiziert; Begründung und Restrisiko stehen in `SECURITY.md`.
 
 ### Changed
 - Pull request template now asks for a changelog entry.

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>iVDJ SUPREME — 4-Deck DJ Workstation</title>
 <meta name="description" content="Browser-native 4-Deck DJ workstation: EQ, Effects, Hot Cues, Loops, BPM Sync, Visualizer, MIDI, Voice Control.">
-<link rel="icon" href="favicon.svg">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>
   :root {
     --bg: #05060c;
@@ -101,6 +101,24 @@
   ul.reclist li { padding: 3px 0; }
   .hint { font-size: 11px; color: var(--muted); line-height: 1.6; }
   .slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 4px; }
+  .engstatus { font-size: 12px; margin: 0 0 8px; color: var(--muted); }
+  .engstatus.ok { color: var(--green); }
+  .engstatus.err { color: var(--amber); }
+  .engexpert { font-size: 11px; color: var(--muted); display: inline-flex; align-items: center; gap: 5px; }
+  .engbar { display: inline-block; width: 64px; height: 6px; background: rgba(255,255,255,0.10); border-radius: 3px; overflow: hidden; vertical-align: middle; }
+  .engbar > span { display: block; height: 100%; background: var(--cyan); }
+  .engcfg { position: fixed; inset: 0; background: rgba(2,4,10,0.74); display: flex; align-items: center; justify-content: center; z-index: 60; }
+  .engcfg-box { background: linear-gradient(180deg, var(--panel-2), var(--panel)); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px 16px; width: min(440px, 92vw); }
+  .engcfg-box h3 { margin: 0 0 12px; font-size: 12px; letter-spacing: 2px; color: var(--muted); }
+  .engcfg-box input[type=url] {
+    width: 100%; box-sizing: border-box; margin: 6px 0 10px; padding: 8px 10px;
+    background: var(--bg); border: 1px solid var(--line); border-radius: 6px;
+    color: var(--txt); font-family: inherit; font-size: 13px;
+  }
+  .engcfg-box input[type=url]:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 0 1px rgba(52,231,255,.35); }
+  .engcfg-msg { font-size: 12px; margin: 0 0 10px; }
+  .engcfg-msg.err { color: var(--amber); }
+  .engcfg-msg.ok { color: var(--green); }
 </style>
 </head>
 <body>
@@ -112,6 +130,7 @@
   <button id="btnMidi">MIDI verbinden</button>
   <button id="btnVoice">Voice AUS</button>
   <button id="btnRec" class="rec">● REC</button>
+  <button id="btnEngine">ENGINE: AUS</button>
   <a href="index.html">&larr; Startseite</a>
 </header>
 
@@ -159,6 +178,27 @@
   <h3>VISUALIZER</h3>
   <div class="row" id="vizModes"></div>
   <canvas id="viz" width="1200" height="190"></canvas>
+</section>
+
+<section class="panel">
+  <h3>ENGINE (MOE-DJ)</h3>
+  <p class="engstatus" id="engStatus">Standalone: WebAudio lokal. Die ENGINE-Taste oben rechts schaltet auf die MoE-DJ-Engine um (Gateway-Protokoll v1, ws://localhost:8765).</p>
+  <p class="hint" id="engFallback" style="display:none">Automatischer Rückfall auf Standalone (Engine offline oder Gateway geschlossen). WebAudio bleibt als Monitor aktiv.</p>
+  <div class="row" style="gap:6px; flex-wrap:wrap">
+    <button id="btnTransA">TRANSITION D1 → D2 (8)</button>
+    <button id="btnTransB">TRANSITION D3 → D4 (8)</button>
+    <button id="btnHush">HUSH</button>
+    <button id="btnEngCfg">GATEWAY: localhost:8765</button>
+  </div>
+  <div class="slots" style="margin-top:8px">
+    <span class="tag" id="engD1">D1 --</span>
+    <span class="tag" id="engD2">D2 --</span>
+    <span class="tag" id="engD3">D3 --</span>
+    <span class="tag" id="engD4">D4 --</span>
+  </div>
+  <div id="engGate" style="margin-top:6px; display:flex; flex-wrap:wrap; gap:8px"></div>
+  <p class="hint">XRuns gesamt: <span id="engXrun">--</span> &middot; Puffer: <span id="engBuffer">--</span> &middot; Transition: <span id="engProg">inaktiv</span></p>
+  <div class="engbar" style="width:100%"><span id="engProgBar" style="width:0%"></span></div>
 </section>
 
 <section class="panel">
@@ -994,7 +1034,7 @@
       }
     });
 
-    $('play' + i).addEventListener('click', function () { ensureAudio(); d.toggle(); buzz(15); });
+    $('play' + i).addEventListener('click', function () { ensureAudio(); d.toggle(); buzz(15); if (window.__ivdjEngine) { window.__ivdjEngine.deckToggle(d.id, d.playing); } });
     $('q' + i).addEventListener('click', function () { d.playQuantized(); });
     $('stop' + i).addEventListener('click', function () { d.stop(); });
 
@@ -1021,6 +1061,7 @@
 
     $('pitch' + i).addEventListener('input', function (e) {
       d.setPitch(parseFloat(e.target.value));
+      if (window.__ivdjEngine) { window.__ivdjEngine.pitch(d.id, d.pitch); }
     });
 
     bindParam('vol' + i, '%', function (v) {
@@ -1652,10 +1693,12 @@
   $('xfA').addEventListener('input', function (e) {
     $('xfAVal').textContent = e.target.value + '%';
     applyCrossfaders();
+    if (window.__ivdjEngine) { window.__ivdjEngine.crossfader('A', parseInt(e.target.value, 10)); }
   });
   $('xfB').addEventListener('input', function (e) {
     $('xfBVal').textContent = e.target.value + '%';
     applyCrossfaders();
+    if (window.__ivdjEngine) { window.__ivdjEngine.crossfader('B', parseInt(e.target.value, 10)); }
   });
 
   $('btnMidi').addEventListener('click', initMidi);
@@ -1686,5 +1729,21 @@
   for (i = 0; i < decks.length; i++) { decks[i].render(); }
 })();
 </script>
+<div id="engCfg" class="engcfg" style="display:none" role="dialog" aria-modal="true" aria-labelledby="engCfgTitle">
+  <div class="engcfg-box">
+    <h3 id="engCfgTitle">GATEWAY-VERBINDUNG</h3>
+    <label class="k" for="engCfgUrl">WebSocket-URL des Gateways</label>
+    <input type="url" id="engCfgUrl" placeholder="ws://localhost:8765" spellcheck="false" autocomplete="off">
+    <p class="hint">ws:// oder wss:// am Anfang erforderlich. Leer lassen fuer die Voreinstellung ws://localhost:8765. Der Wert wird nur lokal gespeichert (localStorage, Schluessel ivdj.gateway.url) und nie uebertragen. Im laufenden Engine-Modus bewirkt Speichern einen Neuverbindungsaufbau.</p>
+    <p class="engcfg-msg" id="engCfgMsg" style="display:none"></p>
+    <div class="row" style="gap:6px; flex-wrap:wrap">
+      <button id="engCfgSave">Speichern</button>
+      <button id="engCfgReset">Voreinstellung</button>
+      <button id="engCfgCancel">Abbrechen</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/engine-mode.js"></script>
 </body>
 </html>

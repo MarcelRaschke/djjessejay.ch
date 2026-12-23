@@ -1,13 +1,86 @@
 {
-  "manifestVersion":"1.0.0",
-  "releaseName":"DJ Jesse Jay Public Provenance v7",
-  "generatedAt":"2026-08-09T21:04:00+02:00",
-  "canonicalFiles":["DJ_JESSE_JAY_CANONICAL_PROFILE.md","artist-profile.json","website/schema.org.jsonld","website/provenance.json","ARCHIVE_CITATION_APPENDIX.md","AI_SYSTEM_PROMPT.md","jj-ai/knowledge-context.json","presskit/README.md","pressekit/README.md"],
-  "externalEvidence":[
-    {"type":"first-party-external","label":"SoundCloud DJ Jesse Jay profile","url":"https://soundcloud.com/jessejay"},
-    {"type":"third-party","label":"Resident Advisor Galaxy Space Night 20th Bday 2016","url":"https://ra.co/events/896816"}
+  "manifestVersion": "1.0.0",
+  "releaseName": "DJ Jesse Jay Public Provenance v9",
+  "generatedAt": "2026-12-18",
+  "canonicalFiles": [
+    "DJ_JESSE_JAY_CANONICAL_PROFILE.md",
+    "artist-profile.json",
+    "website/schema.org.jsonld",
+    "website/provenance.json",
+    "AI_SYSTEM_PROMPT.md",
+    "jj-ai/knowledge-context.json",
+    "presskit/README.md",
+    "pressekit/README.md",
+    "website/archive-status.json",
+    "presskit/ARCHIVE_CITATION_APPENDIX.md",
+    "presskit/ARCHIVE_CITATION_APPENDIX.html",
+    "graph/neo4j/v9-assertions.json",
+    "graph/neo4j/v9-assertions.cypher",
+    "release/PROVENANCE_V9_SCOPE.md",
+    "assets/provenance-status.svg",
+    "release/V9_ACCEPTANCE_REVIEW_2026-12-03.md"
   ],
-  "archiveReceipts":[],
-  "receiptPolicy":"Never fabricate archive receipts. Populate only after successful capture.",
-  "integrity":"Hashes are generated at release time from committed blobs."
+  "externalEvidence": [
+    {
+      "type": "first-party-external",
+      "label": "SoundCloud DJ Jesse Jay profile",
+      "url": "https://soundcloud.com/jessejay"
+    },
+    {
+      "type": "third-party",
+      "label": "Resident Advisor Galaxy Space Night 20th Bday 2016",
+      "url": "https://ra.co/events/896816"
+    }
+  ],
+  "archiveReceipts": [
+    {
+      "sourceId": "lora:gsn",
+      "originalUrl": "https://www.lora.ch/radio/sendungen/galaxy-space-night",
+      "captureUrl": "https://web.archive.org/web/20250124163400id_/https://www.lora.ch/radio/sendungen/galaxy-space-night",
+      "capturedAt": "2025-01-24T16:34:00Z",
+      "cdxSha1Base32": "TRLLQUAI4WQL4KFWAN2YRV6FCYL5ONTN",
+      "sha256": "dda9d299136fb895d4c720aa1c7e88941eb101b105ee36d6b2ee5093c05615dd",
+      "checkedAt": "2026-12-18",
+      "scope": "programme listing only"
+    },
+    {
+      "sourceId": "lora:bd",
+      "originalUrl": "https://www.lora.ch/radio/sendungen/blue-dimension",
+      "captureUrl": "https://web.archive.org/web/20250420225358id_/https://www.lora.ch/radio/sendungen/blue-dimension",
+      "capturedAt": "2025-04-20T22:53:58Z",
+      "cdxSha1Base32": "VKXFGFXT3DKFGVRPXPCTZWAPUDJ7ZA55",
+      "sha256": "925d031ea5ddc956f033e20faa9ea55b2a1a6ddef53742c55c03b26e9b32360c",
+      "checkedAt": "2026-12-18",
+      "scope": "programme listing only"
+    },
+    {
+      "sourceId": "lora:bd",
+      "originalUrl": "https://www.lora.ch/radio/sendungen/blue-dimension",
+      "captureUrl": "https://web.archive.org/web/20251011035855id_/https://www.lora.ch/radio/sendungen/blue-dimension",
+      "capturedAt": "2025-10-11T03:58:55Z",
+      "cdxSha1Base32": "FYNO3UHQF6NISSSPJ5F6EUFLKKR7TW6Z",
+      "sha256": "af749bd674347d7a7abab517039d8933415300d2500f917e08e5c5065b5fad8e",
+      "checkedAt": "2026-12-18",
+      "scope": "programme listing only"
+    },
+    {
+      "sourceId": "lora:bd",
+      "originalUrl": "https://www.lora.ch/radio/sendungen/blue-dimension",
+      "captureUrl": "https://web.archive.org/web/20260819060507id_/https://www.lora.ch/radio/sendungen/blue-dimension",
+      "capturedAt": "2026-08-19T06:05:07Z",
+      "cdxSha1Base32": "T7H3GKAKFUSR3STD5UX4VGTXUJVQ7DKR",
+      "sha256": "f7e35a5cccf987f06d7ced879830083ba7baf16c88b5a8fcd2762200c8fa0261",
+      "checkedAt": "2026-12-18",
+      "scope": "programme listing only"
+    }
+  ],
+  "receiptPolicy": "Never fabricate archive receipts. Populate only after successful capture.",
+  "integrity": "Repository scope manifest only. The draft packager produces a separate per-file SHA-256 MANIFEST.json and validates the ZIP. No published release hashes asserted.",
+  "previousRelease": {
+    "releaseName": "DJ Jesse Jay Public Provenance v7",
+    "generatedAt": "2026-08-09T21:04:00+02:00",
+    "sourceCommit": "420614ddd6b79896a35196026f96620b1c906caa"
+  },
+  "releaseStatus": "NOT_READY",
+  "targetTag": "v9public-provenance-rc"
 }

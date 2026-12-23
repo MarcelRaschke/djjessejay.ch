@@ -1,0 +1,87 @@
+name: Edge Provenance Acceptance
+
+# Sign the generated policy outside Actions with the existing trusted key.
+# This workflow verifies the already deployed artifact; it never deploys.
+on:
+  workflow_dispatch:
+    inputs:
+      source_commit:
+        description: "Full source commit SHA of the deployed Pages artifact"
+        required: true
+      build_run_id:
+        description: "Completed Build & Deploy run ID"
+        required: true
+      pages_artifact_id:
+        description: "Original github-pages artifact ID"
+        required: true
+      policy_b64:
+        description: "Base64 of canonical public policy.json"
+        required: true
+      signature_b64:
+        description: "Base64 of detached Ed25519 signature"
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  accept:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Fetch and verify existing deployment artifact
+        id: artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_COMMIT: ${{ inputs.source_commit }}
+          BUILD_RUN_ID: ${{ inputs.build_run_id }}
+          PAGES_ARTIFACT_ID: ${{ inputs.pages_artifact_id }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/edge-evidence"
+          digest="$(python3 scripts/fetch_edge_artifact.py \
+            --run-id "$BUILD_RUN_ID" --artifact-id "$PAGES_ARTIFACT_ID" \
+            --commit "$SOURCE_COMMIT" --zip "$RUNNER_TEMP/pages.zip")"
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+
+      - name: Verify detached policy and public bytes (read only)
+        env:
+          SOURCE_COMMIT: ${{ inputs.source_commit }}
+          BUILD_RUN_ID: ${{ inputs.build_run_id }}
+          PAGES_ARTIFACT_ID: ${{ inputs.pages_artifact_id }}
+          ARTIFACT_DIGEST: ${{ steps.artifact.outputs.digest }}
+          POLICY_B64: ${{ inputs.policy_b64 }}
+          SIGNATURE_B64: ${{ inputs.signature_b64 }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$POLICY_B64" | base64 --decode > "$RUNNER_TEMP/signed-policy.json"
+          printf '%s' "$SIGNATURE_B64" | base64 --decode > "$RUNNER_TEMP/policy.sig"
+          python3 scripts/edge_provenance.py \
+            --zip "$RUNNER_TEMP/pages.zip" --digest "$ARTIFACT_DIGEST" \
+            --commit "$SOURCE_COMMIT" --run-id "$BUILD_RUN_ID" --artifact-id "$PAGES_ARTIFACT_ID" \
+            --candidate "$RUNNER_TEMP/edge-evidence/policy.json" \
+            --report "$RUNNER_TEMP/edge-evidence/report.json" \
+            --policy "$RUNNER_TEMP/signed-policy.json" --signature "$RUNNER_TEMP/policy.sig"
+          cp "$RUNNER_TEMP/policy.sig" "$RUNNER_TEMP/edge-evidence/policy.sig"
+
+      - name: Verify WWW redirect (GET only)
+        run: |
+          set -euo pipefail
+          result="$(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' \
+             --max-time 15 https://www.djjessejay.ch/)"
+          test "$result" = "301 https://djjessejay.ch/"
+
+      - name: Upload acceptance evidence
+        if: always() && steps.artifact.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: edge-provenance-acceptance
+          path: ${{ runner.temp }}/edge-evidence/
+          retention-days: 7
+          if-no-files-found: warn

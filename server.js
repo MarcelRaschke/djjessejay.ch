@@ -3,12 +3,15 @@
 const express = require('express');
 const nodemailer = require('nodemailer');
 const path = require('path');
+const fs = require('fs');
 const rateLimit = require('express-rate-limit');
+const { clientKey } = require('./lib/client-key');
 const cors = require('cors');
 const controlCenterRouter = require('./control-center/data-sources');
 const djjjSurveyRouter = require('./routes/djjj-survey');
 const { createHoneypotMiddleware } = require('./honeypot/honeypot-middleware');
 const { createHoneypotMonitor } = require('./honeypot/honeypot-monitor');
+const { verifyTurnstile, parseHostnames } = require('./lib/turnstile');
 
 const app = express();
 
@@ -42,7 +45,8 @@ const apiLimiter = rateLimit({
     error: 'Too many requests, please try again after 15 minutes.'
   },
   standardHeaders: true,
-  legacyHeaders: false
+  legacyHeaders: false,
+  keyGenerator: clientKey
 });
 
 // Stricter rate limiting for AI proxy to bound upstream cost
@@ -51,7 +55,8 @@ const aiLimiter = rateLimit({
   max: 30,
   message: { error: 'Too many AI requests, please try again after 15 minutes.' },
   standardHeaders: true,
-  legacyHeaders: false
+  legacyHeaders: false,
+  keyGenerator: clientKey
 });
 
 // Apply rate limiting to API routes
@@ -68,15 +73,87 @@ app.use('/api/control-center', controlCenterRouter);
 // rate-limited by the global /api/ limiter, honeypot-checked in the router.
 app.use('/api/djjj-survey', djjjSurveyRouter);
 
-// Static files
-app.use(express.static(__dirname, { dotfiles: 'ignore', index: false }));
+// Static files.
+// In production the origin only serves /api: the public site comes from GitHub Pages
+// through the wdjjj Worker, and the Worker forwards nothing else here. Static serving
+// is therefore off unless SERVE_STATIC=1 (local preview, `npm run dev`, or the
+// documented custom-server rollback). Even then only an explicit allowlist of public
+// site files is served; everything else in the repository stays unreachable.
+const SERVE_STATIC = process.env.SERVE_STATIC === '1';
+// The public site allowlist is shared with the GitHub Pages build (scripts/stage-pages-site.mjs).
+const { PUBLIC_FILES, PUBLIC_DIRS, BLOCKED_EXT, SOURCE_EXT } = require('./lib/public-site');
+const staticFiles = express.static(__dirname, { dotfiles: 'ignore', index: ['index.html'], redirect: false });
+
+// Directory index of the allowlisted trees, built once at startup so the request path never
+// touches the filesystem synchronously. Directories added later need a restart to get the
+// trailing-slash redirect; their files are still served by express.static.
+function collectPublicDirectories() {
+  const dirs = new Set();
+  const walk = (rel) => {
+    let entries;
+    try { entries = fs.readdirSync(path.join(__dirname, rel), { withFileTypes: true }); } catch { return; }
+    dirs.add(rel);
+    for (const entry of entries) {
+      if (entry.isDirectory() && !entry.name.startsWith('.')) walk(`${rel}/${entry.name}`);
+    }
+  };
+  for (const top of PUBLIC_DIRS) walk(top);
+  return dirs;
+}
+const PUBLIC_DIR_INDEX = collectPublicDirectories();
+
+/**
+ * Returns 'serve', 'deny', 'bad', 'pass' (not a file request: let the SPA fallback answer)
+ * or { redirect } for an allowlisted directory requested without its trailing slash.
+ */
+function classifyStaticPath(rawPath) {
+  let decoded;
+  try { decoded = decodeURIComponent(rawPath); } catch { return 'bad'; }
+  const rel = path.posix.normalize(decoded.replace(/\\/g, '/')).replace(/^\/+/, '');
+  if (rel === '' || rel === '.') return 'serve';
+  if (rel.startsWith('..') || rel.split('/').some((seg) => seg.startsWith('.'))) return 'deny';
+  if (BLOCKED_EXT.test(rel)) return 'deny';
+  const top = rel.split('/')[0];
+  if (PUBLIC_FILES.has(rel)) return 'serve';
+  if (SOURCE_EXT.test(rel) && !PUBLIC_DIRS.has(top)) return 'deny';
+  // A directory inside the allowlist requested without its trailing slash ("/survey",
+  // "/visuals/blue-dimension-21600") redirects to its index. The target is built from the
+  // normalized relative path, so "//survey" cannot become an off-site redirect.
+  if (PUBLIC_DIRS.has(top) && !decoded.endsWith('/') && PUBLIC_DIR_INDEX.has(rel)) return { redirect: `/${rel}/` };
+  if (PUBLIC_DIRS.has(top) && rel.length > top.length) return 'serve';
+  const last = rel.split('/').pop();
+  return last.includes('.') ? 'deny' : 'pass';
+}
+
+if (SERVE_STATIC) {
+  app.use((req, res, next) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+    if (req.path === '/api' || req.path.startsWith('/api/')) return next();
+    const verdict = classifyStaticPath(req.path);
+    if (verdict === 'bad') return res.status(400).end();
+    if (verdict === 'deny') return res.status(404).end();
+    if (verdict === 'serve') return staticFiles(req, res, next);
+    if (verdict && verdict.redirect) {
+      const query = req.originalUrl.includes('?') ? req.originalUrl.slice(req.originalUrl.indexOf('?')) : '';
+      return res.redirect(301, verdict.redirect + query);
+    }
+    return next();
+  });
+}
 
 // Environment variables
-const RECAPTCHA_SECRET = process.env.RECAPTCHA_SECRET_KEY || '';
-const SCORE_THRESHOLD = Number(process.env.RECAPTCHA_SCORE_THRESHOLD) || 0.5;
+const TURNSTILE_SECRET = process.env.TURNSTILE_SECRET_KEY || '';
+const TURNSTILE_HOSTNAMES = parseHostnames(process.env.TURNSTILE_HOSTNAMES || 'djjessejay.ch,www.djjessejay.ch');
+const TURNSTILE_ACTION = 'contact';
 const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY || '';
 const ANTHROPIC_MODEL = process.env.ANTHROPIC_MODEL || 'claude-sonnet-4-5-20250929';
 const ANTHROPIC_MAX_TOKENS = Number(process.env.ANTHROPIC_MAX_TOKENS) || 1024;
+const ANTHROPIC_API_URL = process.env.ANTHROPIC_API_URL || 'https://api.anthropic.com/v1/messages';
+// JJ-AI is off unless explicitly switched on, so the key alone never makes the
+// visitor chat appear. eu-ai-act.html and datenschutz.html describe it as live
+// only while /api/health reports jjAi: true.
+const JJ_AI_ENABLED = process.env.JJ_AI_ENABLED === '1';
+const JJ_AI_MAX_TOKENS = Number(process.env.JJ_AI_MAX_TOKENS) || 700;
 const MAX_FIELD_LENGTH = 2000;
 const AI_PROMPT_MAX_LENGTH = 2000;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -111,31 +188,6 @@ function sanitizeInput(str, maxLength = MAX_FIELD_LENGTH) {
   sanitized = sanitized.replace(/[<>\"'%&;()]/g, '');
   // Limit length
   return sanitized.substring(0, maxLength);
-}
-
-async function verifyRecaptcha(token) {
-  if (!token) {
-    throw new Error('reCAPTCHA token is required');
-  }
-  
-  const params = new URLSearchParams({ 
-    secret: RECAPTCHA_SECRET, 
-    response: token 
-  });
-  
-  const res = await fetch('https://www.google.com/recaptcha/api/siteverify', {
-    method: 'POST',
-    body: params,
-    headers: {
-      'Content-Type': 'application/x-www-form-urlencoded'
-    }
-  });
-  
-  if (!res.ok) {
-    throw new Error(`reCAPTCHA verification failed with status ${res.status}`);
-  }
-  
-  return res.json();
 }
 
 async function sendContactEmail({ name, email, message }) {
@@ -176,7 +228,7 @@ app.post('/api/contact', async (req, res) => {
     const name = sanitizeInput(req.body.name);
     const email = sanitizeInput(req.body.email);
     const message = sanitizeInput(req.body.message);
-    const token = req.body['g-recaptcha-response'];
+    const token = req.body['cf-turnstile-response'];
 
     // Validate required fields
     if (!name || !email || !message) {
@@ -190,35 +242,22 @@ app.post('/api/contact', async (req, res) => {
       return res.status(400).json({ error: 'Invalid email address format.' });
     }
 
-    // Validate reCAPTCHA token
-    if (!token) {
-      return res.status(400).json({ error: 'reCAPTCHA token is missing.' });
-    }
-
-    // Validate reCAPTCHA configuration
-    if (!RECAPTCHA_SECRET) {
-      console.error('RECAPTCHA_SECRET_KEY is not configured');
-      return res.status(500).json({ error: 'Server configuration error.' });
-    }
-
-    // Verify reCAPTCHA
-    let captcha;
-    try {
-      captcha = await verifyRecaptcha(token);
-    } catch (err) {
-      console.error('reCAPTCHA verification error:', err.message);
-      return res.status(502).json({ error: 'reCAPTCHA verification service unavailable.' });
-    }
-
-    // Check reCAPTCHA result
-    if (!captcha.success) {
-      console.warn('reCAPTCHA failed:', { success: captcha.success, score: captcha.score });
-      return res.status(403).json({ error: 'Bot traffic detected.' });
-    }
-
-    if (typeof captcha.score !== 'number' || captcha.score < SCORE_THRESHOLD) {
-      console.warn('reCAPTCHA score too low:', { score: captcha.score, threshold: SCORE_THRESHOLD });
-      return res.status(403).json({ error: 'Bot traffic detected.' });
+    // Verify Cloudflare Turnstile (fail closed)
+    const captcha = await verifyTurnstile({
+      secret: TURNSTILE_SECRET,
+      token,
+      hostnames: TURNSTILE_HOSTNAMES,
+      action: TURNSTILE_ACTION,
+    });
+    if (!captcha.ok) {
+      console.warn('Turnstile rejected contact submission:', captcha.reason);
+      const messages = {
+        400: 'Bot check missing. Please reload the page and try again.',
+        403: 'Bot check failed. Please reload the page and try again.',
+        500: 'Server configuration error.',
+        502: 'Bot check service unavailable. Please try again later.',
+      };
+      return res.status(captcha.status).json({ error: messages[captcha.status] || 'Bot check failed.' });
     }
 
     // Send email notification
@@ -233,7 +272,7 @@ app.post('/api/contact', async (req, res) => {
       }
     }
 
-    console.log('Contact submission successful:', { name, email, score: captcha.score });
+    console.log('Contact submission successful');
     res.json({ success: true, message: 'Your message has been sent successfully.' });
     
   } catch (err) {
@@ -304,19 +343,66 @@ app.post('/api/ai/generate', aiLimiter, async (req, res) => {
   }
 });
 
+// JJ-AI visitor chat. Grounding sources are loaded once; a missing source
+// disables the feature instead of answering without grounding.
+const jjAi = require('./lib/jj-ai');
+let jjKnowledge = null;
+if (JJ_AI_ENABLED) {
+  try {
+    jjKnowledge = jjAi.loadKnowledge(__dirname);
+  } catch (err) {
+    console.error('JJ-AI disabled, knowledge sources failed to load:', err.message);
+  }
+}
+const jjAiReady = () => JJ_AI_ENABLED && !!ANTHROPIC_API_KEY && !!jjKnowledge;
+
+app.post('/api/jj-ai/chat', aiLimiter, async (req, res) => {
+  if (!jjAiReady()) {
+    return res.status(503).json({ error: 'JJ-AI ist derzeit nicht verfügbar.' });
+  }
+  const conv = jjAi.validateConversation(req.body);
+  if (conv.error) return res.status(400).json({ error: conv.error });
+
+  const upstream = await jjAi.callAnthropic({
+    apiKey: ANTHROPIC_API_KEY,
+    model: ANTHROPIC_MODEL,
+    maxTokens: JJ_AI_MAX_TOKENS,
+    system: jjAi.buildSystemPrompt(conv.mode, jjKnowledge),
+    messages: conv.messages,
+    url: ANTHROPIC_API_URL,
+  });
+  if (upstream.error) {
+    // Log the failure class only, never conversation content.
+    console.error('JJ-AI upstream error:', upstream.error);
+    return res.status(502).json({ error: 'JJ-AI konnte gerade nicht antworten. Bitte später erneut versuchen.' });
+  }
+  const reply = jjAi.parseReply(upstream.text, jjKnowledge.catalog);
+  if (!reply.text) {
+    // Nothing usable left after parsing (whitespace, unknown mix ids only).
+    // An empty turn would also break the next request's history validation.
+    console.error('JJ-AI upstream error: empty reply after parsing');
+    return res.status(502).json({ error: 'JJ-AI konnte gerade nicht antworten. Bitte später erneut versuchen.' });
+  }
+  res.set('Cache-Control', 'no-store');
+  res.json({ ...reply, generatedBy: 'ai' });
+});
+
 // Health check endpoint
 app.get('/api/health', (req, res) => {
   res.json({ 
     status: 'healthy', 
     timestamp: new Date().toISOString(),
     uptime: process.uptime(),
-    aiEnabled: !!ANTHROPIC_API_KEY
+    aiEnabled: !!ANTHROPIC_API_KEY,
+    jjAi: jjAiReady()
   });
 });
 
-// SPA fallback - serve index.html for any non-API GET
+// SPA fallback - serve index.html for any non-API GET (local preview only)
 app.use((req, res) => {
-  if (req.method === 'GET') {
+  if (req.method === 'GET' && !SERVE_STATIC) {
+    res.status(404).json({ error: 'Not found.' });
+  } else if (req.method === 'GET') {
     res.sendFile(path.join(__dirname, 'index.html'));
   } else {
     res.status(405).json({ error: 'Method not allowed.' });
@@ -336,8 +422,9 @@ const PORT = process.env.PORT || 3000;
 const server = app.listen(PORT, () => {
   console.log(`Server listening on http://localhost:${PORT}`);
   console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
-  console.log(`reCAPTCHA enabled: ${!!RECAPTCHA_SECRET}`);
+  console.log(`Turnstile enabled: ${!!TURNSTILE_SECRET}`);
   console.log(`AI proxy enabled: ${!!ANTHROPIC_API_KEY}`);
+  console.log(`JJ-AI enabled: ${jjAiReady()}`);
   console.log(`SMTP enabled: ${!!(process.env.SMTP_HOST && process.env.SMTP_USER)}`);
 });
 

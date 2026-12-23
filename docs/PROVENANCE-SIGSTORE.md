@@ -15,6 +15,12 @@ The gate requires all of the following:
 
 The workflow downloads the GitHub source tarball for the tag, computes its SHA-256 digest, compares it with the attested digest, and then verifies the Sigstore bundle with Cosign.
 
+### Time of signing and the transparency log
+
+GitHub's hosted Sigstore instance for release attestations has no transparency log, so the bundle carries no log entry. The gate establishes the time of signing from the RFC 3161 timestamp in the bundle, checked against GitHub's timestamp authorities (`--use-signed-timestamps`), and lifts Cosign's default requirement for a log entry (`--insecure-ignore-tlog`). Without the timestamp, Cosign validates the certificate at the current time and the gate breaks whenever GitHub rotates its CA window, as it did on 2026-12-11.
+
+The bundle must be the attestation exactly as GitHub issued it. The repository API returns it (`GET /repos/{owner}/{repo}/attestations/sha1:<tag object digest>`). A single changed byte in the timestamp token makes the gate fail with `pkcs7: No certificate for signer`.
+
 ## Local verification
 
 Install GitHub CLI and Cosign, authenticate GitHub CLI if the repository is private, then run:

@@ -76,8 +76,6 @@ js/
 
 css/
 └── hero-animation.css     # Styles for the animation
-
-hero-test.html             # Standalone test page
 ```
 
 ## Implementation Options
@@ -452,9 +450,9 @@ animation.addEventListener('complete', () => {
 
 ## Testing
 
-### Run the Test Page
+### Run a Local Preview
 
-Open `hero-test.html` in your browser to see the animation in action.
+Import `js/hero-animation.js` and mount `BlueDimensionHeroAnimation` on a container to see the animation in action. The standalone `hero-test.html` page was removed because it was served publicly and loaded Google Fonts, which the site CSP blocks.
 
 ### Controls
 

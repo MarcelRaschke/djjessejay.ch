@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sys/ping.schema.json",
+  "title": "sys:ping",
+  "allOf": [
+    { "$ref": "../envelope.schema.json" },
+    { "properties": { "ns": { "const": "sys" }, "type": { "const": "ping" } }, "required": ["t"] }
+  ]
+}
