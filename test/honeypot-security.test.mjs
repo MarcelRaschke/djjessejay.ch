@@ -4,6 +4,7 @@ import fs from 'node:fs/promises';
 import vm from 'node:vm';
 import { createRequire } from 'node:module';
 import { once } from 'node:events';
+import http from 'node:http';
 const require = createRequire(import.meta.url);
 const express = require('express');
 const { createClientIpResolver } = require('../honeypot/honeypot-client-ip');
@@ -144,11 +145,14 @@ test('logging clips and redacts query data, including JSON escape expansion', ()
   const f = middlewareFixture();
   f.request('198.51.100.1', '/api/users', { token: 'fixture-secret', q: 'x'.repeat(14000) });
   assert.equal(f.logs[0].query.token, '[REDACTED]');
-  assert.equal(f.logs[0].query.q.length, 128);
+  assert.equal(f.logs[0].query.q, '[REDACTED]');
   const e = f.logHit({ ...hit, method: 'GET', query: { q: '\u0000'.repeat(14000) },
     userAgent: '\u0000'.repeat(512), referer: '\u0000'.repeat(512), accept: '\u0000'.repeat(512), acceptLanguage: '\u0000'.repeat(512) });
   assert.ok(Buffer.byteLength(JSON.stringify(e) + '\n') <= 4096);
   assert.equal(e.truncated, true);
+  const r = f.logHit({ ...hit, method: 'GET', query: { session: 'hidden', q: { nested: 'hidden' } }, referer: 'https://example.invalid/page?code=hidden#hidden' });
+  assert.doesNotMatch(JSON.stringify(r), /hidden/);
+  assert.equal(r.headers.referer, 'https://example.invalid/page');
 });
 
 async function monitorServer(t, read) {
@@ -211,4 +215,46 @@ test('async monitor reports truncation, sanitized busy response and storage erro
   }
   mode = 'failed'; assert.equal((await get('/api/honeypot/hits')).status, 500);
   assert.equal((await get('/health')).status, 200);
+});
+
+test('ordinary HTTP requests remain available while two monitor reads are pending', async t => {
+  let active = 0;
+  const releases = [];
+  const get = await monitorServer(t, async () => {
+    if (active === 2) throw Object.assign(new Error('busy'), { status: 503 });
+    active++;
+    try { await new Promise(resolve => releases.push(resolve)); return { hits: [], truncated: false }; }
+    finally { active--; }
+  });
+  const first = get('/api/honeypot/hits'), second = get('/api/honeypot/export');
+  try {
+    for (let i = 0; i < 100 && releases.length < 2; i++) await new Promise(resolve => setTimeout(resolve, 5));
+    assert.equal(releases.length, 2);
+    const third = await get('/api/honeypot/hits');
+    assert.equal(third.status, 503);
+    assert.equal(third.headers.get('retry-after'), '1');
+    assert.equal((await get('/health')).status, 200);
+  } finally { releases.forEach(resolve => resolve()); }
+  assert.deepEqual((await Promise.all([first, second])).map(r => r.status), [200, 200]);
+});
+
+test('webhook times out a stalled local request and retries successfully', { timeout: 15000 }, async t => {
+  let calls = 0;
+  const server = http.createServer((_req, res) => {
+    if (++calls === 1) return; // Leave first response stalled until the real timeout.
+    res.writeHead(204); res.end();
+  });
+  server.listen(0, '127.0.0.1'); await once(server, 'listening');
+  t.after(() => new Promise(resolve => { server.closeAllConnections(); server.close(resolve); }));
+  const errors = [];
+  const send = createAlertSender({ alerts: { ...alertConfig.alerts,
+    webhookUrl: 'http://127.0.0.1:' + server.address().port + '/fixture' } }, {
+    env: {}, logger: { warn() {}, error: message => errors.push(message) }
+  });
+  const result = await send(alert, hit);
+  assert.equal(result.webhook.status, 'delivered');
+  assert.equal(result.webhook.attempts, 2);
+  assert.equal(calls, 2);
+  assert.equal(errors.length, 1);
+  assert.doesNotMatch(errors[0], /127\.0\.0\.1|fixture/);
 });

@@ -47,9 +47,10 @@ function clip(value, max = MAX_LOGGED_FIELD) {
 function safeQuery(query) {
   if (!query || typeof query !== 'object') return null;
   const result = Object.create(null);
-  for (const [key, value] of Object.entries(query).slice(0, 8)) {
-    result[clip(key, 64)] = /token|password|passwd|secret|key|authorization|cookie|credential/i.test(key)
-      ? '[REDACTED]' : clip(value, 128);
+  // Any parameter can carry a secret, including innocuous names or nested values.
+  // Retain only bounded names, never the submitted values.
+  for (const key of Object.keys(query).slice(0, 8)) {
+    result[clip(key, 64)] = '[REDACTED]';
   }
   return Object.keys(result).length ? result : null;
 }
@@ -67,7 +68,7 @@ function logHit(data) {
     query: safeQuery(data.query),
     payloadSize: Number.isFinite(data.payloadSize) && data.payloadSize > 0 ? data.payloadSize : 0,
     headers: {
-      referer: clip(data.referer),
+      referer: clip(typeof data.referer === 'string' ? data.referer.split(/[?#]/, 1)[0] : null),
       accept: clip(data.accept),
       'accept-language': clip(data.acceptLanguage)
     }
@@ -185,7 +186,7 @@ function createHoneypotMiddleware({ now = Date.now } = {}) {
 
       const alert = logEntry && shouldAlert(ip, requestPath, payloadSize);
       if (alert) {
-        sendAlert(alert, logEntry).catch(console.error);
+        sendAlert(alert, logEntry).catch(() => console.error('[HONEYPOT] Alert delivery failed'));
       }
     } catch (err) {
       reportLogError(err);

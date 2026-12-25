@@ -84,3 +84,15 @@ test('missing files and IP filtering return bounded empty/filtered results', asy
   store.append(entry(1)); await store.flush();
   assert.deepEqual((await store.getRecentHits(60, '192.0.2.1')).hits, []);
 });
+
+test('entry cap counts malformed, expired and IP-filtered rows before returning older matches', async t => {
+  const { file } = await fixture(t);
+  const expired = { ...entry(2), timestamp: '2000-01-01T00:00:00Z' };
+  const filtered = { ...entry(3), ip: '203.0.113.9' };
+  await fs.writeFile(file, [JSON.stringify(entry(1)), JSON.stringify(expired),
+    JSON.stringify(filtered), '{broken'].join('\n') + '\n');
+  const store = createLogStore(file, { limits: { maxReadEntries: 3 } });
+  const result = await store.getRecentHits(60, '198.51.100.2');
+  assert.equal(result.truncated, true);
+  assert.deepEqual(result.hits, []);
+});

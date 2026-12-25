@@ -112,7 +112,7 @@ function createLogStore(logFile, { limits: overrides = {}, onError = () => {} } 
     try {
       const cutoff = Date.now() - minutes * 60 * 1000;
       const hits = [], identities = new Set();
-      let budget = limits.maxReadBytes, truncated = false;
+      let budget = limits.maxReadBytes, inspected = 0, truncated = false;
       for (const file of [logFile, `${logFile}.1`]) {
         if (!budget) { truncated = true; break; }
         const tail = await readTail(file, budget);
@@ -120,22 +120,27 @@ function createLogStore(logFile, { limits: overrides = {}, onError = () => {} } 
         budget -= tail.bytes;
         truncated ||= tail.truncated;
         // Avoid duplicate entries if rotation moves the open current file to .1.
-        if (identities.has(tail.identity)) continue;
+        if (identities.has(tail.identity)) { truncated = true; continue; }
         identities.add(tail.identity);
         const lines = tail.data.toString('utf8').split('\n');
         for (let i = lines.length - 1; i >= 0; i--) {
           if (i % 128 === 0) await yieldToRequests();
-          if (!lines[i] || Buffer.byteLength(lines[i]) > limits.maxRecordBytes) continue;
+          if (!lines[i]) continue;
+          // The entry budget counts attempted records, not only matching hits.
+          // Old timestamps, malformed records and IP filters cannot evade it.
+          if (inspected >= limits.maxReadEntries) { truncated = true; break; }
+          inspected++;
+          if (Buffer.byteLength(lines[i]) > limits.maxRecordBytes) continue;
           let entry;
           try { entry = JSON.parse(lines[i]); } catch { continue; }
           if (!entry || typeof entry !== 'object' || Array.isArray(entry) ||
               typeof entry.ip !== 'string' || typeof entry.path !== 'string' ||
-              typeof entry.method !== 'string' || !(Date.parse(entry.timestamp) > cutoff) ||
+              typeof entry.method !== 'string' || typeof entry.timestamp !== 'string' ||
+              !(Date.parse(entry.timestamp) > cutoff) ||
               (ipFilter && entry.ip !== ipFilter)) continue;
-          if (hits.length === limits.maxReadEntries) { truncated = true; break; }
           hits.push(entry);
         }
-        if (hits.length === limits.maxReadEntries) { truncated = true; break; }
+        if (inspected >= limits.maxReadEntries) { truncated = true; break; }
       }
       return { hits: hits.reverse(), truncated };
     } finally { activeReads--; }

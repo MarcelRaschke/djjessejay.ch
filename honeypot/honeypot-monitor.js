@@ -24,14 +24,18 @@ function parseMinutes(value, fallback, maximum) {
 }
 
 function csvCell(value) {
-  let text = String(value ?? '');
+  let text = ['string', 'number', 'boolean'].includes(typeof value) ? String(value) : '';
   if (/^[\s\x00-\x1f\x7f]*[=+\-@]/u.test(text) || /^[\t\r\n]/u.test(text)) text = "'" + text;
   return `"${text.replace(/"/g, '""')}"`;
 }
 
 async function readHits(minutes, res) {
   try { return await getRecentHits(minutes); } catch (err) {
-    if (err.status !== 503) throw err;
+    if (err.status !== 503) {
+      console.error('[HONEYPOT] Monitor read failed');
+      res.status(500).json({ error: 'Honeypot monitor unavailable' });
+      return null;
+    }
     res.set('Retry-After', '1');
     res.status(503).json({ error: 'Honeypot monitor is busy' });
     return null;

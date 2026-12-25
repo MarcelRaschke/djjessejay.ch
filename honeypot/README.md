@@ -19,7 +19,7 @@ own fixed one-minute budget **before query parsing, logging and alert delivery**
 | Active log plus one rotated `.1` file | 10 MiB each, 20 MiB total |
 | Monitor reads | 2 concurrently |
 | Bytes read per monitor request, across both files | 1 MiB, newest tails first |
-| Returned records per monitor request | 5,000 |
+| Inspected records per monitor request | 5,000 |
 | Concurrent alert deliveries, including retries/email | 4; no waiting queue |
 
 Excess decoy requests receive `429` and `Retry-After` for the remainder of the
@@ -46,9 +46,9 @@ to a process; Cloudflare limits remain useful for protection across replicas.
 The default is `honeypot/.logs/honeypot.jsonl`, anchored to this directory. Records
 contain timestamp, resolved IP, unverified forwarding header, user agent, path,
 method, payload size, selected headers and bounded query data. Fields are clipped.
-At most eight query fields are retained (64-character keys, 128-character values);
-keys containing token/password/passwd/secret/key/authorization/cookie/credential
-are redacted. If JSON escaping exceeds 4 KiB, query data is omitted and other
+At most eight query parameter names (64 characters each) are retained; all
+values are redacted, including unknown or nested fields. Referer query strings
+and fragments are omitted. Do not put secrets in URL paths or parameter names. If JSON escaping exceeds 4 KiB, query data is omitted and other
 fields are further clipped with `truncated: true` on the record.
 
 IP addresses and user-supplied values can still contain personal or sensitive data.
@@ -121,7 +121,7 @@ curl -H 'x-honeypot-token: YOUR_TOKEN' \
 - `minutes` must be a positive finite number. Defaults: 60/1440; maxima: 1440/2880
   respectively. Malformed values return 400; larger valid values are capped.
 - Busy readers return 503 with `Retry-After: 1`; unexpected I/O failures use the
-  existing Express error handler.
+  generic 500 response without internal file paths.
 
 **Statistics/export describe only the returned bounded sample.** When `truncated`
 is true, they are not totals for the requested time window. A missing file gives
