@@ -4,6 +4,9 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const config = require('./honeypot-config');
+const { createLogStore, DEFAULT_LIMITS } = require('./honeypot-store');
+const { createAlertSender } = require('./honeypot-alerts');
+const { createClientIpResolver } = require('./honeypot-client-ip');
 
 const WINDOW_MS = 60 * 1000;
 const MAX_TRACKED_IPS = 10000;
@@ -15,7 +18,7 @@ const decoyPrefixes = config.fakeEndpoints.map(endpoint => endpoint.toLowerCase(
 // Track per-IP probing to decide when to alert
 const ipTracking = new Map();
 
-let lastLogErrorAt = 0;
+let lastLogErrorAt = -Infinity;
 
 // The honeypot must never take the site down: report storage problems, at most
 // once a minute, and keep serving.
@@ -26,16 +29,14 @@ function reportLogError(err) {
   console.error('[HONEYPOT] log write failed:', err.message);
 }
 
-try {
-  fs.mkdirSync(path.dirname(config.logFile), { recursive: true });
-} catch (err) {
-  reportLogError(err);
-}
+const store = createLogStore(config.logFile, { onError: reportLogError });
+const sendAlert = createAlertSender(config);
+const resolveClientIp = createClientIpResolver(config.trustedProxies);
 
-// Earlier versions logged to honeypot/logs/, which express.static serves from the repo root.
+// Earlier versions logged to a path which was served by the old static handler.
 const legacyLog = path.join(__dirname, 'logs', 'honeypot.jsonl');
 if (fs.existsSync(legacyLog)) {
-  console.warn(`[HONEYPOT] legacy log ${legacyLog} is publicly downloadable; move or delete it (the default is now honeypot/.logs/).`);
+  console.warn(`[HONEYPOT] legacy log ${legacyLog} uses the obsolete log location; securely archive it before migration (the default is now honeypot/.logs/).`);
 }
 
 function clip(value, max = MAX_LOGGED_FIELD) {
@@ -43,18 +44,28 @@ function clip(value, max = MAX_LOGGED_FIELD) {
   return String(value).slice(0, max);
 }
 
-// Append a honeypot hit to the JSONL log (asynchronous, never throws)
+function safeQuery(query) {
+  if (!query || typeof query !== 'object') return null;
+  const result = Object.create(null);
+  for (const [key, value] of Object.entries(query).slice(0, 8)) {
+    result[clip(key, 64)] = /token|password|passwd|secret|key|authorization|cookie|credential/i.test(key)
+      ? '[REDACTED]' : clip(value, 128);
+  }
+  return Object.keys(result).length ? result : null;
+}
+
+// Queue a sanitized record with a byte budget, serialized writes and rotation.
 function logHit(data) {
   const logEntry = {
     timestamp: new Date().toISOString(),
-    ip: data.ip,
+    ip: clip(data.ip, 64),
     // Untrusted client-supplied header values (Cloudflare or a spoofing client)
     forwardedFor: clip(data.forwardedFor),
     userAgent: clip(data.userAgent),
     path: clip(data.path),
-    method: data.method,
-    query: data.query || null,
-    payloadSize: data.payloadSize || 0,
+    method: clip(data.method, 16),
+    query: safeQuery(data.query),
+    payloadSize: Number.isFinite(data.payloadSize) && data.payloadSize > 0 ? data.payloadSize : 0,
     headers: {
       referer: clip(data.referer),
       accept: clip(data.accept),
@@ -62,9 +73,15 @@ function logHit(data) {
     }
   };
 
-  fs.appendFile(config.logFile, JSON.stringify(logEntry) + '\n', err => {
-    if (err) reportLogError(err);
-  });
+  // JSON escaping may expand a character sixfold. Reduce fields as a unit so
+  // even hostile control characters cannot exceed the record budget.
+  if (Buffer.byteLength(JSON.stringify(logEntry) + '\n') > DEFAULT_LIMITS.maxRecordBytes) {
+    logEntry.query = null;
+    logEntry.truncated = true;
+    for (const field of ['forwardedFor', 'userAgent', 'path']) logEntry[field] = clip(logEntry[field], 64);
+    for (const field of Object.keys(logEntry.headers)) logEntry.headers[field] = clip(logEntry.headers[field], 64);
+  }
+  if (!store.append(logEntry)) return null;
 
   return logEntry;
 }
@@ -117,62 +134,23 @@ function shouldAlert(ip, requestPath, payloadSize) {
   return alert;
 }
 
-// Send alert (webhook and/or email)
-async function sendAlert(alertData, logEntry) {
-  if (!config.alerts.enableAlerts) return;
-
-  console.warn(`[HONEYPOT ALERT] ${alertData.type}: ${alertData.message}`);
-  console.warn(`[HONEYPOT] Source: ${logEntry.ip} | Path: ${logEntry.path}`);
-
-  // Webhook alert
-  if (config.alerts.webhookUrl) {
-    try {
-      await fetch(config.alerts.webhookUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        signal: AbortSignal.timeout(5000),
-        body: JSON.stringify({
-          alert_type: alertData.type,
-          message: alertData.message,
-          source_ip: logEntry.ip,
-          path: logEntry.path,
-          timestamp: logEntry.timestamp
-        })
-      });
-    } catch (err) {
-      console.error('Webhook alert failed:', err.message);
-    }
-  }
-
-  // Email alert
-  if (config.alerts.emailTo && process.env.SMTP_HOST) {
-    const nodemailer = require('nodemailer');
-    const transporter = nodemailer.createTransport({
-      host: process.env.SMTP_HOST,
-      port: Number(process.env.SMTP_PORT) || 587,
-      secure: process.env.SMTP_SECURE === 'true',
-      connectionTimeout: 10000,
-      auth: {
-        user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASS
-      }
-    });
-
-    try {
-      await transporter.sendMail({
-        from: `"DjJesseJay Honeypot" <${process.env.SMTP_USER}>`,
-        to: config.alerts.emailTo,
-        subject: `[HONEYPOT] ${alertData.type.toUpperCase()}`,
-        text: `Alert Type: ${alertData.type}\nMessage: ${alertData.message}\nSource IP: ${logEntry.ip}\nPath: ${logEntry.path}\nTime: ${logEntry.timestamp}`
-      });
-    } catch (err) {
-      console.error('Email alert failed:', err.message);
-    }
-  }
-}
-
 // Honeypot middleware factory
-function createHoneypotMiddleware() {
+function createHoneypotMiddleware({ now = Date.now } = {}) {
+  let windowStart = now(), totalHits = 0;
+  const perIP = new Map();
+  function admit(ip) {
+    const time = now();
+    if (time - windowStart >= WINDOW_MS) {
+      windowStart = time;
+      totalHits = 0;
+      perIP.clear();
+    }
+    const count = perIP.get(ip) || 0;
+    if (totalHits >= config.limits.hitsPerMinute || count >= config.limits.hitsPerIPPerMinute) return false;
+    totalHits++;
+    perIP.set(ip, count + 1);
+    return true;
+  }
   return (req, res, next) => {
     const requestPath = req.path;
     const lowerPath = requestPath.toLowerCase();
@@ -182,7 +160,12 @@ function createHoneypotMiddleware() {
     }
 
     try {
-      const ip = req.ip || req.socket.remoteAddress || 'unknown';
+      const ip = resolveClientIp(req);
+      // Decoys stop here before query parsing, I/O, tracking and alert delivery.
+      if (!admit(ip)) {
+        res.set('Retry-After', String(Math.max(1, Math.ceil((WINDOW_MS - (now() - windowStart)) / 1000))));
+        return res.status(429).json({ error: 'Too many requests' });
+      }
 
       // Payload size from Content-Length (never consume the request stream)
       const payloadSize = Number(req.get('content-length')) || 0;
@@ -200,7 +183,7 @@ function createHoneypotMiddleware() {
         acceptLanguage: req.get('accept-language')
       });
 
-      const alert = shouldAlert(ip, requestPath, payloadSize);
+      const alert = logEntry && shouldAlert(ip, requestPath, payloadSize);
       if (alert) {
         sendAlert(alert, logEntry).catch(console.error);
       }
@@ -220,31 +203,9 @@ function createHoneypotMiddleware() {
   };
 }
 
-// Read recent hits from the JSONL log (skips unparseable lines)
-function getRecentHits(minutes = 60, ipFilter = null) {
-  if (!fs.existsSync(config.logFile)) return [];
-
-  const cutoff = Date.now() - (minutes * 60 * 1000);
-  const hits = [];
-
-  for (const line of fs.readFileSync(config.logFile, 'utf-8').split('\n')) {
-    if (!line.trim()) continue;
-    let entry;
-    try {
-      entry = JSON.parse(line);
-    } catch {
-      continue;
-    }
-    if (new Date(entry.timestamp).getTime() > cutoff && (!ipFilter || entry.ip === ipFilter)) {
-      hits.push(entry);
-    }
-  }
-
-  return hits;
-}
-
 module.exports = {
   createHoneypotMiddleware,
-  getRecentHits,
-  logHit
+  getRecentHits: store.getRecentHits,
+  logHit,
+  flushLogs: store.flush
 };

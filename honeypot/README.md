@@ -1,264 +1,175 @@
 # Honeypot System — djjessejay.ch
 
-Low-interaction honeypot for detecting and logging reconnaissance attacks against the backend.
+Low-interaction decoy endpoints detect and log reconnaissance against the Express
+backend. Through the public Cloudflare Worker only `/api` and `/api/*` reach the
+backend; root-level decoys such as `/wp-admin` only fire on direct origin requests.
+The configured list is in `honeypot-config.js`.
 
-## Overview
+## Request handling and limits
 
-This honeypot creates fake endpoints that legitimate traffic should never hit. When probed, it:
-- **Logs** request metadata (IP, User-Agent, path, payload size)
-- **Analyzes** patterns for suspicious behavior
-- **Alerts** on threshold violations (scanning patterns, oversized payloads)
-- **Responds** with plausible-but-fake data to deceive bots
+The honeypot runs before body parsing and the normal API limiter. It now has its
+own fixed one-minute budget **before query parsing, logging and alert delivery**:
 
-> **Reach:** in production the Cloudflare Worker forwards only `/api` and `/api/*` to this
-> server; every other path goes to GitHub Pages. Through `https://djjessejay.ch` the
-> decoys that can fire are therefore the `/api/*` ones (`/api/users`, `/api/admin`,
-> `/api/v1/users`, `/api/v2/users`, `/api/graphql`). Root-level decoys such as `/wp-admin`
-> only fire for requests that reach the Express origin directly.
+| Resource | Limit per Node process |
+| --- | --- |
+| Decoy requests per resolved client IP | 60/minute |
+| All decoy requests | 300/minute |
+| Serialized JSONL record, including newline | 4 KiB |
+| Pending log records, including the active write | 128 |
+| Active log plus one rotated `.1` file | 10 MiB each, 20 MiB total |
+| Monitor reads | 2 concurrently |
+| Bytes read per monitor request, across both files | 1 MiB, newest tails first |
+| Returned records per monitor request | 5,000 |
+| Concurrent alert deliveries, including retries/email | 4; no waiting queue |
 
-## Features
+Excess decoy requests receive `429` and `Retry-After` for the remainder of the
+window. Other routes still pass through to their existing handlers and limiters.
+Accepted decoys retain their fake 404/401/403 responses. The request body is never
+read; payload-size detection uses the untrusted `Content-Length` header.
 
-### Fake Endpoints
+Logging is best effort. Full queues, oversized records or unavailable storage drop
+telemetry rather than block the site; diagnostics are limited to once per minute.
+The writer serializes appends/rotation. A rotation replaces the older `.1` file;
+**this is bounded retention, not a permanent audit archive**. High-volume traffic
+therefore shortens the available history. Logs below the size limit have no
+automatic age-based expiry; apply the site's personal-data retention policy during
+scheduled downtime or through a separate approved archival/deletion process.
 
-The honeypot intercepts ~30 common reconnaissance paths:
-- CMS (WordPress, admin panels): `/wp-admin`, `/administrator`, `/admin`
-- Configuration/backups: `/.env`, `/config.php`, `/backup.sql`, `/.git`
-- API endpoints: `/api/users`, `/graphql`, `/xmlrpc.php`
-- Shells/uploads: `/shell.php`, `/upload.php`
-- Debug info: `/phpinfo.php`, `/debug`
+Each log path must have **one writer process**. For PM2/cluster replicas, assign
+separate `HONEYPOT_LOG_FILE` paths and allow for multiplied budgets. Do not run
+external `copytruncate` or rename/rotation against a running writer: it keeps its
+own byte count. Stop the process before manual maintenance. Rate limits are local
+to a process; Cloudflare limits remain useful for protection across replicas.
 
-See `honeypot-config.js` for complete list.
+## Log content
 
-### Logging
+The default is `honeypot/.logs/honeypot.jsonl`, anchored to this directory. Records
+contain timestamp, resolved IP, unverified forwarding header, user agent, path,
+method, payload size, selected headers and bounded query data. Fields are clipped.
+At most eight query fields are retained (64-character keys, 128-character values);
+keys containing token/password/passwd/secret/key/authorization/cookie/credential
+are redacted. If JSON escaping exceeds 4 KiB, query data is omitted and other
+fields are further clipped with `truncated: true` on the record.
 
-All honeypot hits are logged to `honeypot/.logs/honeypot.jsonl` (JSONL format):
-
-```json
-{
-  "timestamp": "2026-09-27T14:30:22.123Z",
-  "ip": "203.0.113.42",
-  "forwardedFor": null,
-  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36",
-  "path": "/wp-admin",
-  "method": "GET",
-  "query": null,
-  "payloadSize": 0,
-  "headers": {
-    "referer": null,
-    "accept": "*/*",
-    "accept-language": null
-  }
-}
-```
-
-### Alert Triggers
-
-Alerts fire on:
-1. **Scanning behavior**: same IP requests 10+ distinct decoy paths within 1 minute. Paths are
-   compared case-sensitively and in full, so `/api/users/1` ... `/api/users/10` counts as ten
-2. **Oversized payload**: `Content-Length` > 5000 bytes on a decoy request
-
-At most one alert per IP every 10 minutes (`alerts.cooldownMs`). Alerts are only sent
-when `HONEYPOT_ALERTS=true`; hits are logged regardless.
+IP addresses and user-supplied values can still contain personal or sensitive data.
+Restrict log and backup access. New directories/files are created with modes
+0700/0600. Existing file permissions are not changed. Keep custom paths outside
+all public/static roots; never commit logs or backups. Current production static
+serving is disabled by default and preview serving uses an allowlist, but log
+placement must not rely on that remaining true forever.
 
 ## Configuration
 
-Provide these variables to the Node process. `server.js` does not load a `.env` file, so
-use whatever already supplies `SMTP_*` / `TURNSTILE_*` (Plesk app settings, systemd
-`EnvironmentFile=`, PM2 ecosystem file, or `node --env-file=.env server.js`):
+`server.js` does not load `.env` itself. Use existing service configuration (for
+example systemd `EnvironmentFile`, Plesk or `node --env-file=.env server.js`). See
+`.env.example` for placeholders, not real credentials.
 
 ```bash
-# Enable honeypot alerts (email + webhook)
 HONEYPOT_ALERTS=true
-
-# Monitoring dashboard auth token
-HONEYPOT_MONITOR_TOKEN=your_secret_token_here
-
-# Email alerts (requires SMTP config)
-HONEYPOT_ALERT_EMAIL=security@djjessejay.ch
-
-# Webhook alerts (optional)
-HONEYPOT_WEBHOOK_URL=https://your-webhook-service.com/alerts
-
-# Log file (optional; default: honeypot/.logs/honeypot.jsonl next to this code).
-# Keep it outside the repo root or in a dot-directory (see Security Notes).
+HONEYPOT_MONITOR_TOKEN=replace_with_a_random_secret
+HONEYPOT_ALERT_EMAIL=security@example.invalid
+# Optional:
+# HONEYPOT_WEBHOOK_URL=https://your-alert-service.example/endpoint
 # HONEYPOT_LOG_FILE=/var/log/djjessejay/honeypot.jsonl
-
-# SMTP configuration (for email alerts)
-SMTP_HOST=mail.example.com
-SMTP_PORT=587
-SMTP_USER=noreply@djjessejay.ch
-SMTP_PASS=your_smtp_password
-SMTP_SECURE=false
+# HONEYPOT_TRUSTED_PROXIES=127.0.0.1/32,::1/128
 ```
 
-## API
+### Trusting a proxy safely
 
-Authenticate with the `x-honeypot-token` header (preferred, since query strings end up in
-access logs) or `?token=`. `Authorization: Bearer` is **not** supported. The endpoints
-return 401 unless `HONEYPOT_MONITOR_TOKEN` is set on the server.
+`HONEYPOT_TRUSTED_PROXIES` is empty by default: use the socket IP and ignore
+forwarding headers for identity. This differs intentionally from the existing
+`lib/client-key.js` API limiter's loopback convention: the honeypot trust decision
+is explicit and does not modify Express `trust proxy` or other route limits.
 
-### View Recent Hits
+Only configure immediate peer IPs/CIDRs after verifying that:
+
+1. The origin can only be reached through the intended proxy/tunnel.
+2. That proxy overwrites `CF-Connecting-IP` with the real visitor address.
+3. A client cannot submit that header directly through another trusted ingress.
+
+For the documented same-host cloudflared deployment, loopback `/32` and `/128`
+entries are candidates **only after these checks**. Never trust all IPs or all
+private ranges just to make the test pass. Invalid CIDRs and `/0` fail startup.
+
+From an allowlisted socket peer, exactly one syntactically valid IP in
+`CF-Connecting-IP` is used. Duplicates, lists, malformed values and absent headers
+fall back to the peer address. IPv4-mapped IPv6 and alternate IPv6 spellings are
+canonicalized. Arbitrary `X-Forwarded-For` and Express `req.ip` are not used for
+this decision. Without verified proxy configuration, different visitors behind
+one proxy still share a bucket: **the production IP finding is not closed merely
+by deploying the code**.
+
+## Monitoring API
+
+Both GET endpoints require `HONEYPOT_MONITOR_TOKEN`. Use the `x-honeypot-token`
+header; the existing `?token=` form remains compatible but can leak into access
+logs/history. Missing or incorrect tokens return 401. Authentication behavior is
+otherwise preserved. Responses include `Cache-Control: no-store`.
 
 ```bash
-curl -H "x-honeypot-token: YOUR_TOKEN" "http://localhost:3000/api/honeypot/hits?minutes=60"
+curl -H 'x-honeypot-token: YOUR_TOKEN' \
+  'http://localhost:3000/api/honeypot/hits?minutes=60'
+curl -H 'x-honeypot-token: YOUR_TOKEN' \
+  'http://localhost:3000/api/honeypot/export?minutes=1440' -o hits.csv
 ```
 
-Response:
-```json
-{
-  "stats": {
-    "totalHits": 127,
-    "timeWindow": "60m",
-    "uniqueIPs": 8,
-    "uniquePaths": 15,
-    "methods": {"GET": 120, "POST": 7},
-    "topIPs": [
-      {"ip": "203.0.113.42", "count": 45},
-      {"ip": "198.51.100.15", "count": 28}
-    ],
-    "topPaths": [
-      {"path": "/wp-admin", "count": 35},
-      {"path": "/.env", "count": 22}
-    ]
-  },
-  "recentHits": [...]
-}
-```
+- `/api/honeypot/hits`: JSON `stats`, `recentHits` (last 50) and `truncated`.
+- `/api/honeypot/export`: seven existing CSV columns; `X-Honeypot-Truncated` is
+  `true` when reading was capped. Every cell is quoted/escaped; potentially active
+  spreadsheet formulas are prefixed with an apostrophe, including those behind
+  leading whitespace/control characters.
+- `minutes` must be a positive finite number. Defaults: 60/1440; maxima: 1440/2880
+  respectively. Malformed values return 400; larger valid values are capped.
+- Busy readers return 503 with `Retry-After: 1`; unexpected I/O failures use the
+  existing Express error handler.
 
-### Export Logs as CSV
+**Statistics/export describe only the returned bounded sample.** When `truncated`
+is true, they are not totals for the requested time window. A missing file gives
+an empty result. Malformed, oversized and incomplete records are skipped. Reads
+are asynchronous and periodically yield during parsing so normal requests can
+progress. Rotation concurrent with reading may produce a partial snapshot; the
+same file inode is not counted twice.
 
-```bash
-curl -H "x-honeypot-token: YOUR_TOKEN" \
-  "http://localhost:3000/api/honeypot/export?minutes=1440" -o honeypot-export.csv
-```
+## Alerts
 
-## Integration with Express
+Accepted traffic triggers one alert per resolved IP per ten minutes for ten
+unique full decoy paths within a minute, or `Content-Length` greater than 5,000.
+Alerts require `HONEYPOT_ALERTS=true`. Email also needs `SMTP_HOST`, `SMTP_USER`,
+`SMTP_PASS`, `SMTP_PORT`/`SMTP_SECURE` and `HONEYPOT_ALERT_EMAIL`.
 
-The honeypot middleware is integrated in `server.js`:
+Webhook delivery checks the HTTP status, cancels unused response bodies and
+refuses redirects. Network/timeouts, HTTP 429 and 5xx get at most three attempts
+with a fresh five-second timeout and 250/500 ms backoff. Other 4xx are not retried.
+Failures are logged without the secret URL or response body. Delivery exhaustion
+is visible; the per-IP cooldown still prevents incoming traffic from creating an
+unbounded retry loop. The configured email channel is attempted independently
+after webhook failure, with finite SMTP connection/greeting/socket timeouts.
+Excess concurrent alerts are dropped with a throttled diagnostic.
 
-1. **Early middleware** — runs before the body parsers, CORS and the `/api` rate limiter and
-   answers decoy paths itself. It never reads the request body; payload size comes from the
-   `Content-Length` header.
-2. **Monitoring router** — `/api/honeypot/hits` and `/api/honeypot/export`
-3. **Log location** — the default log directory is `honeypot/.logs/`, a dot-directory, so
-   the existing `express.static(__dirname, { dotfiles: 'ignore' })` never serves it.
+## Migration and rollback
 
-No changes needed to existing routes (`/api/contact`, `/api/ai/generate`, etc.). The
-honeypot fails open: if the log cannot be written it reports the error (at most once a
-minute) and keeps answering.
+Before deployment, stop the writer and securely copy/move existing current,
+rotated and legacy `honeypot/logs/` files to a restricted backup location outside
+the webroot. Verify the backup and start with empty bounded log files. Choose
+backup retention under the site's privacy policy. This is an operator migration;
+the patch does not access or modify production logs.
 
-## Threat Intelligence
+If existing current/`.1` files exceed 10 MiB, the writer refuses further appends
+and reports the migration requirement. It does not silently truncate evidence;
+monitoring still reads only a bounded tail. Once those files are backed up and
+moved, later writes recover. The regular rotation policy applies to newly adopted
+logs and intentionally discards the oldest rotated file.
 
-### Common Patterns
+Deploy after PR review/CI, configure trusted peers only after ingress validation,
+and check two controlled clients have distinct recorded IPs. Check rotation size,
+429 counts, truncation flags, write failures and webhook delivery failures.
+Rollback by reverting the change and restoring service configuration; preserve
+new logs before rollback. The old code reintroduces the unbounded logging/read
+risk, so retain external throttling/rotation protections during rollback.
 
-- **WordPress scanners**: High volume to `/wp-admin`, `/wp-json`, `/xmlrpc.php`
-- **Config probing**: Single requests to `/.env`, `/config.php`, `/backup`
-- **API enumeration**: Sequential requests to `/api/v1/users`, `/api/v2/users`, `/graphql`
-- **Shell uploads**: POST to `/upload.php`, `/shell.php`, `/admin.php`
+## Verification
 
-### Analysis
-
-Run periodic analysis on `honeypot/.logs/honeypot.jsonl`:
-
-```bash
-# Count hits by IP
-jq -r '.ip' honeypot/.logs/honeypot.jsonl | sort | uniq -c | sort -rn
-
-# Count hits by path
-jq -r '.path' honeypot/.logs/honeypot.jsonl | sort | uniq -c | sort -rn
-
-# Find probing patterns (multiple paths from same IP)
-jq -s 'group_by(.ip) | map(select(length > 5) | {ip: .[0].ip, paths: (map(.path) | unique | length)})' honeypot/.logs/honeypot.jsonl
-```
-
-## Response Strategy
-
-Different endpoint types return different fake responses:
-
-| Category | Status | Response |
-|----------|--------|----------|
-| Default | 404 | `{"error": "Not Found"}` |
-| Path contains `wp-` or `admin` | 401 | `{"error": "Unauthorized"}` |
-| Path contains `api` | 403 | `{"error": "Forbidden"}` |
-
-Matching is by case-insensitive path prefix; the first matching category above (admin, then
-API) wins over the default.
-
-## Performance
-
-- **Overhead on normal traffic**: one prefix scan over the decoy list per request
-- **Async I/O**: log appends and email/webhook alerts do not block the event loop
-- **Memory**: per-IP tracking holds at most 10 fixed-size path fingerprints for at most 10,000
-  IPs (a few MB worst case); it is pruned when full
-- **Disk**: roughly 0.3-1KB per hit, more when a request carries a long query string (`query` is
-  logged unclipped); the log is never rotated automatically
-
-## Upgrading from the earlier `honeypot/logs/` default
-
-Versions before this change wrote to `honeypot/logs/honeypot.jsonl`. That directory is inside the
-statically served repo root, so an old log file stays downloadable after you pull the new code
-(the server prints a `[HONEYPOT] legacy log ...` warning at startup if it exists). Move it out of
-the repo, or delete it, when you deploy:
-
-```bash
-mv honeypot/logs/honeypot.jsonl /root/honeypot-legacy.jsonl && rmdir honeypot/logs   # or rm -rf honeypot/logs
-```
-
-The old default was relative to the process working directory, so also check any other directory
-the app was started from for a stray `honeypot/logs/`.
-
-## Security Notes
-
-1. **Token protection**: Monitoring endpoints require `HONEYPOT_MONITOR_TOKEN`
-2. **Personal data**: logs contain IP addresses, user-agents and full query strings (attacker
-   supplied, may contain credentials). Restrict access and set a retention period.
-3. **Client IP behind Cloudflare**: `server.js` does not set `trust proxy`, so `ip` is the
-   socket peer address (a Cloudflare edge address for Worker-proxied traffic), and
-   per-IP alert grouping is only as good as that address. `forwardedFor` records
-   `CF-Connecting-IP` / `X-Forwarded-For` as sent and is **not verified**. Setting
-   `trust proxy` correctly is a deployment decision that also affects the rate limiters.
-4. **Log rotation**: rotate `honeypot.jsonl` externally (logrotate); it is read whole by the
-   monitor endpoints, so keep it small.
-5. **No rate limit on decoys**: the honeypot runs before the `/api` rate limiter, so decoy
-   requests are not throttled by the app. Rely on Cloudflare rate limiting.
-6. **Static serving**: `server.js` serves the repo root as static files. The default log
-   directory is a dot-directory, which `dotfiles: 'ignore'` hides (including against
-   `%`-encoded, `//` and `/./` path tricks). If you set `HONEYPOT_LOG_FILE`, keep it outside
-   the repo root or inside a dot-directory.
-7. **Git**: `honeypot/.logs/` is gitignored; never commit log files.
-
-## Troubleshooting
-
-### Honeypot not catching requests
-
-- Hits are always logged; `HONEYPOT_ALERTS` only controls alerts
-- Check the log file exists and is writable by the user running Node (write failures appear
-  in the server output as `[HONEYPOT] log write failed`)
-- Confirm the path matches a prefix in `honeypot-config.js`
-- Remember that through the public domain only `/api/*` reaches this server
-- Test locally with: `curl -i http://localhost:3000/api/users` (expect 403)
-
-### Alerts not sending
-
-- Check SMTP configuration (`HONEYPOT_ALERT_EMAIL` set)
-- Verify the variable is set in the *process* environment (not just a `.env` file)
-- Both `HONEYPOT_ALERT_EMAIL` and `SMTP_HOST` are required for email; the webhook only needs
-  `HONEYPOT_WEBHOOK_URL`
-- Alerts are rate limited to one per IP per 10 minutes
-- Test SMTP connection: `telnet your-smtp-host 587`
-- Check logs for error messages
-
-### Performance issues
-
-- Use a webhook instead of email if alert volume is a problem
-- Adjust `alertThresholds` / `cooldownMs` in `honeypot-config.js` if too noisy
-- Rotate the log file to prevent unbounded growth
-
-## Future Enhancements
-
-- [ ] Geolocation tracking (GeoIP)
-- [ ] Blacklist integration (abuse.ch, AbuseIPDB)
-- [ ] Graphical dashboard
-- [ ] Machine learning for anomaly detection
-- [ ] Slack integration for alerts
+`npm run test:honeypot` exercises bounded storage, overload, CSV injection,
+proxy spoofing, authentication and alert failure handling with local fixtures.
+It sends no real alerts and makes no requests against the live site. The same
+suite is included in `npm test`.
