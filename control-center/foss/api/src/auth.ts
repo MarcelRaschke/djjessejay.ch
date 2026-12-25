@@ -51,11 +51,16 @@ export async function authenticate(request: FastifyRequest, reply: FastifyReply)
 export function requireRole(...allowed: AppRole[]) {
   return async (request: FastifyRequest, reply: FastifyReply): Promise<void> => {
     await authenticate(request, reply);
-    if (reply.sent) return;
 
-    const roles = request.auth?.roles ?? [];
-    if (!roles.some((role) => allowed.includes(role))) {
-      return void reply.code(403).send({ error: 'forbidden', requiredAnyRole: allowed });
+    const auth = request.auth;
+    if (!auth) {
+      if (!reply.sent) void reply.code(401).send({ error: 'unauthorized' });
+      return;
+    }
+
+    if (!auth.roles.some((role) => allowed.includes(role))) {
+      if (!reply.sent) void reply.code(403).send({ error: 'forbidden', requiredAnyRole: allowed });
+      return;
     }
   };
 }

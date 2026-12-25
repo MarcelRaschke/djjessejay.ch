@@ -52,6 +52,9 @@ All notable changes to this project will be documented in this file.
 ### Security
 - Cloudflare Worker `wdjjj`: durchgereichten Header `Access-Control-Allow-Origin: *` der GitHub-Pages-Herkunft entfernt; ohne CORS-Konsumenten war er eine unnötige Leseerlaubnis für fremde Origins.
 - CSP des Workers `wdjjj`: `img-src` und `media-src` auf `'self'`, `data:` und `blob:` beschränkt statt auf beliebige HTTPS-Origins.
+- `control-center/foss/api`: `fastify` von 5.12.8 auf 5.12.10 angehoben. 5.12.8 lag in allen fünf im OpenJS-CNA-Feed gemeldeten `fastify`-Bereichen (`< 5.12.9` bzw. `< 5.12.10`), darunter der Auth-Bypass CVE-2026-133326 (Handler läuft nach frühem Client-Disconnect trotz abgelehnter Authentifizierung) sowie CVE-2026-135218 (DoS über viele kleine Body-Chunks).
+- `control-center/foss/api/src/auth.ts`: `requireRole()` entscheidet anhand von `request.auth` statt anhand von `reply.sent`. Fehlt der Auth-Kontext, bricht der Guard fail-closed ab, statt die Rollenprüfung zu überspringen.
+- `.github/workflows/security-gate.yml`: der Dependency-Audit-Job prüft zusätzlich `control-center/foss/api`; bisher wurde nur das Root-Paket auditiert (`control-center-foss.yml` installiert mit `--no-audit`).
 
 ### Removed
 - `scripts/replace-recaptcha-key.mjs`, ersetzt durch `scripts/inject-site-keys.mjs`.
