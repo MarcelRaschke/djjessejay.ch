@@ -1,0 +1,46 @@
+{
+  "id": "set:sc-341234711",
+  "type": "Set",
+  "title": "Born to be Vinygital",
+  "artist": "artist:dj-jesse-jay",
+  "series": null,
+  "platform": "soundcloud",
+  "guid": "tag:soundcloud,2010:tracks/341234711",
+  "platform_track_id": "341234711",
+  "canonical_url": "https://soundcloud.com/jessejay/born-to-be-vinygital-sunny-daydance",
+  "media_url": "https://feeds.soundcloud.com/stream/341234711-jessejay-born-to-be-vinygital-sunny-daydance.mp3",
+  "published_at": "2017-09-06",
+  "published_at_precision": "day",
+  "airdate": null,
+  "airdate_precision": "unknown",
+  "duration": "02:09:20",
+  "duration_seconds": 7760,
+  "byte_length": 310384016,
+  "valid_time": {
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+  },
+  "observed_time": "2026-12-22",
+  "last_seen_at": "2026-12-22",
+  "sourceClass": "P5",
+  "sources": [
+    "soundcloud:jessejay"
+  ],
+  "status": "unreviewed",
+  "confidence": 0.0,
+  "review_state": "human_review_required",
+  "archive_type": "longform_dj_set",
+  "cue_grid_verified": false,
+  "tracklist_verified": false,
+  "artwork_verified": false,
+  "copyright_status": "unknown",
+  "ai_generated_material": "unknown",
+  "description": "Born to be Vinygital by DJ Jesse Jay",
+  "derived": {
+    "slug": "born-to-be-vinygital",
+    "series_evidence": null,
+    "airdate_evidence": null,
+    "bitrate_kbps": 320.0
+  }
+}

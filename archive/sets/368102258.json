@@ -1,0 +1,46 @@
+{
+  "id": "set:sc-368102258",
+  "type": "Set",
+  "title": "Galaxy Space Night - Winter Warmup",
+  "artist": "artist:dj-jesse-jay",
+  "series": "Galaxy Space Night",
+  "platform": "soundcloud",
+  "guid": "tag:soundcloud,2010:tracks/368102258",
+  "platform_track_id": "368102258",
+  "canonical_url": "https://soundcloud.com/jessejay/galaxy-space-night-winter-warmup",
+  "media_url": "https://feeds.soundcloud.com/stream/368102258-jessejay-galaxy-space-night-winter-warmup.mp3",
+  "published_at": "2017-12-11",
+  "published_at_precision": "day",
+  "airdate": null,
+  "airdate_precision": "unknown",
+  "duration": "05:59:47",
+  "duration_seconds": 21587,
+  "byte_length": 863431518,
+  "valid_time": {
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+  },
+  "observed_time": "2026-12-22",
+  "last_seen_at": "2026-12-22",
+  "sourceClass": "P5",
+  "sources": [
+    "soundcloud:jessejay"
+  ],
+  "status": "unreviewed",
+  "confidence": 0.0,
+  "review_state": "human_review_required",
+  "archive_type": "longform_dj_set",
+  "cue_grid_verified": false,
+  "tracklist_verified": false,
+  "artwork_verified": false,
+  "copyright_status": "unknown",
+  "ai_generated_material": "unknown",
+  "description": "Galaxy Space Night - Winter Warmup by DJ Jesse Jay",
+  "derived": {
+    "slug": "galaxy-space-night-winter-warmup",
+    "series_evidence": "title",
+    "airdate_evidence": null,
+    "bitrate_kbps": 320.0
+  }
+}

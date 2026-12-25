@@ -1,0 +1,46 @@
+{
+  "id": "set:sc-531801744",
+  "type": "Set",
+  "title": "Jesse Jay im Club-Schlaflos 16.11.2018 .mp3",
+  "artist": "artist:dj-jesse-jay",
+  "series": null,
+  "platform": "soundcloud",
+  "guid": "tag:soundcloud,2010:tracks/531801744",
+  "platform_track_id": "531801744",
+  "canonical_url": "https://soundcloud.com/jessejay/jesse-jay-im-club-schlaflos-16112018-mp3",
+  "media_url": "https://feeds.soundcloud.com/stream/531801744-jessejay-jesse-jay-im-club-schlaflos-16112018-mp3.mp3",
+  "published_at": "2018-11-18",
+  "published_at_precision": "day",
+  "airdate": "2018-11-16",
+  "airdate_precision": "day",
+  "duration": "02:56:01",
+  "duration_seconds": 10561,
+  "byte_length": 422435738,
+  "valid_time": {
+    "start": "2018-11-16",
+    "end": null,
+    "precision": "day"
+  },
+  "observed_time": "2026-12-22",
+  "last_seen_at": "2026-12-22",
+  "sourceClass": "P5",
+  "sources": [
+    "soundcloud:jessejay"
+  ],
+  "status": "unreviewed",
+  "confidence": 0.0,
+  "review_state": "human_review_required",
+  "archive_type": "longform_dj_set",
+  "cue_grid_verified": false,
+  "tracklist_verified": false,
+  "artwork_verified": false,
+  "copyright_status": "unknown",
+  "ai_generated_material": "unknown",
+  "description": "Dj Jesse Jay im Club-SCHLAFLOS Live am 16.11.2018",
+  "derived": {
+    "slug": "jesse-jay-im-club-schlaflos-16-11-2018-mp3",
+    "series_evidence": null,
+    "airdate_evidence": "title",
+    "bitrate_kbps": 320.0
+  }
+}

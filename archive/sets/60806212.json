@@ -1,0 +1,46 @@
+{
+  "id": "set:sc-60806212",
+  "type": "Set",
+  "title": "SeptemberSpace @ LoRa",
+  "artist": "artist:dj-jesse-jay",
+  "series": null,
+  "platform": "soundcloud",
+  "guid": "tag:soundcloud,2010:tracks/60806212",
+  "platform_track_id": "60806212",
+  "canonical_url": "https://soundcloud.com/jessejay/septemberspace-lora",
+  "media_url": "https://feeds.soundcloud.com/stream/60806212-jessejay-septemberspace-lora.mp3",
+  "published_at": "2012-09-22",
+  "published_at_precision": "day",
+  "airdate": null,
+  "airdate_precision": "unknown",
+  "duration": "05:57:55",
+  "duration_seconds": 21475,
+  "byte_length": 858968903,
+  "valid_time": {
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+  },
+  "observed_time": "2026-12-22",
+  "last_seen_at": "2026-12-22",
+  "sourceClass": "P5",
+  "sources": [
+    "soundcloud:jessejay"
+  ],
+  "status": "unreviewed",
+  "confidence": 0.0,
+  "review_state": "human_review_required",
+  "archive_type": "longform_dj_set",
+  "cue_grid_verified": false,
+  "tracklist_verified": false,
+  "artwork_verified": false,
+  "copyright_status": "unknown",
+  "ai_generated_material": "unknown",
+  "description": "Timetable: 00:00 - 01:15 Jesse Jay 01:15 - 04:30 Hibb & Hipp 04:00 - 06:00 Jesse Jay",
+  "derived": {
+    "slug": "septemberspace-lora",
+    "series_evidence": null,
+    "airdate_evidence": null,
+    "bitrate_kbps": 320.0
+  }
+}

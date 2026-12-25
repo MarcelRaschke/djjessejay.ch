@@ -1,0 +1,46 @@
+{
+  "id": "set:sc-745850449",
+  "type": "Set",
+  "title": "Sleepless Budget Afteraua 11.01.20.MP3",
+  "artist": "artist:dj-jesse-jay",
+  "series": null,
+  "platform": "soundcloud",
+  "guid": "tag:soundcloud,2010:tracks/745850449",
+  "platform_track_id": "745850449",
+  "canonical_url": "https://soundcloud.com/jessejay/sleepless-budget-afteraua-110120mp3",
+  "media_url": "https://feeds.soundcloud.com/stream/745850449-jessejay-sleepless-budget-afteraua-110120mp3.mp3",
+  "published_at": "2020-01-19",
+  "published_at_precision": "day",
+  "airdate": "2020-01-11",
+  "airdate_precision": "day",
+  "duration": "03:24:37",
+  "duration_seconds": 12277,
+  "byte_length": 491099119,
+  "valid_time": {
+    "start": "2020-01-11",
+    "end": null,
+    "precision": "day"
+  },
+  "observed_time": "2026-12-22",
+  "last_seen_at": "2026-12-22",
+  "sourceClass": "P5",
+  "sources": [
+    "soundcloud:jessejay"
+  ],
+  "status": "unreviewed",
+  "confidence": 0.0,
+  "review_state": "human_review_required",
+  "archive_type": "longform_dj_set",
+  "cue_grid_verified": false,
+  "tracklist_verified": false,
+  "artwork_verified": false,
+  "copyright_status": "unknown",
+  "ai_generated_material": "unknown",
+  "description": "Live Recording @ Club Schlaflos Budget Party, After hou. 12.01.20",
+  "derived": {
+    "slug": "sleepless-budget-afteraua-11-01-20-mp3",
+    "series_evidence": null,
+    "airdate_evidence": "title",
+    "bitrate_kbps": 320.0
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "id": "set:sc-170641597",
+  "type": "Set",
+  "title": "Galaxy Space Night - Oktober 1",
+  "artist": "artist:dj-jesse-jay",
+  "series": "Galaxy Space Night",
+  "platform": "soundcloud",
+  "guid": "tag:soundcloud,2010:tracks/170641597",
+  "platform_track_id": "170641597",
+  "canonical_url": "https://soundcloud.com/jessejay/galaxy-space-night-oktober-1",
+  "media_url": "https://feeds.soundcloud.com/stream/170641597-jessejay-galaxy-space-night-oktober-1.mp3",
+  "published_at": "2014-10-04",
+  "published_at_precision": "day",
+  "airdate": "2014-10-03",
+  "airdate_precision": "day",
+  "duration": "05:58:48",
+  "duration_seconds": 21528,
+  "byte_length": 861093180,
+  "valid_time": {
+    "start": "2014-10-03",
+    "end": null,
+    "precision": "day"
+  },
+  "observed_time": "2026-12-22",
+  "last_seen_at": "2026-12-22",
+  "sourceClass": "P5",
+  "sources": [
+    "soundcloud:jessejay"
+  ],
+  "status": "unreviewed",
+  "confidence": 0.0,
+  "review_state": "human_review_required",
+  "archive_type": "longform_dj_set",
+  "cue_grid_verified": false,
+  "tracklist_verified": false,
+  "artwork_verified": false,
+  "copyright_status": "unknown",
+  "ai_generated_material": "unknown",
+  "description": "Galaxy Space Night, 03.10.2014 www.lora.ch/sendungen/alle-sendungen/67?list=Galaxy%20Space%20Night",
+  "derived": {
+    "slug": "galaxy-space-night-oktober-1",
+    "series_evidence": "title",
+    "airdate_evidence": "description",
+    "bitrate_kbps": 320.0
+  }
+}

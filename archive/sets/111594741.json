@@ -1,0 +1,46 @@
+{
+  "id": "set:sc-111594741",
+  "type": "Set",
+  "title": "Galaxy Space Night - Indian Summer",
+  "artist": "artist:dj-jesse-jay",
+  "series": "Galaxy Space Night",
+  "platform": "soundcloud",
+  "guid": "tag:soundcloud,2010:tracks/111594741",
+  "platform_track_id": "111594741",
+  "canonical_url": "https://soundcloud.com/jessejay/galaxy-space-night-indian",
+  "media_url": "https://feeds.soundcloud.com/stream/111594741-jessejay-galaxy-space-night-indian.mp3",
+  "published_at": "2013-09-21",
+  "published_at_precision": "day",
+  "airdate": "2013-09-20",
+  "airdate_precision": "day",
+  "duration": "05:47:52",
+  "duration_seconds": 20872,
+  "byte_length": 834805637,
+  "valid_time": {
+    "start": "2013-09-20",
+    "end": null,
+    "precision": "day"
+  },
+  "observed_time": "2026-12-22",
+  "last_seen_at": "2026-12-22",
+  "sourceClass": "P5",
+  "sources": [
+    "soundcloud:jessejay"
+  ],
+  "status": "unreviewed",
+  "confidence": 0.0,
+  "review_state": "human_review_required",
+  "archive_type": "longform_dj_set",
+  "cue_grid_verified": false,
+  "tracklist_verified": false,
+  "artwork_verified": false,
+  "copyright_status": "unknown",
+  "ai_generated_material": "unknown",
+  "description": "Galaxy Space Night @ Radio LoRa 97,5Mhz, 20.09.2013 www.jessejay.ch",
+  "derived": {
+    "slug": "galaxy-space-night-indian-summer",
+    "series_evidence": "title",
+    "airdate_evidence": "description",
+    "bitrate_kbps": 320.0
+  }
+}
