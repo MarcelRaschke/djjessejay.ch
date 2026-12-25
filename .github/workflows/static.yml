@@ -270,26 +270,35 @@ jobs:
           BDSN_SHA: ${{ steps.bdsn.outputs.sha }}
         run: |
           set -euo pipefail
-          # Probe the URLs visitors request, without a query string, so the answer
-          # comes through the Worker cache (infra/cloudflare/wdjjj.js caches only
-          # query-free GETs; HTML for s-maxage=600). Without a successful purge the
-          # old release can be served for up to 10 min, hence the 13 min window.
+          # Zwei Adressen, zwei Aussagen. Besucher kommen ueber den Worker an
+          # djjessejay.ch; Cloudflare schreibt dort HTML um (gemessen im Lauf
+          # 51757829515: +1127 Bytes durch <meta name="agent:*"> fuer AI Search und
+          # das challenge-platform-Script). Byte-Gleichheit mit dem Build ist
+          # deshalb nur am Pages-Origin ohne Cloudflare messbar. Der Edge-Teil
+          # prueft, was ein Besucher bekommt: HTTP 200 und die Release-Version.
+          # Derselbe Browser-UA wie scripts/verify-live-edge.sh: ohne ihn antwortet
+          # Cloudflare mit 403 samt Challenge, gemessen aus dem Sandbox-Netz.
+          browser_ua="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36"
+          owner="$(printf '%s' "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')"
+          repo="$(printf '%s' "${GITHUB_REPOSITORY#*/}" | tr '[:upper:]' '[:lower:]')"
+          origin="https://${owner}.github.io/${repo}"
           [ -s _site/BDSN/index.html ] || { echo "::error::_site/BDSN/index.html fehlt oder ist leer"; exit 1; }
           want_html="$(sha256sum _site/BDSN/index.html | cut -d' ' -f1)"
           page="$RUNNER_TEMP/bdsn-index.html"
           for i in $(seq 1 78); do
-            live="$(curl -fsS https://djjessejay.ch/BDSN/bdsn-version.txt 2>/dev/null | tr -d '[:space:]' || true)"
+            live="$(curl -fsS -A "$browser_ua" "https://djjessejay.ch/BDSN/bdsn-version.txt" 2>/dev/null | tr -d '[:space:]' || true)"
+            edge="$(curl -sS -A "$browser_ua" -o /dev/null -w '%{http_code}' "https://djjessejay.ch/BDSN/" 2>/dev/null || true)"
             # Hash only a complete HTTP 200 body; a failed or empty request is retried.
             html=""
             rm -f "$page"
-            code="$(curl -sS -o "$page" -w '%{http_code}' https://djjessejay.ch/BDSN/ 2>/dev/null || true)"
+            code="$(curl -sS -A "$browser_ua" -o "$page" -w '%{http_code}' "${origin}/BDSN/" 2>/dev/null || true)"
             if [ "$code" = "200" ] && [ -s "$page" ]; then
               html="$(sha256sum "$page" | cut -d' ' -f1)"
             fi
-            if [ "$live" = "$BDSN_SHA" ] && [ -n "$html" ] && [ "$html" = "$want_html" ]; then
-              echo "BDSN live: $BDSN_SHA (HTML identisch mit Build)"; exit 0
+            if [ "$live" = "$BDSN_SHA" ] && [ "$edge" = "200" ] && [ -n "$html" ] && [ "$html" = "$want_html" ]; then
+              echo "BDSN live: $BDSN_SHA (Edge 200, Version aktuell, HTML-Bytes am Origin identisch mit dem Build)"; exit 0
             fi
             sleep 10
           done
-          echo "::error::/BDSN/ liefert nach 13 min nicht ${BDSN_SHA} mit dem gebauten HTML (Version live: ${live:-none}, HTML gleich: $([ "$html" = "$want_html" ] && echo ja || echo nein))"
+          echo "::error::/BDSN/ nach 13 min nicht bestaetigt (Version live: ${live:-none}, Edge: ${edge:-none}, Origin-HTML gleich Build: $([ "$html" = "$want_html" ] && echo ja || echo nein))"
           exit 1
