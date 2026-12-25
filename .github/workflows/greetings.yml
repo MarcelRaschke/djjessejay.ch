@@ -1,20 +1,37 @@
 name: Greetings
 
-on: [pull_request_target, issues]
+# Seit 2026-12-02 blockiert GitHub Actions `pull_request_target` in betroffenen
+# oeffentlichen Repositories standardmaessig. Blockierte Laeufe enden mit
+# `startup_failure` und null Jobs, ohne Log. `issues` ist nicht betroffen, deshalb
+# lief dieser Workflow fuer Issues weiter und riss bei jedem PR stumm aus.
+# Changelog: "pull_request_target enforcement begins December 2".
+# Deshalb laeuft die PR-Begruessung jetzt ueber `pull_request`. Ein Fork-PR bekommt
+# dabei nur ein lesendes Token, kann also nicht kommentiert werden; solche PRs
+# werden uebersprungen statt zu scheitern. Wer Fork-PRs begruessen will, braucht
+# eine Actions-Event-Policy, die `pull_request_target` fuer genau diese Datei
+# erlaubt, traegt hier `# actions-event-policy: allowed` ein und nimmt den Trigger
+# wieder auf; test/workflow-triggers.test.mjs prueft diese Kopplung.
+on:
+  issues:
+    types: [opened]
+  pull_request:
+    types: [opened]
 
 jobs:
   greeting:
     runs-on: ubuntu-latest
+    # Bei `issues` gibt es kein pull_request-Objekt; der erste Zweig deckt das ab.
+    if: >-
+      github.event_name == 'issues' ||
+      github.event.pull_request.head.repo.full_name == github.repository
     permissions:
       issues: write
       pull-requests: write
     steps:
     # actions/first-interaction v3 erwartet Unterstriche: repo_token, issue_message,
-    # pr_message. Bis zum Bump in #251 (e540cc02, 2026-11-12) stand hier v1 mit
-    # Bindestrichen. Der Bump tauschte die Action-SHA und liess die Schluessel stehen,
-    # seither bricht der Lauf mit "Input required and not supplied: issue_message" ab,
-    # sobald ein Event den Begruessungspfad ueberhaupt erreicht. Der Runner nennt die
-    # gueltigen Namen selbst:
+    # pr_message. Der Bump in #251 (e540cc02, 2026-11-12) liess die Bindestriche
+    # stehen, seither bricht der Lauf mit "Input required and not supplied:
+    # issue_message" ab. Der Runner nennt die gueltigen Namen selbst:
     #   ##[warning]Unexpected input(s) 'repo-token', 'issue-message', 'pr-message',
     #   valid inputs are ['issue_message', 'pr_message', 'repo_token']
     - uses: actions/first-interaction@1c4688942c71f71d4f5502a26ea67c331730fa4d # v3.1.0
