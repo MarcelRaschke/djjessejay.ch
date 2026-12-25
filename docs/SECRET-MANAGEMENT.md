@@ -11,6 +11,10 @@ Alle Actions-Secrets dieses Repos stehen in `.github/secrets-inventory.json` (Sc
 | static-audit | PR, Push auf main, wöchentlich, manuell | jede `secrets.*`-Referenz ist inventarisiert und nur in erlaubten Workflows, keine Secrets in `if:` oder direkt in `run:`, keine echten `.env`-Dateien |
 | remote-audit | wöchentlich, manuell | keine nicht inventarisierten oder verbotenen Secrets, Alter gegen `rotation_days`; Issue mit Label `secrets-audit` |
 
+`remote-audit` schlägt fehl, solange `SECRETS_AUDIT_TOKEN` nicht gesetzt ist. Bis zum 25. Dezember 2026 meldete
+der Job in diesem Fall nur eine Warnung und endete grün, sodass fünf planmäßige Läufe ein Rotationsalter
+gemeldet haben, das nie gemessen wurde. Hintergrund und weitere Befunde: `docs/SECRET-INCIDENT-2026-11.md`.
+
 Leak-Scanning läuft bereits mit gitleaks in `security-gate.yml`.
 
 Lokal: `python3 scripts/secrets-audit.py static`
