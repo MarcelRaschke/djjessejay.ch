@@ -18,28 +18,63 @@ older. In 300 live responses on 2026-12-22, 13 were one second older and none
 was newer. Any other offset is rejected, and the Ray ID must still match
 exactly.
 
-## Two-phase acceptance
+## Acceptance
 
 1. Build & Deploy still verifies the _site contents and the downloaded ZIP.
    It prepares a canonical policy for the exact run, artifact ID, ZIP digest,
-   manifest and both original HTML hashes/offsets. It retains the unsigned
-   policy and verification report as `edge-provenance-evidence` even if the
-   public check fails. A candidate is never sufficient to authorize changed
-   HTML. Raw identical bytes pass without an exception; a reconstructed
-   candidate exits 3, unknown byte differences exit 1, and transport or
-   unpropagated manifest exits 75. The propagation window remains bounded.
-2. Review the candidate and the original ZIP, then sign the exact policy.json
-   bytes outside GitHub Actions with the established Ed25519 key. Use the
-   existing trusted private key; never upload it or generate a replacement
-   key to make this gate pass. The public key and its DER SHA-256 fingerprint
-   are pinned in the verifier. The signed policy authorizes only public Edge
-   byte integrity for that exact artifact, not a release or deployment.
-3. Run **Edge Provenance Acceptance** on main with the existing Build & Deploy
-   run ID, artifact ID, source commit, and Base64 policy+signature. It downloads
-   the exact existing artifact, validates the signature and live responses,
-   and verifies the WWW redirect. Only contents/actions read permissions are
-   required; it performs no deployment, purge, or restart. Prior red workflow
-   runs remain historical; the separate accepted run is the new proof.
+   manifest and both original HTML hashes/offsets, and it signs the exact
+   `policy.json` bytes in-run with the established Ed25519 key
+   (`EDGE_POLICY_SIGNING_KEY`, step `Sign Edge policy candidate (detached)`).
+   Signature and policy are retained as `edge-provenance-evidence`. The
+   workflow refuses to sign unless the derived public key equals the pinned
+   verifier key, so a wrong or replaced key fails closed instead of producing a
+   signature the verifier would reject later. Raw identical bytes pass without
+   an exception; allowlisted transforms pass with a valid signature; a
+   reconstructed candidate without authorization exits 3, unknown byte
+   differences exit 1, and transport or unpropagated manifest exits 75. The
+   propagation window remains bounded.
+2. Without the secret the step `Require Edge policy signing key` fails with an
+   explicit message. Cloudflare transforms both HTML paths (SFA metadata, JSD
+   template), so no HTML byte check can pass unsigned — that is a property of
+   the deployment target, not a transient failure.
+3. **Edge Provenance Acceptance** remains the independent path: run it on main
+   with the existing Build & Deploy run ID, artifact ID, source commit, and
+   Base64 policy+signature. It downloads the exact existing artifact, validates
+   the signature and live responses, and verifies the WWW redirect. Only
+   contents/actions read permissions are required; it performs no deployment,
+   purge, or restart. Use it when the signature must be shown to come from
+   outside the deploying run.
+
+## What the in-run signature proves — and what it does not
+
+Proven (all observable in the run's artifacts and log):
+
+- The public bytes served from `djjessejay.ch` match the artifact of this run
+  after removing exactly the two allowlisted Cloudflare transforms, with Ray ID
+  and timestamp bound to the live response.
+- The policy was signed by the holder of the key whose DER SHA-256 is pinned in
+  `scripts/edge_provenance.py`, over the exact artifact ID and digest.
+
+Not proven, and must not be claimed:
+
+- That a human reviewed the deployment. The same job produces the bytes and the
+  signature, so the signature is an integrity receipt, not an independent
+  attestation. `docs/GOVERNANCE.md` and `AGENTS.md` require that distinction to
+  stay visible wherever this evidence is cited.
+- That the key was not misused. Custody moved from an offline key to a
+  repository secret on 2026-12-25 (owner decision, documented here). Any actor
+  able to run this workflow can obtain a valid signature for its own run.
+
+## Key custody and rotation
+
+- Secret: `EDGE_POLICY_SIGNING_KEY`, repository scope, declared in
+  `.github/secrets-inventory.json` with `static.yml` as the only consumer.
+- Format: PEM of the Ed25519 private key, stored Base64-encoded. Raw PEM also
+  works; the step detects `BEGIN`.
+- The key must be the counterpart of `provenance/edge/trusted-signer.pem`.
+  Replacement requires a new pin: update `TRUSTED_KEY` / `TRUSTED_FINGERPRINT`
+  in `scripts/edge_provenance.py` **in the same change** as the secret, then
+  rotate the secret afterwards — never generate a key just to make a run pass.
 
 For this PR, before merging, repeat the same check locally against the
 currently deployed artifact. It is not necessary to deploy the PR to test it.
@@ -78,8 +113,10 @@ workflow, encode the public policy and signature separately using
 `base64 < policy.json | tr -d '\n'` and
 `base64 < policy.sig | tr -d '\n'`. Supply them as the two workflow inputs.
 
-The formal gate is blocked until the signed verification succeeds. For later
-deployments, use each newly built artifact's candidate; do not reuse signatures.
+The in-run signature closes the gate for the deployed artifact of that run; it
+never covers a later run, so every deployment gets its own policy and its own
+signature. Reusing a signature across runs is rejected by `authorize()`, which
+compares the signed policy against the current artifact and commit.
 
 ## Tests and rollback
 
@@ -89,8 +126,11 @@ directories and cover the signature, trust anchor and scope; ZIP digest and
 membership; both HTML paths; root and cache-busting routes; exact non-HTML
 bytes; and unapproved transformations.
 
-Revert this PR to restore the original strict byte-only post-deploy check.
-That may restore the known HTML false failure, but does not relax validation.
+Reverting the in-run signing change (steps `Require Edge policy signing key` and
+`Sign Edge policy candidate (detached)`, plus the `--policy/--signature`
+arguments) restores the unsigned post-deploy check. That does not relax
+validation, but it makes the gate red for every HTML deploy again, because
+Cloudflare always transforms those bytes.
 Unknown Cloudflare template changes or HTML anchor changes require a new
 reviewed policy and code change; expired artifact downloads require retained
 original evidence (do not fabricate a replacement).
