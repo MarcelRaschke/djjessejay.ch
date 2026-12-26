@@ -1,3 +1,8 @@
+# Umbenannt von "build-attest-verify-release v.1.1.yml" (Issue #357): der Dateiname
+# trug Leerzeichen und eine Versionsnummer, die mit der OIDC-Workflow-Identitaet des
+# Runs nie uebereinstimmen konnte. Die --certificate-identity/--signer-workflow-Pfade
+# unten erwarteten bereits den jetzigen, versionslosen Dateinamen -- vor der
+# Umbenennung ein zwangslaeufiger Mismatch bei "Verify Provenance".
 name: Build Attest Verify Release
 
 on:
