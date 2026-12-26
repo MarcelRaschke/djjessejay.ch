@@ -1,7 +1,7 @@
 # Set-Registry und LoRa-Ausgaben-Abgleich
 
 Runbook für `archive/sets/`, `archive/lora/ausgaben-snapshot.json` und die
-drei zugehörigen Skripte. Die Registry normalisiert vorhandene
+vier zugehörigen Skripte. Die Registry normalisiert vorhandene
 Plattform-Evidenz; sie erzeugt keine neuen Aussagen über Sets,
 Tracklists oder Sendungen.
 
@@ -12,10 +12,41 @@ Tracklists oder Sendungen.
 | `archive/sets/<platform-track-id>.json` | ein Datensatz pro veröffentlichter Aufzeichnung |
 | `archive/sets/index.json` | abgeleitete Übersicht (Sortierung, Anzahl, Kennzahlen) |
 | `archive/lora/ausgaben-snapshot.json` | versionierter Nachweis, welche LoRa-Ausgaben geprüft wurden |
+| `archive/coverage.json` | abgeleiteter Abdeckungsbericht je Jahr (siehe unten) |
 | `archive/schema.yml` | normatives Schema, `set_template` und `set_registry` |
 | `scripts/archive-sync-soundcloud.py` | Feed → Registry |
 | `scripts/archive-lora-crosscheck.py` | Registry ↔ LoRa-Ausgaben |
 | `scripts/archive-render-bd-page.py` | Registry → belegter Block auf `blue-dimension.html` |
+| `scripts/archive-coverage-report.py` | Registry + Snapshot → `archive/coverage.json` |
+
+## Abdeckungsbericht (`archive/coverage.json`)
+
+Reine Aggregation, kein Netzwerk, keine neue Aussage über Sets oder
+Sendungen — zwei getrennte Zählungen:
+
+- **`bySetYear`**: `archive/sets/*.json` mit `series == "Blue Dimension"`,
+  nach dem Jahr von `airdate` gruppiert. Sets ohne `airdate`
+  (`airdate_precision: unknown`) zählen unter `withoutAirdate` — ein
+  Fehlen wird gezählt, nie stillschweigend weggelassen.
+- **`byCrosscheckYear`**: `archive/lora/ausgaben-snapshot.json`, nach Jahr
+  der geprüften Ausgaben gruppiert. Deckt nur den Zeitraum ab, den der
+  Online-Crosscheck tatsächlich geprüft hat — aktuell nur 2026
+  (`archive-lora-crosscheck.py --fetch` lief bisher nur für dieses Jahr).
+- **`historicalGap`**: benennt den ungeprüften Zeitraum zwischen 1997
+  (`CLAUDE.md`: aktiv seit 1997) und dem ersten im Snapshot geführten
+  Jahr ausdrücklich als offene Lücke (`status: not_yet_verified`), statt
+  ihn stillschweigend auszulassen. Eine historische Rekonstruktion
+  bräuchte eine andere Methodik als der laufende Wochen-Crosscheck
+  (Skill `sendungs-archaeologie`: Wayback-Mining, Metadaten-Abgleich,
+  akustische Restauration) — das ist bewusst nicht Teil dieses Skripts.
+
+```bash
+# Bericht erzeugen bzw. aktualisieren
+python3 scripts/archive-coverage-report.py --write
+
+# Bericht gegen die Registry prüfen (kein Netzwerk, in CI)
+python3 scripts/archive-coverage-report.py --check
+```
 
 ## Schlüssel und Felder
 
