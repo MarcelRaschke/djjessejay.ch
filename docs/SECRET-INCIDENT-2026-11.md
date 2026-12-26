@@ -114,12 +114,20 @@ Reihenfolge und Begründung. Werte werden ausschließlich in der jeweiligen Kons
 ### P0 — sofort, weil die Kompromittierung des Vorfallszeitraums nicht ausgeschlossen ist
 
 1. **`EDGE_POLICY_SIGNING_KEY`** (F3). Neues Ed25519-Schlüsselpaar offline erzeugen, Secret überschreiben,
-   `TRUSTED_KEY` und `TRUSTED_FINGERPRINT` in `scripts/edge_provenance.py` neu pinnen, Deploy-Lauf `static.yml`
+   `TRUSTED_KEY` und `TRUSTED_FINGERPRINT` in `scripts/edge_provenance.py` neu pinnen **und zusätzlich die
+   gepinnte öffentliche Schlüsseldatei `provenance/edge/trusted-signer.pem` durch den neuen öffentlichen
+   Schlüssel ersetzen** — `static.yml` (Schritt "Sign Edge policy candidate") leitet den öffentlichen Schlüssel
+   aus dem neuen privaten Schlüssel ab und vergleicht ihn unabhängig gegen genau diese Datei; bleibt sie auf dem
+   alten Schlüssel stehen, bricht der Signierschritt mit "Signaturschluessel passt nicht zum gepinnten
+   Verifier-Key" ab, auch wenn `TRUSTED_FINGERPRINT` bereits aktualisiert ist. Danach Deploy-Lauf `static.yml`
    starten. Verifikation: `HAS_EDGE_SIGNING_KEY: true` **und** die Signaturprüfung im Lauf ist grün; der Lauf
    verweigert das Signieren, wenn Schlüssel und gepinnter Vertrauensanker nicht zusammenpassen.
-2. **`CLOUDFLARE_API_TOKEN`**. Neues Token, Scope unverändert eng: Workers Scripts Edit, ausschließlich diese
-   eine Zone, kein Account-weites Token. Überschreiben, dann `gh workflow run deploy-wdjjj.yml` auf dem
-   Notfallpfad. Verifikation: `GET /__wdjjj/health` liefert `ok:true`, Apex antwortet 200.
+2. **`CLOUDFLARE_API_TOKEN`**. Neues Token, Scope unverändert eng: Workers Scripts Edit **und** Zone > Workers
+   Routes > Edit, ausschließlich diese eine Zone, kein Account-weites Token. `infra/cloudflare/wrangler.toml`
+   bindet Apex- und `www`-Route; `deploy-wdjjj.yml` braucht für Routenänderungen beide Rechte, Scripts Edit
+   allein reicht nicht. Fehlt Routes Edit, war das laut `DNS_CONFIG.md` bereits einmal Ursache eines
+   mehrtägigen Apex-Ausfalls (522, 16.10.–2.11.2026). Überschreiben, dann `gh workflow run deploy-wdjjj.yml` auf
+   dem Notfallpfad. Verifikation: `GET /__wdjjj/health` liefert `ok:true`, Apex antwortet 200.
 3. **`GH_PR_TOKEN`** und — falls inzwischen gesetzt — **`IVDJ_TRIAGE_TOKEN`**, **`V9_ADMIN_TOKEN`**.
    Fine-grained PATs neu ausstellen (Contents RW, Pull requests RW), alte widerrufen. Ein fehlendes
    `V9_ADMIN_TOKEN` ist der gewünschte Zustand, solange das Gate `UNVERIFIED` statt grün meldet.
