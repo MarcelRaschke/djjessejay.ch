@@ -14,9 +14,12 @@ const code = (f) => read(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*
 const require = createRequire(import.meta.url);
 const { isPublicFile } = require('../lib/public-site.js');
 
-const PAGES = ['impressum.html', 'booking.html', 'visuals/wellen/index.html', 'visuals/signalmatrix/index.html'];
-const SCRIPTS = ['js/booking-mail.js', 'visuals/wellen/wellen.js', 'visuals/signalmatrix/signalmatrix.js'];
-const STYLES = ['css/subpage.css', 'visuals/wellen/wellen.css', 'visuals/signalmatrix/signalmatrix.css'];
+const PAGES = ['impressum.html', 'booking.html', 'visuals/wellen/index.html', 'visuals/signalmatrix/index.html',
+  'visuals/blue-dimension-21600/index.html', 'visuals/hello-world-tetsuo/index.html', 'visuals/djjessejay-binary/index.html'];
+const SCRIPTS = ['js/booking-mail.js', 'visuals/wellen/wellen.js', 'visuals/signalmatrix/signalmatrix.js',
+  'visuals/blue-dimension-21600/blue-dimension-21600.js', 'visuals/hello-world-tetsuo/hello-world.js', 'visuals/djjessejay-binary/binary.js'];
+const STYLES = ['css/subpage.css', 'visuals/wellen/wellen.css', 'visuals/signalmatrix/signalmatrix.css',
+  'visuals/blue-dimension-21600/blue-dimension-21600.css', 'visuals/hello-world-tetsuo/hello-world.css', 'visuals/djjessejay-binary/binary.css'];
 
 test('alle neuen Dateien existieren und sind öffentlich', () => {
   for (const f of [...PAGES, ...SCRIPTS, ...STYLES]) {
