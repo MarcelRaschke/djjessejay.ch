@@ -51,6 +51,9 @@ jobs:
       - name: Archiv-Block der Blue-Dimension-Seite pruefen
         run: python3 scripts/archive-render-bd-page.py --check
 
+      - name: Abdeckungsbericht pruefen
+        run: python3 scripts/archive-coverage-report.py --check
+
       - name: Tests
         run: python3 -m unittest discover -s test -p 'test_archive_*.py'
 
