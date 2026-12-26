@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-22",
+  "startYear": 1997,
+  "method": "Aggregation von archive/sets/*.json und archive/lora/ausgaben-snapshot.json. Keine neue Aussage ueber Sets, Tracklists oder Sendungen; reine Zaehlung.",
+  "bySetYear": {
+    "withAirdate": {
+      "2025": 2,
+      "2026": 1
+    },
+    "withoutAirdate": 6,
+    "note": "withoutAirdate zaehlt Sets der Reihe Blue Dimension ohne erkennbares Sendedatum in Titel oder Beschreibung (airdate_precision: unknown in archive/sets). Das sind keine verworfenen Sets, sondern offene Evidenzluecken."
+  },
+  "byCrosscheckYear": {
+    "2026": {
+      "checked": 51,
+      "documented": 45,
+      "notFound": 6,
+      "withRecording": 1,
+      "withoutRecording": 44
+    }
+  },
+  "historicalGap": {
+    "from": 1997,
+    "to": 2025,
+    "status": "not_yet_verified",
+    "note": "Fuer diesen Zeitraum existiert noch kein Online-Crosscheck gegen lora.ch (das Stations-Archiv reicht nicht beliebig weit zurueck, der SoundCloud-Feed auch nicht bis 1997). Methodik fuer eine historische Rekonstruktion: Skill sendungs-archaeologie (Wayback-Mining, Metadaten-Abgleich, akustische Restauration)."
+  }
+}
