@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "envelope.schema.json",
+  "title": "Gateway-Nachricht (Envelope) v1",
+  "type": "object",
+  "required": ["v", "ns", "type"],
+  "additionalProperties": true,
+  "properties": {
+    "v": { "type": "integer", "const": 1 },
+    "ns": { "enum": ["sys", "ivdj", "moe"] },
+    "type": { "type": "string", "minLength": 1 },
+    "req_id": { "type": "string", "minLength": 1 },
+    "t": { "type": "number", "exclusiveMinimum": 0 },
+    "data": { "type": "object" }
+  }
+}

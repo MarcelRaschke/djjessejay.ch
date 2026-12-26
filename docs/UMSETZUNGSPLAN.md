@@ -113,6 +113,11 @@ Löschen einzeln auf Inhalte/Relevanz prüfen (ggf. cherry-pick oder archivieren
 
 ### P2.6 — Impressum-E-Mail ausfüllen
 
+- Stand 2026-12-20: In `index.html` ist der Platzhalter nicht mehr vorhanden; das Impressum
+  liegt als eigene Seite `impressum.html`. Der Platzhalter `[Ihre-E-Mail-Adresse@domain.com]`
+  steht nur noch in `index-legacy.html`. Die echte Adresse muss der Eigentümer nennen,
+  sie wird nicht erraten.
+
 - Befund: Platzhalter `[Ihre-E-Mail-Adresse@domain.com]` (DE/EN) in `index.html`.
 - Aktion: Echte Kontakt-E-Mail einsetzen (beide Sprachen).
 
@@ -143,8 +148,11 @@ falls SSR-fähige Inhaltsseiten, serverseitiges Rendering für SEO oder eine
 einheitliche Fullstack-Plattform fachlich gefordert werden. Bis dahin deckt der
 neue AI-Proxy das sicherheitsrelevante Bedürfnis ab.
 
-### P3.2 — Audit-Korrekturhinweis
+### P3.2 — Audit-Korrekturhinweis — **umgesetzt (2026-12-20)**
 
 `docs/AUDIT_REPORT_2026-04-07.md` um Hinweis ergänzen, dass Webpack- und
 MySQL/MyISAM-Empfehlungen nicht auf den Stack zutreffen (PostgreSQL/Drizzle,
 Tailwind), damit diese Fehlalarme nicht erneut abgearbeitet werden.
+
+Umsetzung: Der Bericht trägt oben einen Korrekturhinweis, der Webpack und MyISAM/latin1
+als nicht zutreffend ausweist und auf diesen Plan verweist.

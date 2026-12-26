@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sys/error.schema.json",
+  "title": "sys:error",
+  "allOf": [
+    { "$ref": "../envelope.schema.json" },
+    {
+      "properties": {
+        "ns": { "const": "sys" },
+        "type": { "const": "error" },
+        "data": {
+          "type": "object",
+          "required": ["code", "message"],
+          "additionalProperties": true,
+          "properties": {
+            "code": { "enum": ["VERSION_MISMATCH", "UNKNOWN_MESSAGE", "INVALID_PAYLOAD", "ENGINE_OFFLINE", "DECK_EMPTY", "PITCH_RANGE", "TRANSITION_INVALID", "RATE_LIMITED"] },
+            "message": { "type": "string" }
+          }
+        }
+      },
+      "required": ["data"]
+    }
+  ]
+}

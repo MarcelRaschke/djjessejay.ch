@@ -1,0 +1,40 @@
+name: v9 Release Policy
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+  attestations: read
+jobs:
+  release-policy:
+    name: v9 Release Policy Gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Collect CI evidence and enforce release hold
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V9_ADMIN_TOKEN: ${{ secrets.V9_ADMIN_TOKEN }}
+        run: |
+          test -s policy/release-policy.v9.0.1.yaml
+          python3 scripts/collect-v9-release-evidence.py
+      - name: Record that a pull request cannot authorize a release
+        if: github.event_name == 'pull_request'
+        run: |
+          {
+            echo '### v9 release hold'
+            echo
+            echo 'Evidence was collected and reported above. `production_integrity`'
+            echo 'stays `BLOCKED` until every gate has a verified source, but a pull'
+            echo 'request cannot authorize a release, so this run reports instead of'
+            echo 'gating the merge.'
+            echo
+            echo 'The hold is enforced on `workflow_dispatch` and every other'
+            echo 'non-pull-request event, which still fail on anything but'
+            echo '`production_integrity: AUTHORIZED`.'
+          } >> "$GITHUB_STEP_SUMMARY"

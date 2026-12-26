@@ -1,0 +1,46 @@
+{
+  "id": "set:sc-323474294",
+  "type": "Set",
+  "title": "Springspace 2017",
+  "artist": "artist:dj-jesse-jay",
+  "series": "Galaxy Space Night",
+  "platform": "soundcloud",
+  "guid": "tag:soundcloud,2010:tracks/323474294",
+  "platform_track_id": "323474294",
+  "canonical_url": "https://soundcloud.com/jessejay/springspace-2017",
+  "media_url": "https://feeds.soundcloud.com/stream/323474294-jessejay-springspace-2017.mp3",
+  "published_at": "2017-05-19",
+  "published_at_precision": "day",
+  "airdate": "2017-05-19",
+  "airdate_precision": "day",
+  "duration": "06:01:57",
+  "duration_seconds": 21717,
+  "byte_length": 868619437,
+  "valid_time": {
+    "start": "2017-05-19",
+    "end": null,
+    "precision": "day"
+  },
+  "observed_time": "2026-12-22",
+  "last_seen_at": "2026-12-22",
+  "sourceClass": "P5",
+  "sources": [
+    "soundcloud:jessejay"
+  ],
+  "status": "unreviewed",
+  "confidence": 0.0,
+  "review_state": "human_review_required",
+  "archive_type": "longform_dj_set",
+  "cue_grid_verified": false,
+  "tracklist_verified": false,
+  "artwork_verified": false,
+  "copyright_status": "unknown",
+  "ai_generated_material": "unknown",
+  "description": "19.05.2017 Galaxy Space Night @ Radio Lora 97,5/88,1Mhz Every 1th & 3th Thursday, from midnight till 6am Jesse Jay & Michael Heikel all night long more infos on www.galaxyspacenight.ch www.lora.ch",
+  "derived": {
+    "slug": "springspace-2017",
+    "series_evidence": "title",
+    "airdate_evidence": "description",
+    "bitrate_kbps": 320.0
+  }
+}

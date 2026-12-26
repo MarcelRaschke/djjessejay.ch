@@ -49,7 +49,12 @@ Thumbs.db
 *.sql
 !db/schema.sql
 !db/migrations/*.sql
+!infra/cloudflare/migrations/*.sql
+!docs/d1/*.sql
 *.xml
+!sitemap.xml
+# Feed-Fixture fuer die Set-Registry-Tests
+!test/fixtures/**/*.xml
 
 # Video files (large assets, not needed for GitHub Pages deployment)
 *.mov
@@ -99,3 +104,4 @@ honeypot/logs/
 # SQLite database files (derived artifact, never committed)
 *.sqlite
 *.sqlite3
+_site/

@@ -1,0 +1,46 @@
+{
+  "id": "set:sc-413179713",
+  "type": "Set",
+  "title": "Groove Box 02 @ Club Schlaflos",
+  "artist": "artist:dj-jesse-jay",
+  "series": "Groove Box",
+  "platform": "soundcloud",
+  "guid": "tag:soundcloud,2010:tracks/413179713",
+  "platform_track_id": "413179713",
+  "canonical_url": "https://soundcloud.com/jessejay/groove-box-02-club-schlaflos",
+  "media_url": "https://feeds.soundcloud.com/stream/413179713-jessejay-groove-box-02-club-schlaflos.mp3",
+  "published_at": "2018-03-13",
+  "published_at_precision": "day",
+  "airdate": "2018-03-10",
+  "airdate_precision": "day",
+  "duration": "03:13:54",
+  "duration_seconds": 11634,
+  "byte_length": 465331935,
+  "valid_time": {
+    "start": "2018-03-10",
+    "end": null,
+    "precision": "day"
+  },
+  "observed_time": "2026-12-22",
+  "last_seen_at": "2026-12-22",
+  "sourceClass": "P5",
+  "sources": [
+    "soundcloud:jessejay"
+  ],
+  "status": "unreviewed",
+  "confidence": 0.0,
+  "review_state": "human_review_required",
+  "archive_type": "longform_dj_set",
+  "cue_grid_verified": false,
+  "tracklist_verified": false,
+  "artwork_verified": false,
+  "copyright_status": "unknown",
+  "ai_generated_material": "unknown",
+  "description": "Live Recording Groove Box 02 @ Club Schlaflos 10.03.2018",
+  "derived": {
+    "slug": "groove-box-02-club-schlaflos",
+    "series_evidence": "title",
+    "airdate_evidence": "description",
+    "bitrate_kbps": 320.0
+  }
+}

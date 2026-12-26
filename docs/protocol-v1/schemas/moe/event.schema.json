@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "moe/event.schema.json",
+  "title": "moe:event",
+  "allOf": [
+    {
+      "$ref": "../envelope.schema.json"
+    },
+    {
+      "properties": {
+        "ns": {
+          "const": "moe"
+        },
+        "type": {
+          "const": "event"
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "event"
+          ],
+          "properties": {
+            "event": {
+              "enum": [
+                "transition_done",
+                "transition_cancelled",
+                "xrun",
+                "buffer_scaled",
+                "track_loaded"
+              ]
+            }
+          }
+        }
+      },
+      "required": [
+        "t",
+        "data"
+      ]
+    },
+    {
+      "oneOf": [
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "event": {
+                  "const": "transition_done"
+                },
+                "from": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 4
+                },
+                "to": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 4
+                },
+                "mix_at_beat": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "event",
+                "from",
+                "to",
+                "mix_at_beat"
+              ],
+              "additionalProperties": false,
+              "type": "object"
+            }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "event": {
+                  "const": "transition_cancelled"
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "event",
+                "reason"
+              ],
+              "additionalProperties": false,
+              "type": "object"
+            }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "event": {
+                  "const": "xrun"
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "buffer": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "event",
+                "count",
+                "buffer"
+              ],
+              "additionalProperties": false,
+              "type": "object"
+            }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "event": {
+                  "const": "buffer_scaled"
+                },
+                "from": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "to": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "event",
+                "from",
+                "to"
+              ],
+              "additionalProperties": false,
+              "type": "object"
+            }
+          }
+        },
+        {
+          "properties": {
+            "data": {
+              "properties": {
+                "event": {
+                  "const": "track_loaded"
+                },
+                "deck": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 4
+                },
+                "bpm": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "key": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "camelot": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "event",
+                "deck",
+                "bpm",
+                "key",
+                "camelot"
+              ],
+              "additionalProperties": false,
+              "type": "object"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "moe/command.schema.json",
+  "title": "moe:cmd",
+  "allOf": [
+    { "$ref": "../envelope.schema.json" },
+    {
+      "properties": {
+        "ns": { "const": "moe" },
+        "type": { "const": "cmd" },
+        "cmd": {
+          "enum": ["load", "play", "pause", "stop", "seek", "set_pitch", "set_crossfader", "transition", "hush"]
+        }
+      },
+      "required": ["req_id", "cmd"]
+    },
+    {
+      "oneOf": [
+        {
+          "properties": {
+            "cmd": { "const": "load" },
+            "data": {
+              "type": "object",
+              "required": ["deck", "path"],
+              "additionalProperties": false,
+              "properties": {
+                "deck": { "type": "integer", "minimum": 1, "maximum": 4 },
+                "path": { "type": "string", "minLength": 1 }
+              }
+            }
+          },
+          "required": ["data"]
+        },
+        {
+          "properties": {
+            "cmd": { "const": "play" },
+            "data": {
+              "type": "object",
+              "required": ["deck"],
+              "additionalProperties": false,
+              "properties": {
+                "deck": { "type": "integer", "minimum": 1, "maximum": 4 },
+                "quantized": { "type": "boolean", "default": false }
+              }
+            }
+          },
+          "required": ["data"]
+        },
+        {
+          "properties": {
+            "cmd": { "const": "pause" },
+            "data": {
+              "type": "object",
+              "required": ["deck"],
+              "additionalProperties": false,
+              "properties": { "deck": { "type": "integer", "minimum": 1, "maximum": 4 } }
+            }
+          },
+          "required": ["data"]
+        },
+        {
+          "properties": {
+            "cmd": { "const": "stop" },
+            "data": {
+              "type": "object",
+              "required": ["deck"],
+              "additionalProperties": false,
+              "properties": { "deck": { "type": "integer", "minimum": 1, "maximum": 4 } }
+            }
+          },
+          "required": ["data"]
+        },
+        {
+          "properties": {
+            "cmd": { "const": "seek" },
+            "data": {
+              "type": "object",
+              "required": ["deck", "position"],
+              "additionalProperties": false,
+              "properties": {
+                "deck": { "type": "integer", "minimum": 1, "maximum": 4 },
+                "position": { "type": "number", "minimum": 0 }
+              }
+            }
+          },
+          "required": ["data"]
+        },
+        {
+          "properties": {
+            "cmd": { "const": "set_pitch" },
+            "data": {
+              "type": "object",
+              "required": ["deck", "pitch"],
+              "additionalProperties": false,
+              "properties": {
+                "deck": { "type": "integer", "minimum": 1, "maximum": 4 },
+                "pitch": { "type": "number", "minimum": -15, "maximum": 15 }
+              }
+            }
+          },
+          "required": ["data"]
+        },
+        {
+          "properties": {
+            "cmd": { "const": "set_crossfader" },
+            "data": {
+              "type": "object",
+              "required": ["group", "value"],
+              "additionalProperties": false,
+              "properties": {
+                "group": { "enum": ["A", "B"] },
+                "value": { "type": "integer", "minimum": 0, "maximum": 100 }
+              }
+            }
+          },
+          "required": ["data"]
+        },
+        {
+          "properties": {
+            "cmd": { "const": "transition" },
+            "data": {
+              "type": "object",
+              "required": ["from", "to", "bars"],
+              "additionalProperties": false,
+              "properties": {
+                "from": { "type": "integer", "minimum": 1, "maximum": 4 },
+                "to": { "type": "integer", "minimum": 1, "maximum": 4 },
+                "bars": { "enum": [4, 8, 16] }
+              }
+            }
+          },
+          "required": ["data"]
+        },
+        {
+          "properties": {
+            "cmd": { "const": "hush" },
+            "data": { "type": "object", "additionalProperties": false }
+          }
+        }
+      ]
+    }
+  ]
+}

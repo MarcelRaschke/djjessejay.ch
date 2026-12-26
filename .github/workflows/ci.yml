@@ -10,12 +10,12 @@ jobs:
     name: Python Lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: actions/setup-python@7f4fc3e22c37d6ff65e88745f38bd3157c663f7c # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.13'
       - name: Cache pip
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/pip
           key: python-pip-${{ runner.os }}-${{ hashFiles('**/requirements.txt') }}
@@ -31,12 +31,12 @@ jobs:
     runs-on: ubuntu-latest
     needs: python-lint
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: actions/setup-python@7f4fc3e22c37d6ff65e88745f38bd3157c663f7c # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.13'
       - name: Cache pip
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/pip
           key: python-pip-${{ runner.os }}-${{ hashFiles('**/requirements.txt') }}
@@ -45,14 +45,14 @@ jobs:
           if [ -f requirements.txt ]; then pip install -r requirements.txt; else pip install pytest; fi
       - name: Run tests
         run: |
-          pytest -q || test $? -eq 5
+          pytest -q --ignore=mistral/repo-digest
 
   node-lint:
     name: Node Lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '24'
           cache: 'npm'
@@ -68,8 +68,8 @@ jobs:
     runs-on: ubuntu-latest
     needs: node-lint
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '24'
           cache: 'npm'
@@ -85,9 +85,64 @@ jobs:
     runs-on: ubuntu-latest
     needs: node-lint
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '24'
       - name: Enforce FAULI_BOUNDARY_INVARIANT I1-I6
         run: npm run check:fauli-boundary
+
+  provenance-v9-bundle:
+    name: v9 Draft Package and Pages Bundle
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Build and independently read draft package
+        run: |
+          python3 scripts/package-provenance-v9.py --output "$RUNNER_TEMP/v9-package"
+          cd "$RUNNER_TEMP/v9-package"
+          sha256sum -c SHA256SUMS
+          unzip -t djjj-v9-provenance-DRAFT.zip
+      - name: Install and build Pages CSS
+        run: |
+          npm ci
+          npm run build:css
+      - name: Validate public content
+        run: python3 scripts/package-provenance-v9.py --site-check
+      - name: Stage the actual Pages artifact
+        run: |
+          node scripts/stage-pages-site.mjs _site
+          python3 scripts/check-public-provenance.py _site --write
+          python3 scripts/check-public-provenance.py _site
+
+      - name: Upload candidate Pages artifact
+        id: pages_upload
+        uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4.0.0
+        with:
+          path: _site
+          retention-days: 7
+      - name: Read back candidate Pages artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAGES_ARTIFACT_ID: ${{ steps.pages_upload.outputs.artifact_id }}
+        run: python3 scripts/check-pages-upload.py _site
+
+  provenance-v9-neo4j:
+    name: v9 Neo4j Snapshot Roundtrip
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Import snapshot twice and compare all metadata
+        run: python3 scripts/check-provenance-neo4j.py

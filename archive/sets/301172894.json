@@ -1,0 +1,46 @@
+{
+  "id": "set:sc-301172894",
+  "type": "Set",
+  "title": "Galaxy Space Night - Winter Essentials",
+  "artist": "artist:dj-jesse-jay",
+  "series": "Galaxy Space Night",
+  "platform": "soundcloud",
+  "guid": "tag:soundcloud,2010:tracks/301172894",
+  "platform_track_id": "301172894",
+  "canonical_url": "https://soundcloud.com/jessejay/galaxy-space-night-kingsday",
+  "media_url": "https://feeds.soundcloud.com/stream/301172894-jessejay-galaxy-space-night-kingsday.mp3",
+  "published_at": "2017-01-06",
+  "published_at_precision": "day",
+  "airdate": "2017-01-06",
+  "airdate_precision": "day",
+  "duration": "05:55:54",
+  "duration_seconds": 21354,
+  "byte_length": 854082816,
+  "valid_time": {
+    "start": "2017-01-06",
+    "end": null,
+    "precision": "day"
+  },
+  "observed_time": "2026-12-22",
+  "last_seen_at": "2026-12-22",
+  "sourceClass": "P5",
+  "sources": [
+    "soundcloud:jessejay"
+  ],
+  "status": "unreviewed",
+  "confidence": 0.0,
+  "review_state": "human_review_required",
+  "archive_type": "longform_dj_set",
+  "cue_grid_verified": false,
+  "tracklist_verified": false,
+  "artwork_verified": false,
+  "copyright_status": "unknown",
+  "ai_generated_material": "unknown",
+  "description": "Galaxy Space Night on Radio Lora 97,5Mhz 06.01.2017 Selected with finest filters , arranged and mixed by Michael Heikel & Jesse Jay",
+  "derived": {
+    "slug": "galaxy-space-night-winter-essentials",
+    "series_evidence": "title",
+    "airdate_evidence": "description",
+    "bitrate_kbps": 320.0
+  }
+}

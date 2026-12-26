@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "moe/telemetry.schema.json",
+  "title": "moe:telemetry (30 Hz)",
+  "allOf": [
+    { "$ref": "../envelope.schema.json" },
+    {
+      "properties": {
+        "ns": { "const": "moe" },
+        "type": { "const": "telemetry" },
+        "data": {
+          "type": "object",
+          "required": ["decks", "gate", "xrun_total", "buffer", "transition"],
+          "additionalProperties": false,
+          "properties": {
+            "decks": {
+              "type": "object",
+              "patternProperties": {
+                "^[1-4]$": {
+                  "type": "object",
+                  "required": ["playing", "bpm", "key", "position", "pitch"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "playing": { "type": "boolean" },
+                    "bpm": { "type": "number", "minimum": 0 },
+                    "key": { "type": ["string", "null"] },
+                    "position": { "type": "number", "minimum": 0 },
+                    "pitch": { "type": "number", "minimum": -15, "maximum": 15 }
+                  }
+                }
+              },
+              "additionalProperties": false
+            },
+            "gate": {
+              "type": "object",
+              "required": ["experts", "weights", "vocal_clash"],
+              "additionalProperties": false,
+              "properties": {
+                "experts": { "type": "array", "maxItems": 4, "items": { "type": "string" } },
+                "weights": { "type": "array", "maxItems": 4, "items": { "type": "number", "minimum": 0, "maximum": 1 } },
+                "vocal_clash": { "type": "number", "minimum": 0, "maximum": 1 }
+              }
+            },
+            "xrun_total": { "type": "integer", "minimum": 0 },
+            "buffer": { "enum": [1024, 2048] },
+            "transition": {
+              "type": "object",
+              "required": ["active", "progress"],
+              "additionalProperties": false,
+              "properties": {
+                "active": { "type": "boolean" },
+                "progress": { "type": "number", "minimum": 0, "maximum": 1 }
+              }
+            }
+          }
+        }
+      },
+      "required": ["t", "data"]
+    }
+  ]
+}

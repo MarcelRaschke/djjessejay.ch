@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sys/welcome.schema.json",
+  "title": "sys:welcome",
+  "allOf": [
+    { "$ref": "../envelope.schema.json" },
+    {
+      "properties": {
+        "ns": { "const": "sys" },
+        "type": { "const": "welcome" },
+        "data": {
+          "type": "object",
+          "required": ["proto", "engine"],
+          "additionalProperties": true,
+          "properties": {
+            "proto": { "type": "integer" },
+            "engine": {
+              "type": "object",
+              "required": ["name", "version", "connected"],
+              "additionalProperties": false,
+              "properties": {
+                "name": { "type": "string" },
+                "version": { "type": "string" },
+                "connected": { "type": "boolean" }
+              }
+            }
+          }
+        }
+      },
+      "required": ["data"]
+    }
+  ]
+}

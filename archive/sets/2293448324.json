@@ -1,0 +1,46 @@
+{
+  "id": "set:sc-2293448324",
+  "type": "Set",
+  "title": "Blue Dimension - Space Night 26.03.26, Jesse Jay all night long",
+  "artist": "artist:dj-jesse-jay",
+  "series": "Blue Dimension",
+  "platform": "soundcloud",
+  "guid": "tag:soundcloud,2010:tracks/2293448324",
+  "platform_track_id": "2293448324",
+  "canonical_url": "https://soundcloud.com/jessejay/blue-dimension-space-night-26",
+  "media_url": "https://feeds.soundcloud.com/stream/2293448324-jessejay-blue-dimension-space-night-26.mp3",
+  "published_at": "2026-03-30",
+  "published_at_precision": "day",
+  "airdate": "2026-03-26",
+  "airdate_precision": "day",
+  "duration": "05:52:44",
+  "duration_seconds": 21164,
+  "byte_length": 846577583,
+  "valid_time": {
+    "start": "2026-03-26",
+    "end": null,
+    "precision": "day"
+  },
+  "observed_time": "2026-12-22",
+  "last_seen_at": "2026-12-22",
+  "sourceClass": "P5",
+  "sources": [
+    "soundcloud:jessejay"
+  ],
+  "status": "unreviewed",
+  "confidence": 0.0,
+  "review_state": "human_review_required",
+  "archive_type": "longform_dj_set",
+  "cue_grid_verified": false,
+  "tracklist_verified": false,
+  "artwork_verified": false,
+  "copyright_status": "unknown",
+  "ai_generated_material": "unknown",
+  "description": "https://www.lora.ch/radio/sendungen/blue-dimension, www.bluedimension.ch",
+  "derived": {
+    "slug": "blue-dimension-space-night-26-03-26-jesse-jay-all-night-long",
+    "series_evidence": "title",
+    "airdate_evidence": "title",
+    "bitrate_kbps": 320.0
+  }
+}

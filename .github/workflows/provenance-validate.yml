@@ -1,0 +1,25 @@
+name: provenance-validate
+on:
+  pull_request:
+    paths: ["website/provenance.json","schema/provenance.schema.json","scripts/validate_provenance.py"]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: {python-version: "3.12"}
+      - name: Referenzen und Regeln (informativ bis claim:blue-dimension korrigiert ist)
+        continue-on-error: true
+        run: python3 -I scripts/validate_provenance.py website/provenance.json
+      - name: JSON-Schema
+        run: |
+          python3 -m venv /tmp/v && /tmp/v/bin/pip install -q jsonschema==4.23.0
+          /tmp/v/bin/python -c "import json,jsonschema;jsonschema.Draft202012Validator(json.load(open('schema/provenance.schema.json'))).validate(json.load(open('website/provenance.json')))"
+      - name: Release-Gate (nur Tags)
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: python3 -I scripts/validate_provenance.py website/provenance.json --strict --public

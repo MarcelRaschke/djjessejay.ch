@@ -1,0 +1,46 @@
+{
+  "id": "set:sc-2224050461",
+  "type": "Set",
+  "title": "DJ Upspace - Tripple J",
+  "artist": "artist:dj-jesse-jay",
+  "series": "Blue Dimension",
+  "platform": "soundcloud",
+  "guid": "tag:soundcloud,2010:tracks/2224050461",
+  "platform_track_id": "2224050461",
+  "canonical_url": "https://soundcloud.com/jessejay/dj-upspace-tripple-j-5",
+  "media_url": "https://feeds.soundcloud.com/stream/2224050461-jessejay-dj-upspace-tripple-j-5.mp3",
+  "published_at": "2025-12-04",
+  "published_at_precision": "day",
+  "airdate": null,
+  "airdate_precision": "unknown",
+  "duration": "00:59:59",
+  "duration_seconds": 3599,
+  "byte_length": 143995297,
+  "valid_time": {
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+  },
+  "observed_time": "2026-12-22",
+  "last_seen_at": "2026-12-22",
+  "sourceClass": "P5",
+  "sources": [
+    "soundcloud:jessejay"
+  ],
+  "status": "unreviewed",
+  "confidence": 0.0,
+  "review_state": "human_review_required",
+  "archive_type": "longform_dj_set",
+  "cue_grid_verified": false,
+  "tracklist_verified": false,
+  "artwork_verified": false,
+  "copyright_status": "unknown",
+  "ai_generated_material": "unknown",
+  "description": "Live Recording from Special Psy Night @ Blue Dimension on Radio LoRa 97,5, 12.09.02025",
+  "derived": {
+    "slug": "dj-upspace-tripple-j",
+    "series_evidence": "description",
+    "airdate_evidence": null,
+    "bitrate_kbps": 320.1
+  }
+}

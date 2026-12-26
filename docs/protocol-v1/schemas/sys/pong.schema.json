@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sys/pong.schema.json",
+  "title": "sys:pong",
+  "allOf": [
+    { "$ref": "../envelope.schema.json" },
+    { "properties": { "ns": { "const": "sys" }, "type": { "const": "pong" } }, "required": ["t"] }
+  ]
+}

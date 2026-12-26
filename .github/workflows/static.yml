@@ -9,10 +9,20 @@ on:
 
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
+    inputs:
+      bdsn_sha:
+        description: "BDSN release SHA that bdsn-sync requested (labels the run for its retry cooldown)"
+        required: false
+        default: ""
+
+# Dispatches from bdsn-sync carry the requested release in the run name, so a
+# failure can be tied to that release. Other runs keep the default name.
+run-name: ${{ github.event_name == 'workflow_dispatch' && inputs.bdsn_sha != '' && format('BDSN {0}', inputs.bdsn_sha) || '' }}
 
 # Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
@@ -28,12 +38,21 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+    env:
+      # secrets.* is not allowed in if:, presence is evaluated once here.
+      HAS_CF_PURGE: ${{ secrets.CF_CACHE_PURGE_TOKEN != '' && vars.CLOUDFLARE_ZONE_ID != '' }}
+      # The detached Edge policy signature is produced in this run from this key.
+      # Absent key fails closed below: Public Edge byte checks cannot pass for
+      # HTML that Cloudflare transforms without an authorizing signature.
+      HAS_EDGE_SIGNING_KEY: ${{ secrets.EDGE_POLICY_SIGNING_KEY != '' }}
+      BDSN_REPO: MarcelRaschke/Blue-Dimension-
+      BDSN_TAG: bdsn-live
     steps:
       - name: Checkout
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24.x
           cache: npm
@@ -50,31 +69,236 @@ jobs:
           TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
         run: npm run build:html
 
-      - name: Remove large/unnecessary files before upload
+      - name: Validate public provenance bundle
+        run: python3 scripts/package-provenance-v9.py --site-check
+
+      - name: Stage public site allowlist
+        # Copies only lib/public-site.js entries into _site. Server code, package
+        # manifests, docs, tests and dotfiles are never part of the Pages artifact.
+        run: node scripts/stage-pages-site.mjs _site
+
+      # Blue Dimension under /BDSN/. Source of truth is the tag bdsn-live in
+      # Blue-Dimension-, set by its "Release BDSN" workflow after all checks.
+      # No token: public repo, read-only checkout. The checker used here is
+      # this repo's own copy, no code from the other repo is executed.
+      - name: Resolve BDSN release
+        id: bdsn
+        env:
+          REQUESTED_SHA: ${{ inputs.bdsn_sha }}
         run: |
-          # Remove database dumps (SQL/XML archives)
-          rm -f *.sql *.xml
-          # Remove video files (large legacy assets)
-          rm -f *.mov *.mp4 *.webm
-          # Remove Flash files (non-functional)
-          rm -f *.swf
-          # Remove old HTML versions (not needed for deploy)
-          rm -f home.html home.htm
-          # Remove web scraper utility (not site content)
-          rm -rf web_scraper
-          # Remove markdown docs and license (not served, just metadata)
-          rm -f *.md CONTRIBUTING.md CODE_OF_CONDUCT.md LICENSE
-          # Remove legacy files
-          rm -f michi.swf get_flashplayer_88_31.gif
-          # Remove node_modules (not needed for static deployment)
-          rm -rf node_modules
+          set -euo pipefail
+          # A bdsn-sync dispatch builds exactly the release it requested, so the run
+          # name (BDSN <sha>) and the built content always agree, even if the tag
+          # moves while the run is queued. Other runs follow the tag.
+          if [ -n "${REQUESTED_SHA:-}" ]; then
+            [[ "$REQUESTED_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::bdsn_sha ist keine vollständige Commit-SHA"; exit 1; }
+            sha="$REQUESTED_SHA"
+            echo "BDSN: angeforderter Release ${sha}" >> "$GITHUB_STEP_SUMMARY"
+          else
+            sha="$(git ls-remote "https://github.com/${BDSN_REPO}.git" "refs/tags/${BDSN_TAG}^{}" | cut -f1)"
+            [ -n "$sha" ] || sha="$(git ls-remote "https://github.com/${BDSN_REPO}.git" "refs/tags/${BDSN_TAG}" | cut -f1)"
+          fi
+          if [ -z "$sha" ]; then
+            echo "::notice::${BDSN_TAG} existiert noch nicht; /BDSN/ wird nicht veröffentlicht."
+            echo "staged=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::ungültige SHA"; exit 1; }
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "staged=true" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout Blue Dimension (bdsn-live)
+        if: steps.bdsn.outputs.staged == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ env.BDSN_REPO }}
+          ref: ${{ steps.bdsn.outputs.sha }}
+          path: .bdsn-src
+          persist-credentials: false
+          sparse-checkout: public
+          sparse-checkout-cone-mode: true
+
+      - name: Verify and stage /BDSN/
+        if: steps.bdsn.outputs.staged == 'true'
+        env:
+          BDSN_SHA: ${{ steps.bdsn.outputs.sha }}
+        run: |
+          set -euo pipefail
+          python3 scripts/check-site.py .bdsn-src/public --allow-prefix /media/gallery/
+          rm -rf _site/BDSN
+          cp -r .bdsn-src/public _site/BDSN
+          printf '%s\n' "$BDSN_SHA" > _site/BDSN/bdsn-version.txt
+          rm -rf .bdsn-src
+          echo "BDSN ${BDSN_SHA} unter /BDSN/ bereitgestellt" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Verify final public provenance bytes
+        run: python3 scripts/check-public-provenance.py _site --write
 
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
+        id: pages_upload
+        uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4.0.0
         with:
-          # Upload minimal, optimized site directory
-          path: '.'
+          path: '_site'
+          retention-days: 7
+
+      - name: Verify uploaded Pages artifact
+        id: verified_pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAGES_ARTIFACT_ID: ${{ steps.pages_upload.outputs.artifact_id }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/edge-evidence"
+          python3 scripts/check-pages-upload.py _site --save-zip "$RUNNER_TEMP/pages.zip"
+
+      - name: Prepare commit-bound Edge policy candidate
+        env:
+          ARTIFACT_ID: ${{ steps.pages_upload.outputs.artifact_id }}
+          ARTIFACT_DIGEST: ${{ steps.verified_pages.outputs.artifact_digest }}
+        run: |
+          python3 scripts/edge_provenance.py \
+             --zip "$RUNNER_TEMP/pages.zip" --digest "$ARTIFACT_DIGEST" \
+             --commit "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID" --artifact-id "$ARTIFACT_ID" \
+             --candidate "$RUNNER_TEMP/edge-evidence/policy.json" \
+             --report "$RUNNER_TEMP/edge-evidence/report.json" --prepare-only
 
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+      - name: Purge Cloudflare cache
+        if: env.HAS_CF_PURGE == 'true'
+        env:
+          CF_TOKEN: ${{ secrets.CF_CACHE_PURGE_TOKEN }}
+          CF_ZONE: ${{ vars.CLOUDFLARE_ZONE_ID }}
+        run: |
+          set -euo pipefail
+          resp="$(curl -sS -X POST "https://api.cloudflare.com/client/v4/zones/${CF_ZONE}/purge_cache" \
+            -H "Authorization: Bearer ${CF_TOKEN}" -H "Content-Type: application/json" \
+            --data '{"purge_everything":true}')"
+          echo "$resp" | python3 -c 'import json,sys; sys.exit(0 if json.load(sys.stdin).get("success") else 1)' \
+            || echo "::warning::Cloudflare-Purge fehlgeschlagen"
+
+      - name: Require Edge policy signing key
+        if: env.HAS_EDGE_SIGNING_KEY != 'true'
+        run: |
+          echo "::error::EDGE_POLICY_SIGNING_KEY ist nicht gesetzt. Cloudflare transformiert HTML (SFA/JSD), deshalb kann die oeffentliche Byte-Pruefung ohne detached Signatur nie gruen werden. Schluessel als Repository-Secret hinterlegen; siehe docs/EDGE-PROVENANCE-ACCEPTANCE.md und .github/secrets-inventory.json."
+          exit 1
+
+      - name: Sign Edge policy candidate (detached)
+        if: env.HAS_EDGE_SIGNING_KEY == 'true'
+        env:
+          EDGE_POLICY_SIGNING_KEY_B64: ${{ secrets.EDGE_POLICY_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          ev="$RUNNER_TEMP/edge-evidence"
+          key="$RUNNER_TEMP/edge-signing-key.pem"
+          umask 077
+          # The key stays outside $ev: that directory is uploaded as evidence.
+          trap 'rm -f "$key"' EXIT
+          case "$EDGE_POLICY_SIGNING_KEY_B64" in
+            *BEGIN*) printf '%s\n' "$EDGE_POLICY_SIGNING_KEY_B64" > "$key" ;;
+            *)
+              if ! printf '%s' "$EDGE_POLICY_SIGNING_KEY_B64" | base64 -d > "$key" 2>/dev/null; then
+                echo "::error::EDGE_POLICY_SIGNING_KEY ist weder PEM noch gueltiges Base64"
+                exit 1
+              fi
+              ;;
+          esac
+          if ! openssl pkey -in "$key" -noout 2>/dev/null; then
+            echo "::error::EDGE_POLICY_SIGNING_KEY ist kein gueltiger PEM-Schluessel"
+            exit 1
+          fi
+          # Sign only when the derived public key is the pinned verifier key.
+          derived="$(openssl pkey -in "$key" -pubout -outform DER | sha256sum | cut -d' ' -f1)"
+          pinned="$(openssl pkey -pubin -in provenance/edge/trusted-signer.pem -outform DER | sha256sum | cut -d' ' -f1)"
+          if [ "$derived" != "$pinned" ]; then
+            echo "::error::Signaturschluessel passt nicht zum gepinnten Verifier-Key. Erwartet $pinned, abgeleitet $derived"
+            exit 1
+          fi
+          cp "$ev/policy.json" "$ev/policy.signed.json"
+          openssl pkeyutl -sign -rawin -inkey "$key" \
+            -in "$ev/policy.signed.json" -out "$ev/policy.signed.sig"
+          sig_size="$(wc -c < "$ev/policy.signed.sig")"
+          if [ "$sig_size" != "64" ]; then
+            echo "::error::Unerwartete Signaturlaenge: $sig_size Bytes statt 64"
+            exit 1
+          fi
+          echo "Edge-Policy fuer $GITHUB_SHA signiert (Ed25519, 64 Bytes, Key $derived)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Verify deployed v9 content
+        timeout-minutes: 16
+        env:
+          ARTIFACT_ID: ${{ steps.pages_upload.outputs.artifact_id }}
+          ARTIFACT_DIGEST: ${{ steps.verified_pages.outputs.artifact_digest }}
+        run: |
+          # Retry propagation/transport only. The detached signature over the
+          # canonical policy authorizes exactly the allowlisted Cloudflare
+          # SFA/JSD transforms for this artifact.
+          ev="$RUNNER_TEMP/edge-evidence"
+          for i in $(seq 1 78); do
+            rc=0
+            python3 scripts/edge_provenance.py \
+               --zip "$RUNNER_TEMP/pages.zip" --digest "$ARTIFACT_DIGEST" \
+               --commit "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID" --artifact-id "$ARTIFACT_ID" \
+               --candidate "$ev/policy.json" \
+               --policy "$ev/policy.signed.json" --signature "$ev/policy.signed.sig" \
+               --report "$ev/report.json" || rc=$?
+            case "$rc" in
+              0) exit 0 ;;
+              3) echo "::error::Edge bytes reconstructed; signed policy did not authorize them"; exit 3 ;;
+              75) sleep 10 ;;
+              *) exit "$rc" ;;
+            esac
+          done
+          echo "::error::Public deployment did not propagate within the time limit"
+          exit 1
+
+      - name: Upload Edge verification evidence
+        if: always() && steps.verified_pages.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: edge-provenance-evidence
+          path: ${{ runner.temp }}/edge-evidence/
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Verify canonical host and WWW redirect
+        run: ./scripts/verify-live-edge.sh
+
+      - name: Verify /BDSN/ live
+        if: steps.bdsn.outputs.staged == 'true'
+        env:
+          BDSN_SHA: ${{ steps.bdsn.outputs.sha }}
+        run: |
+          set -euo pipefail
+          # Zwei Adressen, zwei Aussagen. Besucher kommen ueber den Worker an
+          # djjessejay.ch; Cloudflare schreibt dort HTML um (gemessen im Lauf
+          # 51757829515: +1127 Bytes durch <meta name="agent:*"> fuer AI Search und
+          # das challenge-platform-Script). Byte-Gleichheit mit dem Build ist
+          # deshalb nur am Pages-Origin ohne Cloudflare messbar. Der Edge-Teil
+          # prueft, was ein Besucher bekommt: HTTP 200 und die Release-Version.
+          # Derselbe Browser-UA wie scripts/verify-live-edge.sh: ohne ihn antwortet
+          # Cloudflare mit 403 samt Challenge, gemessen aus dem Sandbox-Netz.
+          browser_ua="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36"
+          owner="$(printf '%s' "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')"
+          repo="$(printf '%s' "${GITHUB_REPOSITORY#*/}" | tr '[:upper:]' '[:lower:]')"
+          origin="https://${owner}.github.io/${repo}"
+          [ -s _site/BDSN/index.html ] || { echo "::error::_site/BDSN/index.html fehlt oder ist leer"; exit 1; }
+          want_html="$(sha256sum _site/BDSN/index.html | cut -d' ' -f1)"
+          page="$RUNNER_TEMP/bdsn-index.html"
+          for i in $(seq 1 78); do
+            live="$(curl -fsS -A "$browser_ua" "https://djjessejay.ch/BDSN/bdsn-version.txt" 2>/dev/null | tr -d '[:space:]' || true)"
+            edge="$(curl -sS -A "$browser_ua" -o /dev/null -w '%{http_code}' "https://djjessejay.ch/BDSN/" 2>/dev/null || true)"
+            # Hash only a complete HTTP 200 body; a failed or empty request is retried.
+            html=""
+            rm -f "$page"
+            code="$(curl -sS -A "$browser_ua" -o "$page" -w '%{http_code}' "${origin}/BDSN/" 2>/dev/null || true)"
+            if [ "$code" = "200" ] && [ -s "$page" ]; then
+              html="$(sha256sum "$page" | cut -d' ' -f1)"
+            fi
+            if [ "$live" = "$BDSN_SHA" ] && [ "$edge" = "200" ] && [ -n "$html" ] && [ "$html" = "$want_html" ]; then
+              echo "BDSN live: $BDSN_SHA (Edge 200, Version aktuell, HTML-Bytes am Origin identisch mit dem Build)"; exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::/BDSN/ nach 13 min nicht bestaetigt (Version live: ${live:-none}, Edge: ${edge:-none}, Origin-HTML gleich Build: $([ "$html" = "$want_html" ] && echo ja || echo nein))"
+          exit 1

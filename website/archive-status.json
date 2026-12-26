@@ -1,0 +1,229 @@
+{
+  "schemaVersion": "1.0.0",
+  "releaseTarget": "v9",
+  "tag": "v9public-provenance-rc",
+  "assessedAt": "2026-12-18",
+  "baselineCommit": "420614ddd6b79896a35196026f96620b1c906caa",
+  "readiness": "NOT_READY",
+  "ledger": "provenance.json",
+  "appendix": "../presskit/ARCHIVE_CITATION_APPENDIX.html",
+  "claimCount": 14,
+  "verifiedArchiveReceiptCount": 4,
+  "archiveReceipts": [
+    {
+      "sourceId": "lora:gsn",
+      "originalUrl": "https://www.lora.ch/radio/sendungen/galaxy-space-night",
+      "captureUrl": "https://web.archive.org/web/20250124163400id_/https://www.lora.ch/radio/sendungen/galaxy-space-night",
+      "capturedAt": "2025-01-24T16:34:00Z",
+      "cdxSha1Base32": "TRLLQUAI4WQL4KFWAN2YRV6FCYL5ONTN",
+      "sha256": "dda9d299136fb895d4c720aa1c7e88941eb101b105ee36d6b2ee5093c05615dd",
+      "checkedAt": "2026-12-18",
+      "scope": "programme listing only"
+    },
+    {
+      "sourceId": "lora:bd",
+      "originalUrl": "https://www.lora.ch/radio/sendungen/blue-dimension",
+      "captureUrl": "https://web.archive.org/web/20250420225358id_/https://www.lora.ch/radio/sendungen/blue-dimension",
+      "capturedAt": "2025-04-20T22:53:58Z",
+      "cdxSha1Base32": "VKXFGFXT3DKFGVRPXPCTZWAPUDJ7ZA55",
+      "sha256": "925d031ea5ddc956f033e20faa9ea55b2a1a6ddef53742c55c03b26e9b32360c",
+      "checkedAt": "2026-12-18",
+      "scope": "programme listing only"
+    },
+    {
+      "sourceId": "lora:bd",
+      "originalUrl": "https://www.lora.ch/radio/sendungen/blue-dimension",
+      "captureUrl": "https://web.archive.org/web/20251011035855id_/https://www.lora.ch/radio/sendungen/blue-dimension",
+      "capturedAt": "2025-10-11T03:58:55Z",
+      "cdxSha1Base32": "FYNO3UHQF6NISSSPJ5F6EUFLKKR7TW6Z",
+      "sha256": "af749bd674347d7a7abab517039d8933415300d2500f917e08e5c5065b5fad8e",
+      "checkedAt": "2026-12-18",
+      "scope": "programme listing only"
+    },
+    {
+      "sourceId": "lora:bd",
+      "originalUrl": "https://www.lora.ch/radio/sendungen/blue-dimension",
+      "captureUrl": "https://web.archive.org/web/20260819060507id_/https://www.lora.ch/radio/sendungen/blue-dimension",
+      "capturedAt": "2026-08-19T06:05:07Z",
+      "cdxSha1Base32": "T7H3GKAKFUSR3STD5UX4VGTXUJVQ7DKR",
+      "sha256": "f7e35a5cccf987f06d7ced879830083ba7baf16c88b5a8fcd2762200c8fa0261",
+      "checkedAt": "2026-12-18",
+      "scope": "programme listing only"
+    }
+  ],
+  "claims": [
+    {
+      "id": "claim:artist-name",
+      "status": "supported",
+      "review_state": "human_review_required",
+      "sources": [
+        "repo:index.html",
+        "repo:CLAUDE.md",
+        "soundcloud:jessejay"
+      ],
+      "sourceResolution": "resolved",
+      "archiveStatus": "MISSING"
+    },
+    {
+      "id": "claim:location",
+      "status": "supported",
+      "review_state": "human_review_required",
+      "sources": [
+        "repo:index.html",
+        "soundcloud:jessejay"
+      ],
+      "sourceResolution": "resolved",
+      "archiveStatus": "MISSING"
+    },
+    {
+      "id": "claim:active-since",
+      "status": "supported",
+      "review_state": "human_review_required",
+      "sources": [
+        "repo:index.html",
+        "soundcloud:jessejay",
+        "repo:canonical-profile"
+      ],
+      "sourceResolution": "resolved",
+      "archiveStatus": "MISSING"
+    },
+    {
+      "id": "claim:radio-association",
+      "status": "supported",
+      "review_state": "human_review_required",
+      "sources": [
+        "repo:index.html",
+        "soundcloud:jessejay",
+        "soundcloud:blue-dimension-2026",
+        "repo:canonical-profile"
+      ],
+      "sourceResolution": "partial",
+      "archiveStatus": "MISSING"
+    },
+    {
+      "id": "claim:galaxy-space-night",
+      "status": "supported",
+      "review_state": "human_review_required",
+      "sources": [
+        "soundcloud:galaxy-space-night",
+        "residentadvisor:event-896816",
+        "lora:gsn",
+        "lora:bd"
+      ],
+      "sourceResolution": "partial",
+      "archiveStatus": "PARTIAL"
+    },
+    {
+      "id": "claim:blue-dimension",
+      "status": "supported",
+      "review_state": "human_review_required",
+      "sources": [
+        "repo:index.html",
+        "soundcloud:blue-dimension-2026",
+        "repo:canonical-profile",
+        "lora:bd"
+      ],
+      "sourceResolution": "partial",
+      "archiveStatus": "PARTIAL"
+    },
+    {
+      "id": "claim:radio-since-2001",
+      "status": "probable",
+      "review_state": "human_review_required",
+      "sources": [
+        "repo:historical-biography",
+        "soundcloud:jessejay",
+        "repo:canonical-profile"
+      ],
+      "sourceResolution": "partial",
+      "archiveStatus": "MISSING"
+    },
+    {
+      "id": "claim:current-radio-schedule",
+      "status": "supported",
+      "review_state": "human_review_required",
+      "sources": [
+        "lora:2026-12-11",
+        "lora:2026-12-18"
+      ],
+      "sourceResolution": "resolved",
+      "archiveStatus": "MISSING"
+    },
+    {
+      "id": "claim:identity-positioning",
+      "status": "supported",
+      "review_state": "human_review_required",
+      "sources": [
+        "repo:AGENTS.md",
+        "repo:docs/GOVERNANCE.md",
+        "repo:website/provenance.json"
+      ],
+      "sourceResolution": "resolved",
+      "archiveStatus": "MISSING"
+    },
+    {
+      "id": "claim:identity-line",
+      "status": "supported",
+      "review_state": "human_review_required",
+      "sources": [
+        "repo:AGENTS.md",
+        "repo:docs/GOVERNANCE.md",
+        "repo:website/provenance.json"
+      ],
+      "sourceResolution": "resolved",
+      "archiveStatus": "MISSING"
+    },
+    {
+      "id": "claim:extended-identity-line",
+      "status": "supported",
+      "review_state": "human_review_required",
+      "sources": [
+        "repo:AGENTS.md",
+        "repo:docs/GOVERNANCE.md",
+        "repo:website/provenance.json"
+      ],
+      "sourceResolution": "resolved",
+      "archiveStatus": "MISSING"
+    },
+    {
+      "id": "claim:blue-dimension-playlist-2025",
+      "status": "supported",
+      "review_state": "human_review_required",
+      "sources": [
+        "source:blue-dimension-playlist-2025",
+        "lora:2025-08-22"
+      ],
+      "sourceResolution": "resolved",
+      "archiveStatus": "MISSING"
+    },
+    {
+      "id": "claim:schlaflos-live-recording-2018",
+      "status": "supported",
+      "review_state": "human_review_required",
+      "sources": [
+        "source:schlaflos-live-recording-2018"
+      ],
+      "sourceResolution": "resolved",
+      "archiveStatus": "MISSING"
+    },
+    {
+      "id": "claim:blue-dimension-space-night-2026",
+      "status": "supported",
+      "review_state": "human_review_required",
+      "sources": [
+        "source:blue-dimension-space-night-2026",
+        "lora:2026-03-27"
+      ],
+      "sourceResolution": "resolved",
+      "archiveStatus": "MISSING"
+    }
+  ],
+  "blockers": [
+    "Historical references and claim-level coverage incomplete",
+    "Independent human release review pending",
+    "Public deployment acceptance and final ZIP verification pending"
+  ],
+  "limitations": [
+    "Receipts cover historical station listings, not artist participation, audio, December episodes or a continuous schedule."
+  ]
+}

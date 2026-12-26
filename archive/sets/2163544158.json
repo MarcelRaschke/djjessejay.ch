@@ -1,0 +1,46 @@
+{
+  "id": "set:sc-2163544158",
+  "type": "Set",
+  "title": "2025-08-22-02-00-00",
+  "artist": "artist:dj-jesse-jay",
+  "series": null,
+  "platform": "soundcloud",
+  "guid": "tag:soundcloud,2010:tracks/2163544158",
+  "platform_track_id": "2163544158",
+  "canonical_url": "https://soundcloud.com/jessejay/2025-08-22-02-00-00x-3",
+  "media_url": "https://feeds.soundcloud.com/stream/2163544158-jessejay-2025-08-22-02-00-00x-3.mp3",
+  "published_at": "2025-09-02",
+  "published_at_precision": "day",
+  "airdate": "2025-08-22",
+  "airdate_precision": "day",
+  "duration": "00:59:59",
+  "duration_seconds": 3599,
+  "byte_length": 143999040,
+  "valid_time": {
+    "start": "2025-08-22",
+    "end": null,
+    "precision": "day"
+  },
+  "observed_time": "2026-12-22",
+  "last_seen_at": "2026-12-22",
+  "sourceClass": "P5",
+  "sources": [
+    "soundcloud:jessejay"
+  ],
+  "status": "unreviewed",
+  "confidence": 0.0,
+  "review_state": "human_review_required",
+  "archive_type": "longform_dj_set",
+  "cue_grid_verified": false,
+  "tracklist_verified": false,
+  "artwork_verified": false,
+  "copyright_status": "unknown",
+  "ai_generated_material": "unknown",
+  "description": "2025-08-22-02-00-00 by DJ Jesse Jay",
+  "derived": {
+    "slug": "2025-08-22-02-00-00",
+    "series_evidence": null,
+    "airdate_evidence": "title",
+    "bitrate_kbps": 320.1
+  }
+}
