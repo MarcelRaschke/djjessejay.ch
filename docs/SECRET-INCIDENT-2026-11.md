@@ -69,8 +69,9 @@ indirekt über die `HAS_*`-Guards und Fehlermeldungen der Workflow-Läufe bestim
 | `GH_PR_TOKEN` | unbekannt | `auto-pr.yml` lief am 23.12.2026 erfolgreich, der Token wird dort ungeguarded übergeben |
 
 Daraus folgen zwei Aussagen: Zwei inventarisierte Secrets sind belegt abwesend (`SECRETS_AUDIT_TOKEN`,
-`V9_ADMIN_TOKEN`). `CF_CACHE_PURGE_TOKEN` gilt erst dann als abwesend, wenn auch `vars.CLOUDFLARE_ZONE_ID` fehlt; der
-Lauf belegt nur, dass mindestens eines von beiden fehlt. Drei inventarisierte Secrets haben einen Konsumenten, der
+`V9_ADMIN_TOKEN`). `CF_CACHE_PURGE_TOKEN` ist nicht belegt. `HAS_CF_PURGE` in `static.yml` ist auch dann `false`, wenn nur
+`vars.CLOUDFLARE_ZONE_ID` fehlt. Auf Abwesenheit des Tokens darf nur geschlossen werden, wenn die Zone-ID im selben
+Lauf gesetzt war. Sonst bleibt der Status unbekannt, bis das Secret unabhängig geprüft ist. Drei inventarisierte Secrets haben einen Konsumenten, der
 nie gelaufen ist. Das Inventar beschreibt damit einen Sollzustand, nicht den Istzustand.
 
 ## 5. Befunde
