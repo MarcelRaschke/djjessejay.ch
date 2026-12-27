@@ -92,6 +92,18 @@ jobs:
       - name: Enforce FAULI_BOUNDARY_INVARIANT I1-I6
         run: npm run check:fauli-boundary
 
+  manni-boundary:
+    name: MANNI Boundary Invariant
+    runs-on: ubuntu-latest
+    needs: node-lint
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+      - name: Enforce MANNI_BOUNDARY_INVARIANT I1-I6
+        run: npm run check:manni-boundary
+
   provenance-v9-bundle:
     name: v9 Draft Package and Pages Bundle
     runs-on: ubuntu-latest
