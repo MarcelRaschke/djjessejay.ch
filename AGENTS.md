@@ -111,6 +111,8 @@ Claims about DJ Jesse Jay, Blue Dimension, Radio LoRa, Galaxy Space Night, venue
 
 Use `possible`, `probable`, `supported`, `verified` and `contradicted` carefully. Do not infer `verified` from repetition alone.
 
+The same discipline applies to claims about the work itself, not only to claims about the artist. The argument for a change, written before the change exists, is a [Work of Concept](docs/WORK-OF-CONCEPT.md) and can support a claim at `probable` and no higher. The work done to make the change fail, with the failure modes provoked and the results commit-bound, is a [Work of Proof](docs/WORK-OF-PROOF.md) and can raise it to `supported`. A check that has never been made to fail is `probable`, not `supported`: a green run shows that the check did not object to this input, not that it would have objected to anything. `verified` still needs independent human review.
+
 ## Valid Time vs Observed Time
 
 - `valid_time` describes when a claim is supposed to be true.
