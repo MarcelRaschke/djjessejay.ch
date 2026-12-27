@@ -82,7 +82,7 @@ class BuildDeterminismTests(unittest.TestCase):
 
 
 class EvidenceGapTests(unittest.TestCase):
-    def test_missing_date_and_platform_are_pending_without_changing_record(self):
+    def test_missing_date_and_platform_pending_without_changing_record(self):
         records = [
             {"id": "set:1", "airdate": None, "status": "unreviewed"},
             {"id": "set:2", "airdate": "2026-01-02", "platform": "soundcloud",
@@ -98,17 +98,22 @@ class EvidenceGapTests(unittest.TestCase):
         self.assertEqual(records, original)
 
     def test_bad_link_is_not_platform_evidence(self):
-        record = {"id": "set:1", "airdate": "2026-01-02", "platform": "soundcloud",
-                  "canonical_url": "https://soundcloud.com.evil.invalid/example",
-                  "sources": ["soundcloud:jessejay"], "guid": "example",
-                  "observed_time": "2026-12-22"}
+        record = {
+            "id": "set:1", "airdate": "2026-01-02", "platform": "soundcloud",
+            "canonical_url": "https://soundcloud.com.evil.invalid/example",
+            "sources": ["soundcloud:jessejay"], "guid": "example",
+            "observed_time": "2026-12-22",
+        }
         self.assertEqual(COVERAGE.evidence_gaps([record])[0]["reasons"],
                          ["platform_evidence_missing"])
 
     def test_rights_review_is_not_inferred_from_a_link(self):
-        review = COVERAGE.rights_review([{"id": "set:1", "copyright_status": "unknown"}])
+        review = COVERAGE.rights_review([
+            {"id": "set:1", "copyright_status": "unknown"},
+        ])
         self.assertEqual(review["records"], [
-            {"id": "set:1", "copyrightStatus": "unknown", "publicationReview": "Pending"},
+            {"id": "set:1", "copyrightStatus": "unknown",
+             "publicationReview": "Pending"},
         ])
 
 
@@ -116,7 +121,9 @@ class CheckAgainstRepositoryTests(unittest.TestCase):
     """Das Repository selbst muss --check bestehen (verhindert Drift)."""
 
     def test_committed_coverage_json_matches_the_registry(self):
-        self.assertTrue(COVERAGE.COVERAGE.exists(), "archive/coverage.json fehlt")
+        self.assertTrue(
+            COVERAGE.COVERAGE.exists(), "archive/coverage.json fehlt"
+        )
         stored = json.loads(COVERAGE.COVERAGE.read_text(encoding="utf-8"))
         expected = COVERAGE.build(stored["generatedAt"])
         self.assertEqual(expected, stored)

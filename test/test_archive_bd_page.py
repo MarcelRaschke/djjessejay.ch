@@ -74,28 +74,36 @@ class PageBlockTests(unittest.TestCase):
     def test_page_coverage_matches_every_year_and_gaps(self):
         coverage = json.loads(RENDER.COVERAGE.read_text(encoding="utf-8"))
         content = block()
-        self.assertIn(f'{coverage["registryCount"]} sets across all series', content)
+        self.assertIn(
+            f'{coverage["registryCount"]} sets across all series', content
+        )
         self.assertIn(f'{len(coverage["evidenceGaps"])} with pending', content)
-        self.assertIn(f'{len(coverage["rightsReview"]["records"])} require separate rights review', content)
+        rights = len(coverage["rightsReview"]["records"])
+        self.assertIn(f'{rights} require separate rights review', content)
         for year, counts in coverage["byCrosscheckYear"].items():
             self.assertIn(
-                f'{year}: {counts["checked"]} checked · {counts["documented"]} programme entries · '
-                f'{counts["notFound"]} URL gaps · {counts["withRecording"]} date-matched · '
+                f'{year}: {counts["checked"]} checked · '
+                f'{counts["documented"]} programme entries · '
+                f'{counts["notFound"]} URL gaps · '
+                f'{counts["withRecording"]} date-matched · '
                 f'{counts["withoutRecording"]} unmatched (Pending).', content
             )
         for year, count in coverage["bySetYear"]["withAirdate"].items():
             self.assertIn(f'{year}: {count}', content)
-        self.assertIn(f'undated (Pending): {coverage["bySetYear"]["withoutAirdate"]}', content)
+        undated = coverage["bySetYear"]["withoutAirdate"]
+        self.assertIn(f'undated (Pending): {undated}', content)
         gap = coverage["historicalGap"]
-        self.assertIn(f'{gap["from"]}–{gap["to"]}: station-edition crosscheck not yet verified', content)
+        self.assertIn(
+            f'{gap["from"]}–{gap["to"]}: station-edition crosscheck '
+            "not yet verified", content
+        )
         self.assertIn("not verified airtime or audio", content)
         self.assertIn("not proof of no broadcast", content)
 
     def test_stale_page_counts_detected(self):
         old_text = RENDER.PAGE.read_text(encoding="utf-8")
-        self.assertNotEqual(RENDER.splice(old_text.replace("Platform registry:", "Incorrect:"),
-                                        RENDER.render(12)),
-                            old_text.replace("Platform registry:", "Incorrect:"))
+        changed = old_text.replace("Platform registry:", "Incorrect:")
+        self.assertNotEqual(RENDER.splice(changed, RENDER.render(12)), changed)
 
     def test_station_archive_lists_only_documented_ausgaben(self):
         snapshot = json.loads(
