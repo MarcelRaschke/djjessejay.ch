@@ -68,8 +68,11 @@ indirekt über die `HAS_*`-Guards und Fehlermeldungen der Workflow-Läufe bestim
 | `AUDIO_HOST_ATTESTATION_B64`, `AUDIO_HOST_ROOT_PUB_B64` | unbekannt | letzter Lauf übersprang die Tests („No audio-intelligence-moe/tests directory present") |
 | `GH_PR_TOKEN` | unbekannt | `auto-pr.yml` lief am 23.12.2026 erfolgreich, der Token wird dort ungeguarded übergeben |
 
-Daraus folgen zwei Aussagen: Drei inventarisierte Secrets existieren nicht, und drei inventarisierte Secrets haben
-einen Konsumenten, der nie gelaufen ist. Das Inventar beschreibt damit einen Sollzustand, nicht den Istzustand.
+Daraus folgen zwei Aussagen: Zwei inventarisierte Secrets sind belegt abwesend (`SECRETS_AUDIT_TOKEN`,
+`V9_ADMIN_TOKEN`). `CF_CACHE_PURGE_TOKEN` ist nicht belegt. `HAS_CF_PURGE` in `static.yml` ist auch dann `false`, wenn nur
+`vars.CLOUDFLARE_ZONE_ID` fehlt. Auf Abwesenheit des Tokens darf nur geschlossen werden, wenn die Zone-ID im selben
+Lauf gesetzt war. Sonst bleibt der Status unbekannt, bis das Secret unabhängig geprüft ist. Drei inventarisierte Secrets haben einen Konsumenten, der
+nie gelaufen ist. Das Inventar beschreibt damit einen Sollzustand, nicht den Istzustand.
 
 ## 5. Befunde
 
@@ -126,11 +129,19 @@ Reihenfolge und Begründung. Werte werden ausschließlich in der jeweiligen Kons
    Routes > Edit, ausschließlich diese eine Zone, kein Account-weites Token. `infra/cloudflare/wrangler.toml`
    bindet Apex- und `www`-Route; `deploy-wdjjj.yml` braucht für Routenänderungen beide Rechte, Scripts Edit
    allein reicht nicht. Fehlt Routes Edit, war das laut `DNS_CONFIG.md` bereits einmal Ursache eines
-   mehrtägigen Apex-Ausfalls (522, 16.10.–2.11.2026). Überschreiben, dann `gh workflow run deploy-wdjjj.yml` auf
-   dem Notfallpfad. Verifikation: `GET /__wdjjj/health` liefert `ok:true`, Apex antwortet 200.
-3. **`GH_PR_TOKEN`** und — falls inzwischen gesetzt — **`IVDJ_TRIAGE_TOKEN`**, **`V9_ADMIN_TOKEN`**.
-   Fine-grained PATs neu ausstellen (Contents RW, Pull requests RW), alte widerrufen. Ein fehlendes
-   `V9_ADMIN_TOKEN` ist der gewünschte Zustand, solange das Gate `UNVERIFIED` statt grün meldet.
+   mehrtägigen Apex-Ausfalls (522, 16.10.–2.11.2026). Überschreiben, dann den Notfallpfad mit dem Input
+   starten: `gh workflow run deploy-wdjjj.yml -f deploy_with_token=true`. Ohne diesen Input wird nicht mit dem
+   Token deployt, und ein grüner Lauf sagt nichts über das neue Token. Verifikation: `GET /__wdjjj/health` liefert
+   `ok:true`, Apex antwortet 200.
+3. **`GH_PR_TOKEN`**, **`IVDJ_TRIAGE_TOKEN`** und — falls gesetzt — **`V9_ADMIN_TOKEN`**. Fine-grained PATs neu
+   ausstellen und alte widerrufen. Jeder Token bekommt nur die Rechte seines Verbrauchers:
+   - `GH_PR_TOKEN` (`auto-pr.yml`): nur dieses Repository, Contents RW und Pull requests RW.
+   - `IVDJ_TRIAGE_TOKEN` (`triage-bootstrap.yml`, `triage-loop.yml`): nur die Repositories aus `triage/config.yaml`.
+     Issues RW (Labels bootstrappen, Issues schreiben), Pull requests R, Actions R, Contents R, Metadata R.
+     Mit nur Contents RW und Pull requests RW schlagen Triage-Collect und Label-Bootstrap fehl.
+   - `V9_ADMIN_TOKEN` (`v9-release-policy.yml`, `scripts/collect-v9-release-evidence.py`): Administration R und
+     Metadata R. Die Branch-Protection-Abfrage braucht Administration, Contents und Pull requests nicht.
+     Ein fehlendes `V9_ADMIN_TOKEN` ist der gewünschte Zustand, solange das Gate `UNVERIFIED` statt grün meldet.
 4. **Connector-Credentials dieser Vibe-Sitzung.** Zwölf aktive Verbindungen, alle OAuth2, alle `status=valid`:
    `github_app`, `gmail`, `google_drive_mcp`, `google_calendar`, `bigquery_`, `slack`, `notion`, `linear`,
    `fireflies`, `cloudinary` (sowie `deepwiki` und `datagouv` ohne eigenen Auth-Mechanismus). Rotation heißt hier
