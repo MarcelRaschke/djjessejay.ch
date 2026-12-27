@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {Synth} from '../js/jj80/jj80-dsp.mjs';import {BANK,PARAMS,INIT,INDEX,toIPR,parseIPR,mergeParams} from '../js/jj80/jj80-params.mjs';
 import {detectKey} from '../js/jj80/keydetect.mjs';import {localDesign} from '../js/jj80/local-design.mjs';
-import {beatGrid} from '../js/jj80/beatgrid.mjs';
+import {beatGrid,phaseDifference,phaseAlignment,phaseMonitor} from '../js/jj80/beatgrid.mjs';
 import {readFileSync} from 'node:fs';import {createRequire} from 'node:module';
 const SR=48000;
 function rig(arp=1){const s=new Synth(SR),starts=[];const o=s.start.bind(s);s.start=(n,v)=>{starts.push(s.t);o(n,v)};s.msg(['all',BANK[7][1],BANK[7][1]]);s.msg(['set','arp',arp]);s.msg(['set','latch',1]);
@@ -41,3 +41,45 @@ test('Stimmung: tune verschiebt beide Oszillatoren um den Pitch des Decks',()=>{
   let b=0,l0=0;for(let l=80;l<140;l++){let c=0;for(let i=SR/2;i<SR*.8;i++)c+=L[i]*L[i+l];if(c>b)b=c,l0=l}return l0};assert(Math.abs(per(0)-SR/440)<1.5);assert(Math.abs(per(12*Math.log2(1.08))-SR/475.2)<1.5)});
 test('Regelwerk: Startklang, Verschiebung, klare Absage',()=>{const a=localDesign('trockener Bass',INIT);assert.equal(a.name,'Psy Puls');assert.equal(a.params.env2_release,BANK[2][1][INDEX.env2_release]-18<0?0:BANK[2][1][INDEX.env2_release]-18);
  assert.equal(localDesign('wärmer',INIT).params.vcf_cutoff,INIT[INDEX.vcf_cutoff]-14);assert.throws(()=>localDesign('xyz',INIT),/kennt keines/)});
+const phaseDeck=(id,position,bpm=120,rate=1,first=.125,extra={})=>({
+  id,position,rate,playing:true,duration:30,looping:false,
+  grid:{bpm,firstBeatSec:first,confidence:.8},...extra
+});
+test('Beat-phase correction accounts for first beats and pitch without guessing downbeats',()=>{
+ const master=phaseDeck(1,3.25,120,1,.125);
+ const follower=phaseDeck(2,4.1,125,120/125,.2);
+ const before=phaseDifference(master,follower);assert.ok(Math.abs(before.errorMs)>20);
+ const result=phaseAlignment(master,follower);assert.ok(result.ok);
+ assert.ok(Math.abs(result.position-follower.position)<=.24);
+ const after=phaseDifference(master,{...follower,position:result.position});
+ assert.ok(Math.abs(after.errorMs)<1e-8);
+});
+test('Phase alignment rejects wrong tempo, uncertain grid, pause and loop/track boundary',()=>{
+ const master=phaseDeck(1,2.25);
+ const follower=phaseDeck(2,2.625);
+ assert.equal(phaseAlignment(master,{...follower,rate:1.02}).reason,'tempo');
+ assert.equal(phaseAlignment(master,{...follower,playing:false}).reason,'grid');
+ assert.equal(phaseAlignment(master,{...follower,grid:{...follower.grid,confidence:.1}}).reason,'grid');
+ const near=phaseDeck(2,.02,120,1,.125,{looping:true,loopStart:0,loopEnd:.05});
+ assert.equal(phaseAlignment(master,near).reason,'bounds');
+});
+test('30-minute diagnostics count missed observations and never certify hardware',()=>{
+ const m=phaseMonitor({master:1,follower:2,started:0});
+ for(let i=0;i<=7200;i++)m.sample(i*250,{errorMs:4,bpmDelta:0},i*.25);
+ let r=m.report();assert.equal(r.complete,true);assert.equal(r.samples,7201);
+ assert.equal(r.phaseP95Ms,4);assert.equal(r.physicalAudioVerified,false);
+ const interrupted=phaseMonitor({master:1,follower:2,started:0,durationMs:3000});
+ interrupted.sample(0,{errorMs:1,bpmDelta:0},0);
+ interrupted.sample(3000,null,1);
+ r=interrupted.report();assert.equal(r.complete,false);assert.equal(r.gapCount,1);assert.equal(r.missingSamples,1);
+ const stopped=phaseMonitor({master:1,follower:2,started:0});stopped.sample(0,null,0);stopped.stop();
+ assert.equal(stopped.report().complete,false);
+ assert.throws(()=>phaseMonitor({master:1,follower:1,started:0}));
+});
+test('Pitch change samples position before setting rate; phase button separate from tempo',()=>{
+ const h=readFileSync(new URL('../ivdj-supreme.html',import.meta.url),'utf8');
+ const pitch=h.split('Deck.prototype.setPitch = function')[1].split('\n  };')[0];
+ assert.ok(pitch.indexOf('this.position(at)')<pitch.indexOf('this.pitch = clamp'));
+ assert.match(pitch,/if \(started\)/);
+ assert.match(h,/d\.alignPhase\(masterDeck\(d\)\)/);
+});

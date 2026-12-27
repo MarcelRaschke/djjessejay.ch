@@ -7,7 +7,7 @@ let jj=null,on=false,busy=false,holding=false,src=null;const grids=new WeakMap()
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return{}}};
 let saveT;const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify({engine:jj?.getState(),src:$('jjSrc').value,root:$('jjRoot').value,chord:$('jjChord').value,vol:$('jjVol').value}))}catch{}},400)};
 
-function grid(deck){let g=grids.get(deck.buffer);if(!g){const r=beatGrid(deck.buffer.getChannelData(0),deck.buffer.sampleRate,deck.baseBpm);g={...(r||{bpm:deck.baseBpm,firstBeatSec:0,confidence:0}),nudge:0,shift:0};grids.set(deck.buffer,g)}return g}
+function grid(deck){let g=grids.get(deck.buffer);if(!g){const r=deck.grid||beatGrid(deck.buffer.getChannelData(0),deck.buffer.sampleRate,deck.baseBpm);g={...(r||{bpm:deck.baseBpm,firstBeatSec:0,confidence:0}),nudge:0,shift:0};grids.set(deck.buffer,g)}return g}
 const keys=new WeakMap();function keyOf(deck){if(!keys.has(deck.buffer))keys.set(deck.buffer,detectKey(deck.buffer.getChannelData(0),deck.buffer.sampleRate)||{root:9,minor:true,margin:0});return keys.get(deck.buffer)}
 const keyName=k=>NOTE_NAMES[k.root]+(k.minor?' Moll':' Dur'),autoKey=()=>$('jjRoot').value==='auto';let heldKey='';
 const usable=d=>d&&d.buffer&&d.baseBpm>0;
@@ -15,7 +15,7 @@ function pick(){const v=$('jjSrc').value;if(v==='free')return null;if(v!=='auto'
  const all=[1,2,3,4].map(host.deck),cur=src&&all[src-1];
  return(usable(cur)&&cur.playing?cur:null)||all.find(d=>usable(d)&&d.playing)||(usable(cur)?cur:null)||all.find(usable)||null}
 function read(){const d=pick();if(!usable(d)){src=null;return jj?{bpm:jj.settings.bpm,beat:0,playing:false}:null}
- src=d.id;const g=grid(d);follow(d);return{bpm:g.bpm*d.rate,beat:(d.position-g.firstBeatSec-g.nudge)*g.bpm/60+g.shift,playing:d.playing}}
+ src=d.id;const g=grid(d);follow(d);return{bpm:g.bpm*d.rate,beat:(d.position-g.firstBeatSec-g.nudge)*g.bpm/60+g.shift,playing:d.playing,time:d.time}}
 // Tonart: Grundton aus dem Track, Verstimmung aus dem Pitch (iVDJ hat keinen Keylock)
 function follow(d){if(!on)return;if(!autoKey()){jj.setTune(0);return}jj.setTune(12*Math.log2(d.rate));const k=keyName(keyOf(d));if(k!==heldKey&&holding)hold()}
 function info(){const e=$('jjInfo');if(!on)return void(e.textContent='Aus.');if($('jjSrc').value==='free')return void(e.textContent=`Frei laufend, ${jj.settings.bpm.toFixed(1)} BPM.`);
