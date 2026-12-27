@@ -123,12 +123,53 @@ class SummaryTests(unittest.TestCase):
         )
 
 
+class GapReportTests(unittest.TestCase):
+    def test_newly_unmatched_delta_excludes_unchanged_and_404(self):
+        before = {"ausgaben": [
+            {"date": "2026-01-02", "programmeDocumented": False, "setIds": []},
+            {"date": "2026-01-09", "programmeDocumented": True, "setIds": []},
+            {"date": "2026-01-16", "programmeDocumented": True, "setIds": ["set:sc-1"]},
+        ]}
+        now = [
+            {"date": "2026-01-02", "programmeDocumented": True, "setIds": []},
+            {"date": "2026-01-09", "programmeDocumented": True, "setIds": []},
+            {"date": "2026-01-16", "programmeDocumented": True, "setIds": []},
+            {"date": "2026-01-23", "programmeDocumented": False, "setIds": []},
+            {"date": "2026-01-30", "programmeDocumented": True, "setIds": []},
+        ]
+        expected = ["2026-01-02", "2026-01-16", "2026-01-30"]
+        self.assertEqual(LORA.new_unmatched_entries(now, before), expected)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            LORA.report(now, LORA.summarise(now), None, before)
+        delta = out.getvalue().split("### Neue offene Set-Zuordnungen (Pending)")[1]
+        self.assertEqual(delta.strip().splitlines(), ["- " + day for day in expected])
+
+
 class SnapshotTests(unittest.TestCase):
     def test_offline_check_passes(self):
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             code = LORA.offline_check()
         self.assertEqual(code, 0, out.getvalue())
+
+    def test_snapshot_rejects_duplicate_or_missing_dates_and_incompatible_status_url(self):
+        for variant in ("duplicate", "omitted", "status", "url"):
+            with self.subTest(variant=variant):
+                data = snapshot()
+                if variant == "duplicate":
+                    data["ausgaben"].append(data["ausgaben"][0])
+                elif variant == "omitted":
+                    data["ausgaben"].pop()
+                elif variant == "status":
+                    item = data["ausgaben"][0]
+                    item["status"] = 404 if item["programmeDocumented"] else 200
+                else:
+                    data["ausgaben"][0]["url"] = "https://example.invalid/"
+                data["summary"] = LORA.summarise(data["ausgaben"])
+                with mock.patch.object(LORA, "read_snapshot", return_value=data), \
+                        contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(LORA.offline_check(), 1)
 
     def test_snapshot_names_its_boundary(self):
         data = snapshot()
