@@ -7,9 +7,9 @@ oder entfernten Datei in `.github/workflows/` diese Tabelle nachziehen.
 
 ## Bestand
 
-40 Dateien in `.github/workflows/` (bestätigt per `ls .github/workflows | wc -l`). Die
-API liefert zusätzlich 6 GitHub-eigene `dynamic/...`-Einträge (Copilot, Codespaces-
-Prebuilds, Dependabot, Pages-Build) — keine Dateien im Repo, nicht Teil der 40.
+39 Dateien nach Entfernung des ungenutzten manuellen Begrüßungs-Templates.
+Historische Bestandsaufnahme vom 26.12.: 40 Dateien. Die damalige API lieferte zusätzlich 6 GitHub-eigene `dynamic/...`-Einträge (Copilot, Codespaces-
+Prebuilds, Dependabot, Pages-Build) — keine Dateien im Repo, nicht Teil des Dateiinventars.
 
 | Gruppe | Datei | Cron | Letzter Lauf (Stand 2026-12-26) | Status | Ausgelöst durch |
 | --- | --- | --- | --- | --- | --- |
@@ -51,12 +51,10 @@ Prebuilds, Dependabot, Pages-Build) — keine Dateien im Repo, nicht Teil der 40
 | Meta/Repo | `label.yml` |  | 2026-12-26 | success | pull_request |
 | Meta/Repo | `stale.yml` | ja | 2026-12-25 | success | schedule |
 | Meta/Repo | `greetings.yml` |  | 2026-12-26 | success | pull_request |
-| Meta/Repo | `manual.yml` |  | — | **nie gelaufen** | — |
 | Meta/Repo | `control-center-foss.yml` |  | 2026-12-25 | success | push |
 
 Kandidaten mit Beleg, bisher ohne Entscheidung: `edge-provenance-acceptance.yml`,
-`triage-bootstrap.yml`, `manual.yml` liefen bisher nie (letzteres erwartungsgemäß, reiner
-`workflow_dispatch`-Platzhalter). `provenance-finalize.yml` lief zuletzt vor 138 Tagen,
+`triage-bootstrap.yml` liefen bis zum 26.12. nie; die Funktionen bleiben erhalten. `provenance-finalize.yml` lief zuletzt vor 138 Tagen,
 mit `failure`. `deploy-wdjjj.yml`, `generator-generic-ossf-slsa3-publish.yml`,
 `npm-publish-github-packages.yml`, `provenance-sign.yml`, `release.yml`,
 `build-attest-verify-release.yml` zeigten beim letzten Lauf `failure` — jeweils eigene
@@ -114,3 +112,31 @@ Sa 05:17 — letzterer bewusst auf Samstag, weil die Sendung Do/Fr-Nacht läuft,
 würde hier keine Läufe einsparen (jeder Job feuert weiterhin nach seiner eigenen
 Kadenz), nur Uhrzeiten verschieben. Nicht umgesetzt, da kein tatsächlicher Nutzen
 belegbar ist.
+
+## Nachprüfung am 27.12.2026
+
+Referenz: `66e25454d39bfeea2cda97c2663edf55bf6101a6`.
+
+- `manual.yml` war ein manuell ausgelöstes GitHub-Starter-Template mit genau
+  einem Echo-Job; keine Tests, Analyse, Artefakte oder Bereitstellung. Die
+  [Laufhistorie](https://api.github.com/repos/MarcelRaschke/djjessejay.ch/actions/workflows/manual.yml/runs?per_page=1)
+  zeigte null Läufe. Keine Referenz im versionierten Code außer diesem Inventar;
+  die öffentlichen [main-Regeln](https://api.github.com/repos/MarcelRaschke/djjessejay.ch/rules/branches/main)
+  zeigten keinen Pflichtstatuscheck dafür. Das Template wird entfernt; sein
+  Inhalt ist weiterhin in der Git-Historie verfügbar. Es interpolierte zudem
+  einen Eingabewert unmittelbar in einen Shell-Befehl.
+- Der CI-Test `test/workflow-triggers.test.mjs` überprüft jetzt die
+  Eins-zu-eins-Übereinstimmung von Workflow-Dateien und Inventarzeilen.
+  Für neue/entfernte Dateien ist das Inventar im selben PR zu ändern.
+- `edge-provenance-acceptance.yml` bleibt als eigenständige signierte
+  Live-Abnahme; `triage-bootstrap.yml` und `triage-loop.yml` bleiben
+  für die dokumentierte manuelle Triage. Stille/rote Workflows sind
+  nicht automatisch entbehrlich. Kein Sicherheits-, Release-,
+  Provenienz- oder Deploy-Check wird entfernt.
+- 39 statt 40 Dateien; weiterhin sechs unabhängige aktive Zeitpläne.
+  Das Ziel ≤20 wird nicht als Abnahmekriterium vorgetäuscht: weitere
+  Konsolidierung erst bei belegter funktionaler Gleichwertigkeit.
+  Ein Revert dieses PR stellt das Template wieder her.
+
+Die Laufdaten oben sind ein expliziter historischer Snapshot, keine
+automatisch aktualisierte Echtzeit-Anzeige.
