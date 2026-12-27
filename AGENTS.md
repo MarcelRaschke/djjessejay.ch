@@ -80,6 +80,7 @@ Verify commands against current package.json and workflows before running them:
 - Archive: `npm run archive:check`, `npm run test:archive`.
 - Provenance: `npm run test:provenance-v9`, `python3 -m unittest discover -s test -p 'test_*provenance.py'`.
 - Agent/MCP: `npm run check:agent-boundary`, `npm run check:agent-security`, `npm run check:fauli-boundary`.
+- Module boundaries: `npm run check:manni-boundary`, `npm run check:fauli-boundary`. MANNI holds audio authority and no lighting authority; FAULI holds visual state and no audio authority. Each gate pins its module's public API and denies the other side's surface, including DMX carried over IP or serial.
 - Supply chain: `npm audit --audit-level=high`. No npm script wraps it; `.github/workflows/security-gate.yml` runs it in CI.
 
 The Validation checklist in [.github/PULL_REQUEST_TEMPLATE.md](.github/PULL_REQUEST_TEMPLATE.md) names three further entries. They are covered by the groups above, verified against the repository rather than assumed:
