@@ -1,0 +1,46 @@
+{
+  "id": "set:sc-196670221",
+  "type": "Set",
+  "title": "Blüemlisex 2009",
+  "artist": "artist:dj-jesse-jay",
+  "series": null,
+  "platform": "soundcloud",
+  "guid": "tag:soundcloud,2010:tracks/196670221",
+  "platform_track_id": "196670221",
+  "canonical_url": "https://soundcloud.com/jessejay/bluemlisex-2009",
+  "media_url": "https://feeds.soundcloud.com/stream/196670221-jessejay-bluemlisex-2009.mp3",
+  "published_at": "2015-03-19",
+  "published_at_precision": "day",
+  "airdate": "2009-03-21",
+  "airdate_precision": "day",
+  "duration": "01:19:08",
+  "duration_seconds": 4748,
+  "byte_length": 94968511,
+  "valid_time": {
+    "start": "2009-03-21",
+    "end": null,
+    "precision": "day"
+  },
+  "observed_time": "2026-12-22",
+  "last_seen_at": "2026-12-22",
+  "sourceClass": "P5",
+  "sources": [
+    "soundcloud:jessejay"
+  ],
+  "status": "unreviewed",
+  "confidence": 0.0,
+  "review_state": "human_review_required",
+  "archive_type": "longform_dj_set",
+  "cue_grid_verified": false,
+  "tracklist_verified": false,
+  "artwork_verified": false,
+  "copyright_status": "unknown",
+  "ai_generated_material": "unknown",
+  "description": "21.03.2009 live recording \"Nacht der Blumen\" by Aera, first time @ Hive Club Zürich",
+  "derived": {
+    "slug": "bluemlisex-2009",
+    "series_evidence": null,
+    "airdate_evidence": "description",
+    "bitrate_kbps": 160.0
+  }
+}

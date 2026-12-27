@@ -101,6 +101,8 @@
   ul.reclist li { padding: 3px 0; }
   .hint { font-size: 11px; color: var(--muted); line-height: 1.6; }
   .slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 4px; }
+  #jj80 select { background: #16204a; color: var(--txt); border: 1px solid var(--line); border-radius: 6px; padding: 6px; font: inherit; font-size: 12px; }
+  jj80-panel { --jj-bg: #0b1022; --jj-pan: #16204a; --jj-line: var(--line); --jj-ink: var(--txt); --jj-hot: var(--mag); --jj-ice: var(--cyan); border-radius: 8px; }
   .engstatus { font-size: 12px; margin: 0 0 8px; color: var(--muted); }
   .engstatus.ok { color: var(--green); }
   .engstatus.err { color: var(--amber); }
@@ -180,6 +182,35 @@
   <canvas id="viz" width="1200" height="190"></canvas>
 </section>
 
+<section class="panel" id="jj80">
+  <h3>JJ-80 SYNTH</h3>
+  <div class="mixgrid">
+    <div>
+      <button id="jjOn" aria-pressed="false">JJ-80 AUS</button>
+      <p class="hint" id="jjInfo" style="margin:6px 0 0">Aus.</p>
+    </div>
+    <div>
+      <label class="k" for="jjSrc">TAKTQUELLE</label>
+      <select id="jjSrc"><option value="auto">Laufendes Deck</option><option value="1">Deck 1</option><option value="2">Deck 2</option><option value="3">Deck 3</option><option value="4">Deck 4</option><option value="free">Frei</option></select>
+    </div>
+    <div>
+      <label class="k" for="jjRoot">GRUNDTON / AKKORD</label>
+      <select id="jjRoot"></select>
+      <select id="jjChord" aria-label="Akkord"><option value="m7">Moll 7</option><option value="m9">Moll 9</option><option value="maj7">Dur maj7</option><option value="sus4">sus4</option><option value="oct">Nur Grundton</option></select>
+    </div>
+    <div>
+      <span class="k" style="font-size:10px;color:var(--muted)">RASTER</span>
+      <div class="row" style="margin-top:0"><button id="jjBack" aria-label="Raster 5 ms früher">−5 ms</button><button id="jjFwd" aria-label="Raster 5 ms später">+5 ms</button><button id="jjBeat">Beat +1</button></div>
+    </div>
+    <div>
+      <label class="k" for="jjVol">LAUTSTÄRKE <span class="val" id="jjVolVal">70%</span></label>
+      <input type="range" id="jjVol" min="0" max="100" value="70">
+    </div>
+  </div>
+  <div id="jjPanel" hidden style="margin-top:10px"></div>
+  <p class="hint">Synth nach der Architektur des Roland MKS-80, Klang angenähert, nicht mit Roland verbunden. Läuft durch Master-EQ und Aufnahme. MIDI-Noten auf Kanal 16.</p>
+</section>
+
 <section class="panel">
   <h3>ENGINE (MOE-DJ)</h3>
   <p class="engstatus" id="engStatus">Standalone: WebAudio lokal. Die ENGINE-Taste oben rechts schaltet auf die MoE-DJ-Engine um (Gateway-Protokoll v1, ws://localhost:8765).</p>
@@ -209,6 +240,17 @@
     Audiodateien können vom Browser nicht gespeichert werden — nach dem Laden einer Session
     den Track erneut öffnen, die Cues werden dann automatisch wiederhergestellt.
   </p>
+</section>
+
+<section class="panel">
+  <h3>BEAT-PHASEN-DIAGNOSTIK</h3>
+  <div class="row">
+    <label for="diagMaster">Master</label><select id="diagMaster"><option value="1">Deck 1</option><option value="2">Deck 2</option><option value="3">Deck 3</option><option value="4">Deck 4</option></select>
+    <label for="diagFollower">Follower</label><select id="diagFollower"><option value="2">Deck 2</option><option value="1">Deck 1</option><option value="3">Deck 3</option><option value="4">Deck 4</option></select>
+  </div>
+  <div class="row"><button id="diagStart">30 MIN MESSEN</button><button id="diagStop" disabled>STOP</button><button id="diagExport" disabled>JSON EXPORT</button></div>
+  <p id="diagStatus" class="hint" role="status">Bereit. Zwei Decks starten, Tempo synchronisieren, PHASE einmalig ausrichten.</p>
+  <p class="hint">Nur Beat-Raster und Browser-Audiouhr; keine physische Audio-Abnahme. Lokaler Prüfstand wird ohne Tracknamen oder Audio im Browser gespeichert. Neustart beendet Messung; unfertige Messungen sind keine Abnahme.</p>
 </section>
 
 <section class="panel">
@@ -412,6 +454,18 @@
     return Math.round(best * 10) / 10;
   }
 
+  // analyzeBPM zählt ganze 10-ms-Schritte und liegt bis rund 1 % daneben.
+  // Das Beat-Raster verfeinert den Wert; ohne Modul bleibt die grobe Schätzung.
+  var phaseTools = null;
+  function refineBPM(buffer, rough) {
+    if (!rough) { return Promise.resolve({ bpm: 0, grid: null }); }
+    return import('./js/jj80/beatgrid.mjs').then(function (m) {
+      phaseTools = m;
+      var g = m.beatGrid(buffer.getChannelData(0), buffer.sampleRate, rough);
+      return { bpm: g ? g.bpm : rough, grid: g };
+    }).catch(function () { return { bpm: rough, grid: null }; });
+  }
+
   function computePeaks(buffer, buckets) {
     var data = buffer.getChannelData(0);
     var step = Math.max(1, Math.floor(data.length / buckets));
@@ -447,6 +501,7 @@
     this.pitch = 0;
     this.bpm = 0;
     this.baseBpm = 0;
+    this.grid = null;
     this.fileName = '';
     this.peaks = null;
     this.cues = new Array(CUE_COUNT);
@@ -547,11 +602,11 @@
     this.nodes = n;
   };
 
-  Deck.prototype.position = function () {
+  Deck.prototype.position = function (at) {
     if (!this.buffer) { return 0; }
     var raw;
     if (this.playing && ctx) {
-      raw = this.offset + Math.max(0, ctx.currentTime - this.startedAt) * this.rate();
+      raw = this.offset + Math.max(0, (typeof at === 'number' ? at : ctx.currentTime) - this.startedAt) * this.rate();
     } else {
       raw = this.offset;
     }
@@ -639,15 +694,18 @@
   };
 
   Deck.prototype.setPitch = function (pct) {
+    // Capture the old clock mapping before changing the rate. A scheduled
+    // start must keep its original start time.
+    var at = ctx ? ctx.currentTime : 0;
+    var pos = this.position(at);
+    var started = this.playing && this.src && at >= this.startedAt;
     this.pitch = clamp(pct, -15, 15);
     if (this.baseBpm) {
-      this.bpm = Math.round(this.baseBpm * this.rate() * 10) / 10;
+      this.bpm = this.baseBpm * this.rate();
     }
     if (this.playing && this.src) {
       // Keep the virtual playhead consistent across a rate change.
-      var pos = this.position();
-      this.offset = pos;
-      this.startedAt = ctx.currentTime;
+      if (started) { this.offset = pos; this.startedAt = at; }
       this.src.playbackRate.value = this.rate();
     }
     var pEl = $('pitch' + this.id);
@@ -661,9 +719,10 @@
     if (!this.buffer) { setStatus('Deck ' + this.id + ': kein Track geladen.', 'err'); return; }
     if (this.playing) { this.pause(); return; }
 
-    var bpm = this.bpm || this.baseBpm || 120;
-    var beat = 60 / bpm;
-    var phase = this.position() % beat;
+    // Track-Zeit: die Position im Buffer läuft mit baseBpm, nicht mit dem Pitch.
+    var beat = 60 / (this.baseBpm || 120);
+    var firstBeat = this.grid && this.grid.confidence >= .35 ? this.grid.firstBeatSec : 0;
+    var phase = ((this.position() - firstBeat) % beat + beat) % beat;
     // Already sitting on the beat -> fire immediately instead of waiting a
     // full beat for a snap that has effectively already happened.
     var remaining = phase < 0.01 ? 0 : beat - phase;
@@ -676,8 +735,8 @@
   /* ----- loops --------------------------------------------------------- */
   Deck.prototype.setLoop = function (beats) {
     if (!this.buffer) { return; }
-    var bpm = this.bpm || this.baseBpm || 120;
-    var len = (60 / bpm) * beats;
+    // loopStart/loopEnd sind Track-Zeit, der Pitch darf nicht einfließen.
+    var len = (60 / (this.baseBpm || 120)) * beats;
     this.loopStart = this.position();
     this.loopEnd = Math.min(this.loopStart + len, this.buffer.duration);
     if (this.loopEnd <= this.loopStart) { this.stopLoopRegion(); return; }
@@ -742,10 +801,35 @@
     }
     var pct = (other.bpm / this.baseBpm - 1) * 100;
     if (pct < -15 || pct > 15) {
-      setStatus('Sync: ' + other.bpm.toFixed(1) + ' BPM liegt außerhalb ±15 % — auf Grenze gesetzt.', 'err');
+      this.setPitch(clamp(pct, -15, 15));
+      setStatus('Tempo-Sync: ' + other.bpm.toFixed(1) + ' BPM liegt außerhalb ±15 % — Grenze gesetzt.', 'err');
+      return;
     }
-    this.setPitch(clamp(pct, -15, 15));
-    setStatus('Deck ' + this.id + ' auf Deck ' + other.id + ' gesynct (' + this.bpm.toFixed(1) + ' BPM).', 'ok');
+    this.setPitch(pct);
+    setStatus('Tempo-Sync Deck ' + this.id + ' → Deck ' + other.id + ' (' + this.bpm.toFixed(1) + ' BPM). Phase unverändert.', 'ok');
+  };
+
+  Deck.prototype.snapshot = function (at) {
+    return { id: this.id, buffer: this.buffer, grid: this.grid, baseBpm: this.baseBpm,
+      rate: this.rate(), position: this.position(at), time: at,
+      duration: this.buffer ? this.buffer.duration : 0, looping: this.looping,
+      loopStart: this.loopStart, loopEnd: this.loopEnd,
+      playing: this.playing && !!ctx && ctx.state === 'running' && at >= this.startedAt };
+  };
+
+  Deck.prototype.alignPhase = function (other) {
+    if (!phaseTools || !ctx || !other) { setStatus('Phase: zwei spielende Decks mit Beat-Raster nötig.', 'err'); return; }
+    var at = ctx.currentTime;
+    var result = phaseTools.phaseAlignment(other.snapshot(at), this.snapshot(at));
+    if (!result.ok) {
+      var reasons = { grid: 'Raster fehlt oder ist unsicher.', tempo: 'Zuerst Tempo-Sync verwenden.', bounds: 'Korrektur würde Track oder Loop verlassen.' };
+      setStatus('Phase: ' + reasons[result.reason], 'err');
+      return;
+    }
+    // Explicit one-shot playhead correction; not an automatic continuous PLL.
+    this.seek(result.position);
+    setStatus('Beat-Phase Deck ' + this.id + ' → Deck ' + other.id + ' korrigiert (' +
+      result.errorMs.toFixed(1) + ' ms). Einmalig, kein Downbeat-Lock.', 'ok');
   };
 
   /* ----- loading ------------------------------------------------------- */
@@ -774,16 +858,21 @@
       if (token !== self.loadToken) { return null; }
       return ctx.decodeAudioData(arr);
     }).then(function (buf) {
-      if (!buf || token !== self.loadToken) { return; }
+      if (!buf || token !== self.loadToken) { return null; }
+      return refineBPM(buf, analyzeBPM(buf)).then(function (r) { return { buf: buf, bpm: r.bpm, grid: r.grid }; });
+    }).then(function (res) {
+      if (!res || token !== self.loadToken) { return; }
+      var buf = res.buf;
+      var bpm = res.bpm;
 
       self.stop();
       self.buffer = buf;
       self.fileName = file.name;
       self.peaks = computePeaks(buf, 900);
 
-      var bpm = analyzeBPM(buf);
       self.baseBpm = bpm;
-      self.bpm = bpm ? Math.round(bpm * self.rate() * 10) / 10 : 0;
+      self.grid = res.grid;
+      self.bpm = bpm ? bpm * self.rate() : 0;
 
       // Restore the loop only if the region still fits the new material.
       if (hadLoop && prevEnd > prevStart && prevEnd <= buf.duration) {
@@ -927,10 +1016,11 @@
     g.stroke();
 
     // beat grid
-    var bpm = this.bpm || this.baseBpm;
+    var bpm = this.baseBpm; // Achse ist Track-Zeit
     if (bpm) {
       var beat = 60 / bpm;
-      var first = Math.ceil(from / beat) * beat;
+      var firstBeat = this.grid && this.grid.confidence >= .35 ? this.grid.firstBeatSec : 0;
+      var first = firstBeat + Math.ceil((from - firstBeat) / beat) * beat;
       g.strokeStyle = 'rgba(71,255,161,.5)';
       g.beginPath();
       for (var b = first; b < from + span; b += beat) {
@@ -994,7 +1084,8 @@
         '<button id="dbl' + i + '">LOOP ×2</button>' +
       '</div>' +
       '<div class="grid2">' +
-        '<button id="sync' + i + '">SYNC</button>' +
+        '<button id="sync' + i + '" title="Tempo angleichen, Position nicht verändern">SYNC</button>' +
+        '<button id="phase' + i + '" title="Einmalige Beat-Phasenkorrektur">PHASE</button>' +
         '<button id="reset' + i + '">PITCH 0</button>' +
       '</div>' +
       '<div style="margin-top:8px">' +
@@ -1057,6 +1148,7 @@
     $('dbl' + i).addEventListener('click', function () { d.resizeLoop(2); });
 
     $('sync' + i).addEventListener('click', function () { d.syncTo(masterDeck(d)); });
+    $('phase' + i).addEventListener('click', function () { d.alignPhase(masterDeck(d)); });
     $('reset' + i).addEventListener('click', function () { d.setPitch(0); });
 
     $('pitch' + i).addEventListener('input', function (e) {
@@ -1509,6 +1601,9 @@
 
     ensureAudio();
 
+    // Kanal 16 spielt den JJ-80, solange er eingeschaltet ist.
+    if (chan === 15 && window.__ivdjJj80 && window.__ivdjJj80.midi(cmd, a, b)) { return; }
+
     if (cmd === 0x90 && b > 0) {              // note on
       var deck = decks[chan % decks.length];
       if (a >= 36 && a < 36 + CUE_COUNT) {
@@ -1719,6 +1814,65 @@
     })(decks[i]);
   }
 
+  // Optional 30-minute diagnostic, no upload or audio recording. Save a small
+  // summary every 5 seconds so a reload leaves an explicitly incomplete result.
+  var diag = null, diagTimer = 0, diagReport = null;
+  var diagStorageSlot = 'ivdj.phase-diagnostics.v1';
+  try {
+    var prior = JSON.parse(localStorage.getItem(diagStorageSlot) || 'null');
+    if (prior && prior.schema === 'ivdj.phase-diagnostics/1') {
+      diagReport = prior.ended ? prior : Object.assign({}, prior, { ended: true, complete: false, interrupted: true });
+      $('diagExport').disabled = false;
+      $('diagStatus').textContent = 'Letzte Messung: ' + (diagReport.complete ? 'vollständig' : 'unvollständig') + '. JSON verfügbar.';
+    }
+  } catch (e) { /* blocked storage does not enable a false full pass */ }
+  function checkpoint() {
+    if (!diagReport) { return; }
+    try { localStorage.setItem(diagStorageSlot, JSON.stringify(diagReport)); } catch (e) { /* optional local checkpoint */ }
+  }
+  function showDiag() {
+    var r = diagReport;
+    $('diagStatus').textContent = 'D' + r.master + ' → D' + r.follower + ' · ' +
+      Math.floor(r.elapsedMs / 1000) + ' s · ' + r.validSamples + '/' + r.samples + ' Rastermessungen · p95 ' +
+      (r.phaseP95Ms === null ? '—' : r.phaseP95Ms.toFixed(1) + ' ms') + ' · Lücken ' + r.gapCount +
+      (r.ended ? (r.complete ? ' · Messdauer vollständig (keine Gerätefreigabe)' : ' · unvollständig') : '');
+  }
+  function stopDiag() {
+    if (!diag) { return; }
+    diag.stop(); diagReport = diag.report(); diag = null;
+    clearInterval(diagTimer); diagTimer = 0; checkpoint(); showDiag();
+    $('diagStart').disabled = false; $('diagStop').disabled = true; $('diagExport').disabled = false;
+  }
+  $('diagStart').addEventListener('click', function () {
+    var a = +$('diagMaster').value, b = +$('diagFollower').value;
+    if (diag || !phaseTools || !ctx || a === b) { $('diagStatus').textContent = 'Zwei unterschiedliche aktive Decks mit Beat-Raster erforderlich.'; return; }
+    var at = ctx.currentTime;
+    if (!phaseTools.phaseDifference(decks[a-1].snapshot(at), decks[b-1].snapshot(at))) {
+      $('diagStatus').textContent = 'Beide Decks müssen spielen und ein verlässliches Raster besitzen.'; return;
+    }
+    diag = phaseTools.phaseMonitor({ master: a, follower: b, started: performance.now() });
+    var count = 0;
+    $('diagStart').disabled = true; $('diagStop').disabled = false; $('diagExport').disabled = true;
+    var tick = function () {
+      var t = ctx.currentTime;
+      var d = phaseTools.phaseDifference(decks[a-1].snapshot(t), decks[b-1].snapshot(t));
+      var running = diag.sample(performance.now(), d, t);
+      diagReport = diag.report();
+      if (count++ % 20 === 0) { checkpoint(); showDiag(); }
+      if (!running) { stopDiag(); }
+    };
+    tick(); diagTimer = setInterval(tick, 250);
+  });
+  $('diagStop').addEventListener('click', stopDiag);
+  $('diagExport').addEventListener('click', function () {
+    if (!diagReport) { return; }
+    var a = document.createElement('a');
+    var u = URL.createObjectURL(new Blob([JSON.stringify(diagReport, null, 2)], { type: 'application/json' }));
+    a.href = u; a.download = 'ivdj-phase-diagnostics.json'; a.click();
+    setTimeout(function () { URL.revokeObjectURL(u); }, 1000);
+  });
+  window.addEventListener('pagehide', stopDiag);
+
   // Playhead / time refresh.
   setInterval(function () {
     for (var j = 0; j < decks.length; j++) {
@@ -1727,6 +1881,17 @@
   }, 120);
 
   for (i = 0; i < decks.length; i++) { decks[i].render(); }
+
+  // Schnittstelle für Klangmodule (js/jj80). Decks nur als Momentaufnahme.
+  window.__ivdjHost = {
+    audio: function () { return ensureAudio() ? { ctx: ctx, input: master.input } : null; },
+    status: setStatus,
+    deck: function (id) {
+      var d = decks[id - 1];
+      if (!d) { return null; }
+      return d.snapshot(ctx ? ctx.currentTime : 0);
+    }
+  };
 })();
 </script>
 <div id="engCfg" class="engcfg" style="display:none" role="dialog" aria-modal="true" aria-labelledby="engCfgTitle">
@@ -1745,5 +1910,6 @@
 </div>
 
 <script src="js/engine-mode.js"></script>
+<script type="module" src="js/jj80/ivdj-adapter.mjs"></script>
 </body>
 </html>

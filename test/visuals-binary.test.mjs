@@ -24,8 +24,13 @@ test("HTML ohne Inline-Styles, Inline-Scripts, Event-Handler oder Fremd-URLs", (
     assert.doesNotMatch(html, /<style[\s>]/i, `${f}: <style>-Block`);
     assert.doesNotMatch(html, /<script(?![^>]*\ssrc=)[^>]*>/i, `${f}: Inline-Script`);
     assert.doesNotMatch(html, /\son[a-z]+="/i, `${f}: Inline-Event-Handler`);
-    assert.doesNotMatch(html, /(src|href)="(https?:)?\/\//i, `${f}: Fremd-URL`);
+    assert.doesNotMatch(html, /\ssrc="(https?:)?\/\//i, `${f}: Fremd-src`);
+    assert.doesNotMatch(html, /<link[^>]+rel="stylesheet"[^>]+href="(https?:)?\/\//i, `${f}: Fremd-Stylesheet`);
   }
+});
+
+test("index.html trägt den canonical-Link", () => {
+  assert.match(read("index.html"), /<link rel="canonical" href="https:\/\/djjessejay\.ch\/visuals\/djjessejay-binary\/">/);
 });
 
 test("JS und CSS ohne eval, Netzwerk oder Fremd-Origins", () => {

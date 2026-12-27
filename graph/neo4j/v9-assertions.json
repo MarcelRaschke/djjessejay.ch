@@ -57,14 +57,15 @@
       "label": "Source",
       "properties": {
         "id": "soundcloud:blue-dimension-2026",
-        "url": null,
-        "sourceClass": "P8",
-        "resolution": "unresolved",
-        "reviewedAt": "2026-11-05",
-        "contentVerification": "not_reverified",
-        "note": "Exact original source not recoverable; historical reference preserved, not independent evidence.",
+        "url": "https://soundcloud.com/jessejay/blue-dimension-space-night-26",
+        "sourceClass": "P5",
+        "resolution": "resolved",
+        "reviewedAt": "2026-12-22",
+        "contentVerification": "soundcloud_track_page_and_rss_feed",
+        "note": "Artist-controlled track page, HTTP 200 on 2026-12-22. RSS item tag:soundcloud,2010:tracks/2293448324: published 2026-03-30, duration 05:52:44. The title dates the set to 2026-03-26; the station lists the Ausgabe on 2026-03-27. Class raised from P8 to P5 (first-party platform publication) together with a resolvable URL; no claim confidence or status changed.",
         "origin": "https://github.com/MarcelRaschke/djjessejay.ch/blob/420614ddd6b79896a35196026f96620b1c906caa/website/provenance.json",
-        "archiveReceipts": []
+        "archiveReceipts": [],
+        "review_state": "human_review_required"
       }
     },
     {
@@ -72,14 +73,15 @@
       "label": "Source",
       "properties": {
         "id": "soundcloud:galaxy-space-night",
-        "url": null,
-        "sourceClass": "P8",
-        "resolution": "unresolved",
-        "reviewedAt": "2026-11-05",
-        "contentVerification": "not_reverified",
-        "note": "Exact original source not recoverable; historical reference preserved, not independent evidence.",
+        "url": "https://soundcloud.com/jessejay/gsn-19-10-24-jesse-jay-all",
+        "sourceClass": "P5",
+        "resolution": "resolved",
+        "reviewedAt": "2026-12-22",
+        "contentVerification": "soundcloud_track_page_and_rss_feed",
+        "note": "Artist-controlled GSN publication, HTTP 200 on 2026-12-22. RSS item tag:soundcloud,2010:tracks/1954118127 ('GSN 19.10.24 Jesse Jay all night long', published 2024-11-09, duration 05:58:05). Evidence for the GSN name on the artist's own platform; it does not establish a start year, cadence or transmission. Class raised from P8 to P5 together with a resolvable URL; no claim confidence or status changed.",
         "origin": "https://github.com/MarcelRaschke/djjessejay.ch/blob/420614ddd6b79896a35196026f96620b1c906caa/website/provenance.json",
-        "archiveReceipts": []
+        "archiveReceipts": [],
+        "review_state": "human_review_required"
       }
     },
     {

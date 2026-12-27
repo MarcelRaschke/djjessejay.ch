@@ -1,0 +1,380 @@
+{
+  "schemaVersion": "1.0.0",
+  "checkedAt": "2026-12-22T16:20:20Z",
+  "urlTemplate": "https://www.lora.ch/radio/ausgaben/blue-dimension-{}",
+  "userAgent": "djjessejay.ch archive crosscheck (+https://djjessejay.ch)",
+  "programme": "Blue Dimension",
+  "range": {
+    "from": "2026-01-02",
+    "to": "2026-12-18"
+  },
+  "note": "HTTP 200 belegt eine Programm-Ausgabe der Station, nicht Audio-Inhalt, Tracklist oder Verlauf. HTTP 404 bedeutet: unter dieser URL keine Ausgabe auffindbar (Sommerpause oder nicht archiviert).",
+  "ausgaben": [
+    {
+      "date": "2026-01-02",
+      "status": 404,
+      "programmeDocumented": false,
+      "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2026-01-02",
+      "setIds": []
+    },
+    {
+      "date": "2026-01-09",
+      "status": 200,
+      "programmeDocumented": true,
+      "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2026-01-09",
+      "setIds": []
+    },
+    {
+      "date": "2026-01-16",
+      "status": 200,
+      "programmeDocumented": true,
+      "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2026-01-16",
+      "setIds": []
+    },
+    {
+      "date": "2026-01-23",
+      "status": 200,
+      "programmeDocumented": true,
+      "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2026-01-23",
+      "setIds": []
+    },
+    {
+      "date": "2026-01-30",
+      "status": 200,
+      "programmeDocumented": true,
+      "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2026-01-30",
+      "setIds": []
+    },
+    {
+      "date": "2026-02-06",
+      "status": 200,
+      "programmeDocumented": true,
+      "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2026-02-06",
+      "setIds": []
+    },
+    {
+      "date": "2026-02-13",
+      "status": 200,
+      "programmeDocumented": true,
+      "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2026-02-13",
+      "setIds": []
+    },
+    {
+      "date": "2026-02-20",
+      "status": 200,
+      "programmeDocumented": true,
+      "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2026-02-20",
+      "setIds": []
+    },
+    {
+      "date": "2026-02-27",
+      "status": 200,
+      "programmeDocumented": true,
+      "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2026-02-27",
+      "setIds": []
+    },
+    {
+      "date": "2026-03-06",
+      "status": 200,
+      "programmeDocumented": true,
+      "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2026-03-06",
+      "setIds": []
+    },
+    {
+      "date": "2026-03-13",
+      "status": 200,
+      "programmeDocumented": true,
+      "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2026-03-13",
+      "setIds": []
+    },
+    {
+      "date": "2026-03-20",
+      "status": 200,
+      "programmeDocumented": true,
+      "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2026-03-20",
+      "setIds": []
+    },
+    {
+      "date": "2026-03-27",
+      "status": 200,
+      "programmeDocumented": true,
+      "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2026-03-27",
+      "setIds": [
+        "set:sc-2293448324"
+      ]
+    },
+    {
+      "date": "2026-04-03",
+      "status": 200,
+      "programmeDocumented": true,
+      "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2026-04-03",
+      "setIds": []
+    },
+    {
+      "date": "2026-04-10",
+      "status": 200,
+      "programmeDocumented": true,
+      "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2026-04-10",
+      "setIds": []
+    },
+    {
+      "date": "2026-04-17",
+      "status": 200,
+      "programmeDocumented": true,
+      "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2026-04-17",
+      "setIds": []
+    },
+    {
+      "date": "2026-04-24",
+      "status": 200,
+      "programmeDocumented": true,
+      "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2026-04-24",
+      "setIds": []
+    },
+    {
+      "date": "2026-05-01",
+      "status": 200,
+      "programmeDocumented": true,
+      "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2026-05-01",
+      "setIds": []
+    },
+    {
+      "date": "2026-05-08",
+      "status": 200,
+      "programmeDocumented": true,
+      "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2026-05-08",
+      "setIds": []
+    },
+    {
+      "date": "2026-05-15",
+      "status": 200,
+      "programmeDocumented": true,
+      "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2026-05-15",
+      "setIds": []
+    },
+    {
+      "date": "2026-05-22",
+      "status": 200,
+      "programmeDocumented": true,
+      "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2026-05-22",
+      "setIds": []
+    },
+    {
+      "date": "2026-05-29",
+      "status": 200,
+      "programmeDocumented": true,
+      "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2026-05-29",
+      "setIds": []
+    },
+    {
+      "date": "2026-06-05",
+      "status": 200,
+      "programmeDocumented": true,
+      "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2026-06-05",
+      "setIds": []
+    },
+    {
+      "date": "2026-06-12",
+      "status": 200,
+      "programmeDocumented": true,
+      "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2026-06-12",
+      "setIds": []
+    },
+    {
+      "date": "2026-06-19",
+      "status": 200,
+      "programmeDocumented": true,
+      "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2026-06-19",
+      "setIds": []
+    },
+    {
+      "date": "2026-06-26",
+      "status": 200,
+      "programmeDocumented": true,
+      "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2026-06-26",
+      "setIds": []
+    },
+    {
+      "date": "2026-07-03",
+      "status": 200,
+      "programmeDocumented": true,
+      "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2026-07-03",
+      "setIds": []
+    },
+    {
+      "date": "2026-07-10",
+      "status": 200,
+      "programmeDocumented": true,
+      "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2026-07-10",
+      "setIds": []
+    },
+    {
+      "date": "2026-07-17",
+      "status": 404,
+      "programmeDocumented": false,
+      "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2026-07-17",
+      "setIds": []
+    },
+    {
+      "date": "2026-07-24",
+      "status": 404,
+      "programmeDocumented": false,
+      "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2026-07-24",
+      "setIds": []
+    },
+    {
+      "date": "2026-07-31",
+      "status": 404,
+      "programmeDocumented": false,
+      "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2026-07-31",
+      "setIds": []
+    },
+    {
+      "date": "2026-08-07",
+      "status": 404,
+      "programmeDocumented": false,
+      "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2026-08-07",
+      "setIds": []
+    },
+    {
+      "date": "2026-08-14",
+      "status": 404,
+      "programmeDocumented": false,
+      "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2026-08-14",
+      "setIds": []
+    },
+    {
+      "date": "2026-08-21",
+      "status": 200,
+      "programmeDocumented": true,
+      "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2026-08-21",
+      "setIds": []
+    },
+    {
+      "date": "2026-08-28",
+      "status": 200,
+      "programmeDocumented": true,
+      "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2026-08-28",
+      "setIds": []
+    },
+    {
+      "date": "2026-09-04",
+      "status": 200,
+      "programmeDocumented": true,
+      "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2026-09-04",
+      "setIds": []
+    },
+    {
+      "date": "2026-09-11",
+      "status": 200,
+      "programmeDocumented": true,
+      "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2026-09-11",
+      "setIds": []
+    },
+    {
+      "date": "2026-09-18",
+      "status": 200,
+      "programmeDocumented": true,
+      "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2026-09-18",
+      "setIds": []
+    },
+    {
+      "date": "2026-09-25",
+      "status": 200,
+      "programmeDocumented": true,
+      "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2026-09-25",
+      "setIds": []
+    },
+    {
+      "date": "2026-10-02",
+      "status": 200,
+      "programmeDocumented": true,
+      "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2026-10-02",
+      "setIds": []
+    },
+    {
+      "date": "2026-10-09",
+      "status": 200,
+      "programmeDocumented": true,
+      "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2026-10-09",
+      "setIds": []
+    },
+    {
+      "date": "2026-10-16",
+      "status": 200,
+      "programmeDocumented": true,
+      "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2026-10-16",
+      "setIds": []
+    },
+    {
+      "date": "2026-10-23",
+      "status": 200,
+      "programmeDocumented": true,
+      "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2026-10-23",
+      "setIds": []
+    },
+    {
+      "date": "2026-10-30",
+      "status": 200,
+      "programmeDocumented": true,
+      "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2026-10-30",
+      "setIds": []
+    },
+    {
+      "date": "2026-11-06",
+      "status": 200,
+      "programmeDocumented": true,
+      "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2026-11-06",
+      "setIds": []
+    },
+    {
+      "date": "2026-11-13",
+      "status": 200,
+      "programmeDocumented": true,
+      "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2026-11-13",
+      "setIds": []
+    },
+    {
+      "date": "2026-11-20",
+      "status": 200,
+      "programmeDocumented": true,
+      "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2026-11-20",
+      "setIds": []
+    },
+    {
+      "date": "2026-11-27",
+      "status": 200,
+      "programmeDocumented": true,
+      "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2026-11-27",
+      "setIds": []
+    },
+    {
+      "date": "2026-12-04",
+      "status": 200,
+      "programmeDocumented": true,
+      "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2026-12-04",
+      "setIds": []
+    },
+    {
+      "date": "2026-12-11",
+      "status": 200,
+      "programmeDocumented": true,
+      "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2026-12-11",
+      "setIds": []
+    },
+    {
+      "date": "2026-12-18",
+      "status": 200,
+      "programmeDocumented": true,
+      "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2026-12-18",
+      "setIds": []
+    }
+  ],
+  "summary": {
+    "checked": 51,
+    "documented": 45,
+    "notFound": 6,
+    "withRecording": 1,
+    "withoutRecording": 44
+  }
+}

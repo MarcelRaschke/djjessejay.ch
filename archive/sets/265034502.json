@@ -1,0 +1,46 @@
+{
+  "id": "set:sc-265034502",
+  "type": "Set",
+  "title": "Warm Up by Galaxy Space Night",
+  "artist": "artist:dj-jesse-jay",
+  "series": "Galaxy Space Night",
+  "platform": "soundcloud",
+  "guid": "tag:soundcloud,2010:tracks/265034502",
+  "platform_track_id": "265034502",
+  "canonical_url": "https://soundcloud.com/jessejay/warm-up-by-galaxy-spacxe-night",
+  "media_url": "https://feeds.soundcloud.com/stream/265034502-jessejay-warm-up-by-galaxy-spacxe-night.mp3",
+  "published_at": "2016-05-20",
+  "published_at_precision": "day",
+  "airdate": "2016-05-20",
+  "airdate_precision": "day",
+  "duration": "02:04:22",
+  "duration_seconds": 7462,
+  "byte_length": 298462775,
+  "valid_time": {
+    "start": "2016-05-20",
+    "end": null,
+    "precision": "day"
+  },
+  "observed_time": "2026-12-22",
+  "last_seen_at": "2026-12-22",
+  "sourceClass": "P5",
+  "sources": [
+    "soundcloud:jessejay"
+  ],
+  "status": "unreviewed",
+  "confidence": 0.0,
+  "review_state": "human_review_required",
+  "archive_type": "longform_dj_set",
+  "cue_grid_verified": false,
+  "tracklist_verified": false,
+  "artwork_verified": false,
+  "copyright_status": "unknown",
+  "ai_generated_material": "unknown",
+  "description": "20.05.2016 on Radio Lora 97,5Mhz, Galaxy Space Night. More Infos, Frequencies, Archiv and Webplayer on: http://lora.ch/sendungen/alle-sendungen?list=Galaxy+Space+Night www.galaxyspacenight.ch",
+  "derived": {
+    "slug": "warm-up-by-galaxy-space-night",
+    "series_evidence": "title",
+    "airdate_evidence": "description",
+    "bitrate_kbps": 320.0
+  }
+}

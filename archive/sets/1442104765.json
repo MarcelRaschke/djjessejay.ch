@@ -1,0 +1,46 @@
+{
+  "id": "set:sc-1442104765",
+  "type": "Set",
+  "title": "1th Galaxy Space Night in 2023 pt.2",
+  "artist": "artist:dj-jesse-jay",
+  "series": "Galaxy Space Night",
+  "platform": "soundcloud",
+  "guid": "tag:soundcloud,2010:tracks/1442104765",
+  "platform_track_id": "1442104765",
+  "canonical_url": "https://soundcloud.com/jessejay/1th-galaxy-space-night-in-2023-pt2",
+  "media_url": "https://feeds.soundcloud.com/stream/1442104765-jessejay-1th-galaxy-space-night-in-2023-pt2.mp3",
+  "published_at": "2023-02-08",
+  "published_at_precision": "day",
+  "airdate": "2023-01-06",
+  "airdate_precision": "day",
+  "duration": "02:50:23",
+  "duration_seconds": 10223,
+  "byte_length": 163584208,
+  "valid_time": {
+    "start": "2023-01-06",
+    "end": null,
+    "precision": "day"
+  },
+  "observed_time": "2026-12-22",
+  "last_seen_at": "2026-12-22",
+  "sourceClass": "P5",
+  "sources": [
+    "soundcloud:jessejay"
+  ],
+  "status": "unreviewed",
+  "confidence": 0.0,
+  "review_state": "human_review_required",
+  "archive_type": "longform_dj_set",
+  "cue_grid_verified": false,
+  "tracklist_verified": false,
+  "artwork_verified": false,
+  "copyright_status": "unknown",
+  "ai_generated_material": "unknown",
+  "description": "Galaxy Space Night 06.01.2023 pt.2 Jeden ersten und dritten Donnerstag, ab Mitternacht 6 Stunden Ohrensex, Trommelfellmassagen, multiple Ohrgasmen und Happy-end um 6, auf 97,5MHz. Ueber Luft, Kabel, Web & DAB+ weltweit hör- und fühlbar. Mehr Infos, Frequenzen, Archiv & Webplayer auf www.lora.ch www.galaxyspacenight.ch",
+  "derived": {
+    "slug": "1th-galaxy-space-night-in-2023-pt-2",
+    "series_evidence": "title",
+    "airdate_evidence": "description",
+    "bitrate_kbps": 128.0
+  }
+}

@@ -1,4 +1,4 @@
-schema_version: "1.1.0"
+schema_version: "1.2.0"
 project:
   id: "project:dj-jesse-jay-provenance"
   name: "DJ Jesse Jay Provenance Repository"
@@ -78,7 +78,9 @@ required_archive_fields:
     - canonical_url
 
 set_template:
-  id: "set:yyyy-mm-dd-slug"
+  # Records with a platform identity use the stable platform key
+  # (`set:sc-<platform-track-id>`); sets without one use the dated slug.
+  id: "set:sc-<platform-track-id> | set:yyyy-mm-dd-slug"
   type: "Set"
   title: null
   artist: "artist:dj-jesse-jay"
@@ -89,7 +91,17 @@ set_template:
     end: null
     precision: null
   observed_time: null
+  published_at: null
+  published_at_precision: null
+  airdate: null
+  airdate_precision: null
+  guid: null
+  platform_track_id: null
+  canonical_url: null
+  media_url: null
   duration: null
+  duration_seconds: null
+  byte_length: null
   genres: []
   platform: null
   source_url: null
@@ -104,6 +116,18 @@ set_template:
   sourceClass: "P8"
   sources: []
   review_state: "human_review_required"
+
+set_registry:
+  path: "archive/sets/<platform-track-id>.json"
+  index: "archive/sets/index.json"
+  generator: "scripts/archive-sync-soundcloud.py"
+  primary_key: "guid"
+  runbook: "docs/ARCHIVE_REGISTRY.md"
+  rules:
+    - "Die Feed-GUID ist der Primaerschluessel; Dateiname und platform_track_id sind die Track-ID."
+    - "published_at (Upload) und airdate (Sendung) sind getrennte Felder; airdate wird nur aus einem expliziten Datum in Titel oder Beschreibung abgeleitet."
+    - "Ein erneuter Sync ueberschreibt keine kuratierten Felder (title, series, airdate, valid_time, status, review_state, confidence)."
+    - "Neue Eintraege starten mit status unreviewed, confidence 0.0 und review_state human_review_required."
 
 assertion_template:
   id: "assertion:slug"
@@ -149,3 +173,5 @@ governance_rules:
   - "Do not upgrade claim status without new evidence."
   - "Preserve valid_time and observed_time as separate fields."
   - "Use status_values for claim status and source_classes for evidence class; do not combine both in one field."
+  - "Keep airdate and published_at as separate fields; never derive a broadcast date from an upload date."
+  - "A set record never upgrades its own status: promotion needs human review and independent evidence."

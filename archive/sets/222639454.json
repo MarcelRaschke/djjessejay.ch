@@ -1,0 +1,46 @@
+{
+  "id": "set:sc-222639454",
+  "type": "Set",
+  "title": "Galaxy Space Night 09/15",
+  "artist": "artist:dj-jesse-jay",
+  "series": "Galaxy Space Night",
+  "platform": "soundcloud",
+  "guid": "tag:soundcloud,2010:tracks/222639454",
+  "platform_track_id": "222639454",
+  "canonical_url": "https://soundcloud.com/jessejay/galaxy-space-night-040915",
+  "media_url": "https://feeds.soundcloud.com/stream/222639454-jessejay-galaxy-space-night-040915.mp3",
+  "published_at": "2015-09-07",
+  "published_at_precision": "day",
+  "airdate": null,
+  "airdate_precision": "unknown",
+  "duration": "05:50:54",
+  "duration_seconds": 21054,
+  "byte_length": 842120824,
+  "valid_time": {
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+  },
+  "observed_time": "2026-12-22",
+  "last_seen_at": "2026-12-22",
+  "sourceClass": "P5",
+  "sources": [
+    "soundcloud:jessejay"
+  ],
+  "status": "unreviewed",
+  "confidence": 0.0,
+  "review_state": "human_review_required",
+  "archive_type": "longform_dj_set",
+  "cue_grid_verified": false,
+  "tracklist_verified": false,
+  "artwork_verified": false,
+  "copyright_status": "unknown",
+  "ai_generated_material": "unknown",
+  "description": "Galaxy Space Night @ Radio Lora 97,5Mhz, Zürich Timetable: 00:00 - 02:45 Jesse Jay 02:45 - 05:50 willi P & Jesse Jay b2b www.lora.ch, www.galaxyspacenight.ch",
+  "derived": {
+    "slug": "galaxy-space-night-09-15",
+    "series_evidence": "title",
+    "airdate_evidence": null,
+    "bitrate_kbps": 320.0
+  }
+}

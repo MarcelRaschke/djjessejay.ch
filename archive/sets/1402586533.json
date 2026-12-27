@@ -1,0 +1,46 @@
+{
+  "id": "set:sc-1402586533",
+  "type": "Set",
+  "title": "Lovely",
+  "artist": "artist:dj-jesse-jay",
+  "series": "Galaxy Space Night",
+  "platform": "soundcloud",
+  "guid": "tag:soundcloud,2010:tracks/1402586533",
+  "platform_track_id": "1402586533",
+  "canonical_url": "https://soundcloud.com/jessejay/lovely",
+  "media_url": "https://feeds.soundcloud.com/stream/1402586533-jessejay-lovely.mp3",
+  "published_at": "2022-12-14",
+  "published_at_precision": "day",
+  "airdate": null,
+  "airdate_precision": "unknown",
+  "duration": "01:19:00",
+  "duration_seconds": 4740,
+  "byte_length": 189620557,
+  "valid_time": {
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+  },
+  "observed_time": "2026-12-22",
+  "last_seen_at": "2026-12-22",
+  "sourceClass": "P5",
+  "sources": [
+    "soundcloud:jessejay"
+  ],
+  "status": "unreviewed",
+  "confidence": 0.0,
+  "review_state": "human_review_required",
+  "archive_type": "longform_dj_set",
+  "cue_grid_verified": false,
+  "tracklist_verified": false,
+  "artwork_verified": false,
+  "copyright_status": "unknown",
+  "ai_generated_material": "unknown",
+  "description": "'Galaxy Space Night' that stands since 2001, every 1st & 3rd Thursday night for 'On Air` at Radio LoRa on 97,5 MHz in Zurich. In the 6 hours, electric diving away, in the latest masterpieces from DeepHouse, House u. Electro ... We congratulate and thank DJ Jesse Jay and his DJ guests and the entire team of \"Galaxy Space Night\" for these horny 25 years with their music of the extra class. DJ JesseJay Do you knows the feelings of an unconditional, passionate music trip, too? Like this one u feel when u drive deeply in the track „DJ..DJ...all your sound seems the same to me“? Being suddenly taken into a round, remarkably awakening of passion, ...our party passion, soul carrying voyages… , heart spaces creating horizons and feelings to music/sexy! fantasies arise got, seldom since quite a while. That is how Jesse loves to feel when he is giving himself to the music and this is how he passes on his sound and the emotions to the crowd, embracing with his radical sensitiveness. Jesse grew up in his contagious party senses at the individuality-reigning, going mad and „we are family“ philosophical, legendary Clubs like Aera, Labyrinth, SpiderGalaxy, Take A Dance, Hermetschloo and Dachkantine. At Radio Lora he plays each two weeks since 15 years at Galaxy Space Nights 6 hours long, deep-tender holidays of the mind with his timeless, surprising choice of pearl-tracks, heartful and at the same time porno stories, seamlessly woben with his distinctive DJ's skills. He gives the same dimension of importance to play at the beginning, as a main act or the outro since 1997. A loyal Vinyl Lover, equally pleasuring with the CDJ/XDJ. Musik Genre funky-groovy-progressive-beats-deep-tech-and-minimalhouse „minimal-maximal-electro-trance“ www.facebook.com/DjJesseJa www.lora.ch/sendungen/alle-send…st=GalaxySpaceNight",
+  "derived": {
+    "slug": "lovely",
+    "series_evidence": "description",
+    "airdate_evidence": null,
+    "bitrate_kbps": 320.0
+  }
+}

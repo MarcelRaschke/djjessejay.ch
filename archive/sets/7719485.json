@@ -1,0 +1,46 @@
+{
+  "id": "set:sc-7719485",
+  "type": "Set",
+  "title": "Take A Dance - afterhour with DJ Jesse Jay live @ Loop38",
+  "artist": "artist:dj-jesse-jay",
+  "series": null,
+  "platform": "soundcloud",
+  "guid": "tag:soundcloud,2010:tracks/7719485",
+  "platform_track_id": "7719485",
+  "canonical_url": "https://soundcloud.com/jessejay/tad-after-hour-dj-jesse-jay",
+  "media_url": "https://feeds.soundcloud.com/stream/7719485-jessejay-tad-after-hour-dj-jesse-jay.mp3",
+  "published_at": "2010-12-05",
+  "published_at_precision": "day",
+  "airdate": null,
+  "airdate_precision": "unknown",
+  "duration": "03:34:15",
+  "duration_seconds": 12855,
+  "byte_length": 205614241,
+  "valid_time": {
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+  },
+  "observed_time": "2026-12-22",
+  "last_seen_at": "2026-12-22",
+  "sourceClass": "P5",
+  "sources": [
+    "soundcloud:jessejay"
+  ],
+  "status": "unreviewed",
+  "confidence": 0.0,
+  "review_state": "human_review_required",
+  "archive_type": "longform_dj_set",
+  "cue_grid_verified": false,
+  "tracklist_verified": false,
+  "artwork_verified": false,
+  "copyright_status": "unknown",
+  "ai_generated_material": "unknown",
+  "description": "Take A Dance - afterhour with DJ Jesse Jay live @ Loop38 by DJ Jesse Jay",
+  "derived": {
+    "slug": "take-a-dance-afterhour-with-dj-jesse-jay-live-loop38",
+    "series_evidence": null,
+    "airdate_evidence": null,
+    "bitrate_kbps": 128.0
+  }
+}

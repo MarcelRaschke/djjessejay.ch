@@ -1,0 +1,46 @@
+{
+  "id": "set:sc-55175126",
+  "type": "Set",
+  "title": "BB37",
+  "artist": "artist:dj-jesse-jay",
+  "series": null,
+  "platform": "soundcloud",
+  "guid": "tag:soundcloud,2010:tracks/55175126",
+  "platform_track_id": "55175126",
+  "canonical_url": "https://soundcloud.com/jessejay/bb37",
+  "media_url": "https://feeds.soundcloud.com/stream/55175126-jessejay-bb37.mp3",
+  "published_at": "2012-08-04",
+  "published_at_precision": "day",
+  "airdate": null,
+  "airdate_precision": "unknown",
+  "duration": "06:21:01",
+  "duration_seconds": 22861,
+  "byte_length": 914101883,
+  "valid_time": {
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+  },
+  "observed_time": "2026-12-22",
+  "last_seen_at": "2026-12-22",
+  "sourceClass": "P5",
+  "sources": [
+    "soundcloud:jessejay"
+  ],
+  "status": "unreviewed",
+  "confidence": 0.0,
+  "review_state": "human_review_required",
+  "archive_type": "longform_dj_set",
+  "cue_grid_verified": false,
+  "tracklist_verified": false,
+  "artwork_verified": false,
+  "copyright_status": "unknown",
+  "ai_generated_material": "unknown",
+  "description": "BB37 by DJ Jesse Jay",
+  "derived": {
+    "slug": "bb37",
+    "series_evidence": null,
+    "airdate_evidence": null,
+    "bitrate_kbps": 319.9
+  }
+}

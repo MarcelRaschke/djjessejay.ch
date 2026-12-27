@@ -61,12 +61,15 @@ interface LogEntry {
  * Worker environment bindings
  */
 interface Env {
-  TUNNEL_MERGE_HOST: string;
+  /**
+   * Retired 2026-12-23: no merge server is reachable, so this is no longer
+   * configured in wrangler.jsonc. It stays optional for a deliberate revival.
+   */
+  TUNNEL_MERGE_HOST?: string;
   CF_ACCESS_CLIENT_ID?: string;
   CF_ACCESS_CLIENT_SECRET?: string;
   MERGE_TOKEN: string;
   GITHUB_TOKEN: string;
-  QUEUE: Queue<MergeJob>;
 }
 
 // ── LOGGER ─────────────────────────────────────────────────────────────────
@@ -337,6 +340,12 @@ class MergeServerClient {
    * Submit merge job to VM and poll for result
    */
   async submitAndWait(job: MergeJob, timeoutMs = 600000): Promise<MergeResult> {
+    if (!this.host) {
+      throw new MergeError("Merge server retired: TUNNEL_MERGE_HOST is not configured", {
+        runId: job.runId,
+      });
+    }
+
     this.logger.info("Submitting merge job to VM", { runId: job.runId, host: this.host });
 
     const url = `https://${this.host}/merge`;
@@ -392,7 +401,7 @@ class Orchestrator {
   constructor(env: Env, logger: Logger) {
     this.gh = new GitHubClient(env.GITHUB_TOKEN, logger);
     this.merge = new MergeServerClient(
-      env.TUNNEL_MERGE_HOST,
+      env.TUNNEL_MERGE_HOST ?? "",
       env.MERGE_TOKEN,
       logger,
       env.CF_ACCESS_CLIENT_ID,
@@ -489,50 +498,26 @@ export default {
       const url = new URL(request.url);
 
       if (url.pathname === "/health") {
-        return new Response(JSON.stringify({ status: "ok", timestamp: new Date().toISOString() }), {
-          status: 200,
-          headers: { "Content-Type": "application/json" },
-        });
+        return new Response(
+          JSON.stringify({ status: "retired", deployment: "retired", timestamp: new Date().toISOString() }),
+          {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          }
+        );
       }
 
-      if (url.pathname === "/merge-job" && request.method === "POST") {
-        const authHeader = request.headers.get("Authorization");
-        if (!authHeader || !authHeader.startsWith("Bearer ")) {
-          logger.warn("Missing/invalid auth header");
-          return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
-        }
-
-        const token = authHeader.slice(7);
-        if (token !== env.MERGE_TOKEN && token !== env.GITHUB_TOKEN) {
-          logger.warn("Invalid token");
-          return new Response(JSON.stringify({ error: "Forbidden" }), { status: 403 });
-        }
-
-        let job: MergeJob;
-        try {
-          job = await request.json();
-        } catch (error) {
-          logger.error("Invalid JSON payload", { error: String(error) });
-          return new Response(JSON.stringify({ error: "Invalid JSON" }), { status: 400 });
-        }
-
-        if (!job.owner || !job.repo || !job.base || !job.agentBranches || !job.runId) {
-          logger.error("Missing required fields", { job });
-          return new Response(JSON.stringify({ error: "Missing required fields" }), { status: 400 });
-        }
-
-        try {
-          await env.QUEUE.send(job);
-        } catch (error) {
-          logger.error("Queue send failed", { runId: job.runId, error: String(error) });
-          return new Response(JSON.stringify({ error: "Queue unavailable" }), { status: 503 });
-        }
-
-        logger.info("Merge job queued", { runId: job.runId, branches: job.agentBranches.length });
+      if (url.pathname === "/merge-job") {
+        logger.warn("Merge job rejected: orchestrator retired");
         return new Response(
-          JSON.stringify({ status: "queued", runId: job.runId, message: "Job enqueued for processing" }),
+          JSON.stringify({
+            error: "Gone",
+            status: "retired",
+            message:
+              "The superagent merge orchestrator is retired. No merge server is reachable and no queue consumer exists, so jobs cannot be accepted. See DNS_CONFIG.md and workers/superagent-orchestrator/README.md.",
+          }),
           {
-            status: 202,
+            status: 410,
             headers: { "Content-Type": "application/json" },
           }
         );

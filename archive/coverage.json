@@ -1,0 +1,604 @@
+{
+  "schemaVersion": "1.1.0",
+  "generatedAt": "2026-12-22",
+  "startYear": 1997,
+  "method": "Aggregation von archive/sets/*.json und archive/lora/ausgaben-snapshot.json. Keine neue Aussage ueber Sets, Tracklists oder Sendungen; reine Zaehlung.",
+  "registryCount": 73,
+  "bySetYear": {
+    "withAirdate": {
+      "2025": 2,
+      "2026": 1
+    },
+    "withoutAirdate": 6,
+    "note": "withoutAirdate zaehlt Sets der Reihe Blue Dimension ohne erkennbares Sendedatum in Titel oder Beschreibung (airdate_precision: unknown in archive/sets). Das sind keine verworfenen Sets, sondern offene Evidenzluecken."
+  },
+  "evidenceGaps": [
+    {
+      "id": "set:sc-101844736",
+      "status": "Pending",
+      "reasons": [
+        "airdate_missing"
+      ]
+    },
+    {
+      "id": "set:sc-109004859",
+      "status": "Pending",
+      "reasons": [
+        "airdate_missing"
+      ]
+    },
+    {
+      "id": "set:sc-118891042",
+      "status": "Pending",
+      "reasons": [
+        "airdate_missing"
+      ]
+    },
+    {
+      "id": "set:sc-135237286",
+      "status": "Pending",
+      "reasons": [
+        "airdate_missing"
+      ]
+    },
+    {
+      "id": "set:sc-135237287",
+      "status": "Pending",
+      "reasons": [
+        "airdate_missing"
+      ]
+    },
+    {
+      "id": "set:sc-135237288",
+      "status": "Pending",
+      "reasons": [
+        "airdate_missing"
+      ]
+    },
+    {
+      "id": "set:sc-135237289",
+      "status": "Pending",
+      "reasons": [
+        "airdate_missing"
+      ]
+    },
+    {
+      "id": "set:sc-135237290",
+      "status": "Pending",
+      "reasons": [
+        "airdate_missing"
+      ]
+    },
+    {
+      "id": "set:sc-135237291",
+      "status": "Pending",
+      "reasons": [
+        "airdate_missing"
+      ]
+    },
+    {
+      "id": "set:sc-1402586533",
+      "status": "Pending",
+      "reasons": [
+        "airdate_missing"
+      ]
+    },
+    {
+      "id": "set:sc-166469688",
+      "status": "Pending",
+      "reasons": [
+        "airdate_missing"
+      ]
+    },
+    {
+      "id": "set:sc-168500290",
+      "status": "Pending",
+      "reasons": [
+        "airdate_missing"
+      ]
+    },
+    {
+      "id": "set:sc-182637229",
+      "status": "Pending",
+      "reasons": [
+        "airdate_missing"
+      ]
+    },
+    {
+      "id": "set:sc-2224050458",
+      "status": "Pending",
+      "reasons": [
+        "airdate_missing"
+      ]
+    },
+    {
+      "id": "set:sc-2224050461",
+      "status": "Pending",
+      "reasons": [
+        "airdate_missing"
+      ]
+    },
+    {
+      "id": "set:sc-2224050464",
+      "status": "Pending",
+      "reasons": [
+        "airdate_missing"
+      ]
+    },
+    {
+      "id": "set:sc-2224050467",
+      "status": "Pending",
+      "reasons": [
+        "airdate_missing"
+      ]
+    },
+    {
+      "id": "set:sc-2224050470",
+      "status": "Pending",
+      "reasons": [
+        "airdate_missing"
+      ]
+    },
+    {
+      "id": "set:sc-2224050473",
+      "status": "Pending",
+      "reasons": [
+        "airdate_missing"
+      ]
+    },
+    {
+      "id": "set:sc-222639454",
+      "status": "Pending",
+      "reasons": [
+        "airdate_missing"
+      ]
+    },
+    {
+      "id": "set:sc-2452834083",
+      "status": "Pending",
+      "reasons": [
+        "airdate_missing"
+      ]
+    },
+    {
+      "id": "set:sc-2453793168",
+      "status": "Pending",
+      "reasons": [
+        "airdate_missing"
+      ]
+    },
+    {
+      "id": "set:sc-287214735",
+      "status": "Pending",
+      "reasons": [
+        "airdate_missing"
+      ]
+    },
+    {
+      "id": "set:sc-341234711",
+      "status": "Pending",
+      "reasons": [
+        "airdate_missing"
+      ]
+    },
+    {
+      "id": "set:sc-368102258",
+      "status": "Pending",
+      "reasons": [
+        "airdate_missing"
+      ]
+    },
+    {
+      "id": "set:sc-55175126",
+      "status": "Pending",
+      "reasons": [
+        "airdate_missing"
+      ]
+    },
+    {
+      "id": "set:sc-60806212",
+      "status": "Pending",
+      "reasons": [
+        "airdate_missing"
+      ]
+    },
+    {
+      "id": "set:sc-7719485",
+      "status": "Pending",
+      "reasons": [
+        "airdate_missing"
+      ]
+    }
+  ],
+  "rightsReview": {
+    "records": [
+      {
+        "id": "set:sc-101844736",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-109004859",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-111594741",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-118891042",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-1337573065",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-1337573077",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-1337573089",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-1337573095",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-1337573110",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-1337573113",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-135237286",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-135237287",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-135237288",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-135237289",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-135237290",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-135237291",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-138516684",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-1402586533",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-1442093998",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-1442104765",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-166469688",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-168500290",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-170641597",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-175833283",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-182637229",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-192284996",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-1954118127",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-196670221",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-2096523567",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-2163544146",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-2163544149",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-2163544152",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-2163544155",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-2163544158",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-2163544161",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-2224050458",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-2224050461",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-2224050464",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-2224050467",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-2224050470",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-2224050473",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-222639454",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-2287301507",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-2293448324",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-234548011",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-2452834083",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-2453793168",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-245705038",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-262744237",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-265034502",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-278967142",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-287214735",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-293615349",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-301172894",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-323474294",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-341234711",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-348573831",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-368102258",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-413179713",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-531801744",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-55175126",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-60806212",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-656144795",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-688493923",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-70432922",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-70432924",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-70432925",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-70432926",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-70432927",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-745845331",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-745850449",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-7719485",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      },
+      {
+        "id": "set:sc-87949567",
+        "copyrightStatus": "unknown",
+        "publicationReview": "Pending"
+      }
+    ],
+    "note": "Public platform links do not establish CC or GEMA clearance. No additional audio, artwork, or tracklist is published by this report."
+  },
+  "byCrosscheckYear": {
+    "2026": {
+      "checked": 51,
+      "documented": 45,
+      "notFound": 6,
+      "withRecording": 1,
+      "withoutRecording": 44
+    }
+  },
+  "crosscheckRange": {
+    "from": "2026-01-02",
+    "to": "2026-12-18"
+  },
+  "crosscheckObservedAt": "2026-12-22T16:20:20Z",
+  "crosscheckNote": "withRecording means a documented programme entry matched to a registry set by date, not verified broadcast or station audio. withoutRecording means no registry match, not proof of missing audio. notFound is URL HTTP 404, not proof of no broadcast.",
+  "historicalGap": {
+    "from": 1997,
+    "to": 2025,
+    "status": "not_yet_verified",
+    "note": "Fuer diesen Zeitraum existiert noch kein Online-Crosscheck gegen lora.ch (das Stations-Archiv reicht nicht beliebig weit zurueck, der SoundCloud-Feed auch nicht bis 1997). Methodik fuer eine historische Rekonstruktion: Skill sendungs-archaeologie (Wayback-Mining, Metadaten-Abgleich, akustische Restauration)."
+  }
+}

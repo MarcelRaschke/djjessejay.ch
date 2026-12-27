@@ -1,0 +1,46 @@
+{
+  "id": "set:sc-245705038",
+  "type": "Set",
+  "title": "Galaxy Space Night 97,5Mhz 03/16",
+  "artist": "artist:dj-jesse-jay",
+  "series": "Galaxy Space Night",
+  "platform": "soundcloud",
+  "guid": "tag:soundcloud,2010:tracks/245705038",
+  "platform_track_id": "245705038",
+  "canonical_url": "https://soundcloud.com/jessejay/galaxy-space-night-975mhz-0316",
+  "media_url": "https://feeds.soundcloud.com/stream/245705038-jessejay-galaxy-space-night-975mhz-0316.mp3",
+  "published_at": "2016-02-06",
+  "published_at_precision": "day",
+  "airdate": "2016-02-05",
+  "airdate_precision": "day",
+  "duration": "05:59:30",
+  "duration_seconds": 21570,
+  "byte_length": 862752335,
+  "valid_time": {
+    "start": "2016-02-05",
+    "end": null,
+    "precision": "day"
+  },
+  "observed_time": "2026-12-22",
+  "last_seen_at": "2026-12-22",
+  "sourceClass": "P5",
+  "sources": [
+    "soundcloud:jessejay"
+  ],
+  "status": "unreviewed",
+  "confidence": 0.0,
+  "review_state": "human_review_required",
+  "archive_type": "longform_dj_set",
+  "cue_grid_verified": false,
+  "tracklist_verified": false,
+  "artwork_verified": false,
+  "copyright_status": "unknown",
+  "ai_generated_material": "unknown",
+  "description": "Galaxy Space Night - Circle4 , 05.02.2016 (www.galaxyspacenight.ch) 97,5/88,1Mhz Radio Lora (http://lora.ch/sendungen/allesendungenlist=Galaxy+Space+Night) Selected, picked, compiled, arranged and mixed by: 00:00 - 03:30 Jesse Jay 03:30 - end Hibb & Hipp",
+  "derived": {
+    "slug": "galaxy-space-night-97-5mhz-03-16",
+    "series_evidence": "title",
+    "airdate_evidence": "description",
+    "bitrate_kbps": 320.0
+  }
+}

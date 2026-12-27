@@ -1,0 +1,46 @@
+{
+  "id": "set:sc-234548011",
+  "type": "Set",
+  "title": "Galaxy Space Night - Circle4Flair 11/15",
+  "artist": "artist:dj-jesse-jay",
+  "series": "Galaxy Space Night",
+  "platform": "soundcloud",
+  "guid": "tag:soundcloud,2010:tracks/234548011",
+  "platform_track_id": "234548011",
+  "canonical_url": "https://soundcloud.com/jessejay/galaxy-space-night-circle4flair",
+  "media_url": "https://feeds.soundcloud.com/stream/234548011-jessejay-galaxy-space-night-circle4flair.mp3",
+  "published_at": "2015-11-24",
+  "published_at_precision": "day",
+  "airdate": "2015-11-20",
+  "airdate_precision": "day",
+  "duration": "05:50:03",
+  "duration_seconds": 21003,
+  "byte_length": 840056375,
+  "valid_time": {
+    "start": "2015-11-20",
+    "end": null,
+    "precision": "day"
+  },
+  "observed_time": "2026-12-22",
+  "last_seen_at": "2026-12-22",
+  "sourceClass": "P5",
+  "sources": [
+    "soundcloud:jessejay"
+  ],
+  "status": "unreviewed",
+  "confidence": 0.0,
+  "review_state": "human_review_required",
+  "archive_type": "longform_dj_set",
+  "cue_grid_verified": false,
+  "tracklist_verified": false,
+  "artwork_verified": false,
+  "copyright_status": "unknown",
+  "ai_generated_material": "unknown",
+  "description": "mixed by Jesse Jay 20.11.2015 Galaxy Space Night @ Radio Lora97,5Mhz www.galaxyspacenight.ch www.lora.ch",
+  "derived": {
+    "slug": "galaxy-space-night-circle4flair-11-15",
+    "series_evidence": "title",
+    "airdate_evidence": "description",
+    "bitrate_kbps": 320.0
+  }
+}
