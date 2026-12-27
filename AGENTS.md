@@ -28,6 +28,14 @@ When instructions conflict, use this order:
 6. Minimal change
 7. Style and presentation
 
+## Scope and repository boundaries
+
+This file governs `MarcelRaschke/djjessejay.ch`: the production website, deployment path and canonical archive. Read the applicable [governance](docs/GOVERNANCE.md), [security](SECURITY.md), [branch protection](docs/BRANCH_PROTECTION.md) and [PR template](.github/PULL_REQUEST_TEMPLATE.md). The cross-repository work order is tracked in [project plan #360](https://github.com/MarcelRaschke/djjessejay.ch/issues/360); use the latest linked issue state, not a dated inventory presented as current fact.
+
+- Own website and canonical archive changes here. Live-system changes belong in `Blue-Dimension-`; demos and iVDJ prototypes belong in `djjessejay-demos`. Verify ownership and deployment targets before editing.
+- Fix broken trust and CI gates before expanding features. Cross-repository changes require explicit scope, dependency order and separate review.
+- Do not delete repositories, branches or issues as a cleanup shortcut. Archive legacy repositories only after checking dependent deployments, links and consumers, with maintainer approval.
+
 ## Hard Rules
 
 Agents must never:
@@ -40,6 +48,17 @@ Agents must never:
 - Remove provenance metadata without replacing it with stronger metadata.
 - Rewrite archive history to make a claim look more certain than the evidence supports.
 - Merge agent-generated changes without human review.
+- Push directly to protected branches or force-push shared history.
+- Change live DNS, Access policy, branch rules or production credentials without explicit authorization and an independently reviewed change plan.
+- Treat a public repository or draft PR as confidential. Follow the embargoed-fix procedure in SECURITY.md; never publish operational secrets or raw honeypot, private catalog or other security-sensitive evidence.
+
+## Workflow before editing
+
+1. Confirm the exact target repository, base branch and commit. Inspect local status and preserve existing edits. Search for existing issues, branches and PRs.
+2. Read applicable instructions and tests; reproduce on the actual base where possible. Define the smallest change, acceptance criteria and negative controls for security-sensitive behavior.
+3. Create a dedicated branch from the verified base, or continue an explicitly designated PR after checking its head and diff. Keep unrelated refactors, generated artifacts and archive changes out; do not alter another agent's branch without authorization.
+4. Test locally in isolation with synthetic inputs and no live secrets. Inspect the final diff, then open or update a draft PR using the template. Never claim unrun or interrupted tests passed.
+5. Recheck the exact PR head, required CI and review state after each change. Report unavailable environments or permissions; never fabricate receipts or bypass gates.
 
 ## Required Change Discipline
 
@@ -51,6 +70,20 @@ Every non-trivial change must include:
 - Test or validation evidence.
 - Rollback plan.
 - Residual risk.
+- Affected roles, exact base and candidate SHA, linked issue when available, acceptance criteria, and relevant checks marked PASS, FAIL, NOT RUN or NOT APPLICABLE.
+
+## Validation and release gates
+
+Verify commands against current package.json and workflows before running them:
+
+- Node/backend/UI: `npm run lint`, `npm test`, targeted regression tests.
+- Archive: `npm run archive:check`, `npm run test:archive`.
+- Provenance: `npm run test:provenance-v9`, `python3 -m unittest discover -s test -p 'test_*provenance.py'`.
+- Agent/MCP: `npm run check:agent-boundary`, `npm run check:agent-security`, `npm run check:fauli-boundary`.
+
+Local validation does not replace GitHub CI, artifact read-back or human review. Record exact run and commit IDs. Unrelated green runs do not retroactively approve failed candidates. Failed, skipped or missing required checks remain open.
+
+Separate build, uploaded artifact, origin, public edge bytes, release attestation and human approval. Follow [Edge Provenance Acceptance](docs/EDGE-PROVENANCE-ACCEPTANCE.md) for run-, artifact- and commit-bound signature validation. An in-run signature proves integrity for that run, not independent key custody, human sign-off or a signed release. Do not reuse signatures or evidence across artifacts. Report skipped routes explicitly.
 
 ## Evidence Rules
 
@@ -74,6 +107,8 @@ Use `possible`, `probable`, `supported`, `verified` and `contradicted` carefully
 - `observed_time` describes when the source was captured or reviewed.
 
 Never collapse these two fields.
+
+Record source identity, retrieval time and limitations. Distinguish a programme listing from confirmed broadcast or recording. Missing sources or media are unknown, not proof of absence. Preserve original evidence where permitted; redact secrets and private paths from public derivatives. Separate labelled synthetic fixtures from factual records.
 
 ## Source Priority
 
@@ -113,10 +148,12 @@ Residual risk
 
 ## Merge Policy
 
-No change to code, archive data or provenance data should reach `main` without:
+No change to code, archive data, provenance data or governance policy should reach `main` without:
 
 - Pull request.
 - Passing CI.
 - CODEOWNERS review.
 - Resolved conversations.
 - Clear rollback path.
+
+A draft PR is not approval. Agents must not self-approve, impersonate a maintainer, mark a failed gate successful, or merge/deploy merely because a PR is conflict-free. Retain reviewed commit and artifact evidence. Only explicitly authorized deployment or release may advance after its own acceptance gates pass.
