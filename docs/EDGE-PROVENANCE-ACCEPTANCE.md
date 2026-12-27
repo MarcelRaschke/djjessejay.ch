@@ -144,3 +144,30 @@ Cloudflare always transforms those bytes.
 Unknown Cloudflare template changes or HTML anchor changes require a new
 reviewed policy and code change; expired artifact downloads require retained
 original evidence (do not fabricate a replacement).
+
+### Blue Dimension /BDSN/ scope
+
+For production builds the `bdsn-live` release must resolve to a complete
+commit (or the explicitly queued release SHA). The staging check verifies
+the actual Blue-Dimension- checkout HEAD, compares the committed blob and
+working tree `public/index.html` byte-for-byte with the staged `BDSN/index.html`, and requires the exact
+`<release SHA>\n` version marker. The manifest includes both BDSN files
+and a separate `bdsnRelease` field. The artifact readback and signed
+policy bind the release, marker SHA-256, HTML digest and permitted insertion
+offsets to the hosting repo commit and uploaded Pages ZIP.
+
+The live check verifies the version marker at **both** GitHub Pages and the
+public edge, the origin directory and explicit HTML bytes, and the public
+cached directory, explicit HTML and cache-busted HTML URLs. Only the pinned
+SFA/JSD templates at the unique stylesheet-link and closing-body anchors
+may be reconstructed; Ray, HTTP Date, signature and exact-byte checks
+remain mandatory. A stale version marker is eligible for propagation
+retry; an altered HTML body, a missing member or a stale upstream response
+cannot pass. The former raw HTML check is replaced by this stronger,
+signed check rather than bypassed.
+
+Historical artifacts containing BDSN without the release-bound manifest
+are not sufficient for this scope. A fresh signed artifact and live run
+are needed; local regression tests and a reconstructed diagnostic alone
+do not constitute production acceptance. Rollback is a reviewed revert,
+with the previous release state and acceptance evidence retained.

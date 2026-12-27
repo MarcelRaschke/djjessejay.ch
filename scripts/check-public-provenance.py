@@ -18,13 +18,14 @@ FILES = (
     'assets/provenance-status.svg', 'ivdj-supreme.html',
 )
 MARKER = 'website/deploy-provenance.json'
+BDSN_FILES = ('BDSN/index.html', 'BDSN/bdsn-version.txt')
 
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def check_site(site, write=False):
+def check_site(site, write=False, bdsn_commit=None, bdsn_source=None):
     sha = subprocess.check_output(
         ['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True,
     ).strip()
@@ -59,6 +60,31 @@ def check_site(site, write=False):
     if schema not in [json.loads(x) for x in inline]:
         raise ValueError('inline schema drift')
     manifest = {'schemaVersion': 1, 'sourceCommit': sha, 'files': entries}
+    if bdsn_commit is not None:
+        if not re.fullmatch('[a-f0-9]{40}', bdsn_commit) or not bdsn_source:
+            raise ValueError('invalid or missing BDSN source commit')
+        actual = subprocess.check_output(
+            ['git', '-C', str(bdsn_source), 'rev-parse', 'HEAD'], text=True,
+        ).strip()
+        if actual != bdsn_commit:
+            raise ValueError('BDSN checkout commit mismatch')
+        html = (site / BDSN_FILES[0]).read_bytes()
+        original = subprocess.check_output(
+            ['git', '-C', str(bdsn_source), 'show',
+             bdsn_commit + ':public/index.html'],
+        )
+        worktree = (bdsn_source / 'public/index.html').read_bytes()
+        if not html or html != original or worktree != original:
+            raise ValueError('BDSN staged/source drift')
+        version = (site / BDSN_FILES[1]).read_bytes()
+        if version != (bdsn_commit + '\n').encode():
+            raise ValueError('BDSN version marker mismatch')
+        for name, data in zip(BDSN_FILES, (html, version)):
+            entries.append({'path': name, 'size': len(data),
+                            'sha256': digest(data)})
+        manifest['bdsnRelease'] = bdsn_commit
+    elif (site / 'BDSN').exists() or bdsn_source is not None:
+        raise ValueError('BDSN content without bound source commit')
     path = site / MARKER
     if write:
         path.write_text(json.dumps(manifest, indent=2) + '\n')
@@ -175,8 +201,11 @@ def main():
     parser.add_argument('site', type=Path)
     parser.add_argument('--write', action='store_true')
     parser.add_argument('--live-url')
+    parser.add_argument('--bdsn-commit')
+    parser.add_argument('--bdsn-source', type=Path)
     args = parser.parse_args()
-    manifest = check_site(args.site, args.write)
+    manifest = check_site(args.site, args.write, args.bdsn_commit,
+                          args.bdsn_source)
     if args.live_url:
         check_live(manifest, args.live_url)
     label = 'local artifact'

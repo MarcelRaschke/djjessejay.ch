@@ -298,5 +298,133 @@ class EdgePolicyTests(unittest.TestCase):
                     EDGE.check(self.files, self.policy, True, broken)
 
 
+class BdsnScopeTests(unittest.TestCase):
+    RELEASE = 'e' * 40
+
+    def setup_bdsn(self):
+        files = fixture()
+        files[EDGE.BDSN_HTML] = (
+            b'<html><head><title>BD</title>'
+            b'<link rel="stylesheet" href="assets/site.css">'
+            b'</head><body>Signal</body></html>'
+        )
+        files[EDGE.BDSN_MARKER] = (self.RELEASE + '\n').encode()
+        manifest = json.loads(files[EDGE.MARKER])
+        manifest['bdsnRelease'] = self.RELEASE
+        for path in EDGE.BDSN_FILES:
+            manifest['files'].append({'path': path, 'size': len(files[path]),
+                                      'sha256': EDGE.sha(files[path])})
+        files[EDGE.MARKER] = json.dumps(manifest).encode()
+        return files
+
+    def validate(self, files):
+        blob = zip_fixture(files)
+        return EDGE.artifact_files(blob, EDGE.sha(blob), COMMIT)
+
+    def test_release_and_manifest_binding(self):
+        files = self.setup_bdsn()
+        self.assertEqual(self.validate(files), files)
+        for path in EDGE.BDSN_FILES:
+            with self.subTest(missing=path):
+                altered = dict(files)
+                del altered[path]
+                with self.assertRaises(ValueError):
+                    self.validate(altered)
+            with self.subTest(tampered=path):
+                altered = {**files, path: files[path] + b'x'}
+                with self.assertRaises(ValueError):
+                    self.validate(altered)
+        for value in ('f' * 40, '', None):
+            manifest = json.loads(files[EDGE.MARKER])
+            manifest['bdsnRelease'] = value
+            with self.assertRaises(ValueError):
+                self.validate({**files, EDGE.MARKER:
+                               json.dumps(manifest).encode()})
+        with self.assertRaisesRegex(ValueError, 'BDSN release'):
+            self.validate({**fixture(), EDGE.BDSN_HTML: files[EDGE.BDSN_HTML]})
+
+    def test_stale_signed_scope_rejected(self):
+        files = self.setup_bdsn()
+        digest = EDGE.sha(zip_fixture(files))
+        policy = EDGE.candidate(files, COMMIT, 111, 222, digest)
+        self.assertEqual(policy['bdsnRelease'], self.RELEASE)
+        self.assertEqual(policy['bdsnMarkerSha256'],
+                         EDGE.sha(files[EDGE.BDSN_MARKER]))
+        with tempfile.TemporaryDirectory() as tmp:
+            key, pub, raw_path, sig = (
+                Path(tmp) / name for name in ('key', 'pub', 'policy', 'sig')
+            )
+            subprocess.run(['openssl', 'genpkey', '-algorithm', 'ED25519',
+                            '-out', str(key)], check=True, capture_output=True)
+            subprocess.run(['openssl', 'pkey', '-in', str(key), '-pubout',
+                            '-out', str(pub)], check=True, capture_output=True)
+            fingerprint = EDGE.sha(subprocess.check_output(
+                ['openssl', 'pkey', '-pubin', '-in', str(pub),
+                 '-outform', 'DER']
+            ))
+            raw_path.write_bytes(EDGE.canonical(policy))
+            subprocess.run(['openssl', 'pkeyutl', '-sign', '-rawin',
+                            '-inkey', str(key), '-in', str(raw_path),
+                            '-out', str(sig)], check=True, capture_output=True)
+            EDGE.authorize(raw_path.read_bytes(), sig.read_bytes(), policy,
+                           pub, fingerprint)
+            for changed in ({**policy, 'bdsnRelease': 'f' * 40},
+                            {**policy, 'files': policy['files'][:-1]},
+                            {**policy, 'bdsnMarkerSha256': 'f' * 64}):
+                with self.assertRaisesRegex(ValueError, 'differs'):
+                    EDGE.authorize(raw_path.read_bytes(), sig.read_bytes(),
+                                   changed, pub, fingerprint)
+
+    def test_live_paths_and_negative_controls(self):
+        files = self.setup_bdsn()
+        policy = EDGE.candidate(files, COMMIT, 111, 222,
+                                EDGE.sha(zip_fixture(files)))
+
+        def fetcher(url):
+            clean = url.split('?', 1)[0]
+            origin = clean.startswith(EDGE.ORIGIN + '/')
+            base = EDGE.ORIGIN if origin else EDGE.EDGE
+            path = clean[len(base) + 1:] or 'index.html'
+            if path == 'BDSN/':
+                path = EDGE.BDSN_HTML
+            data = files[path]
+            if not origin and path in (*EDGE.HTML, EDGE.BDSN_HTML):
+                data = decorated(path, data)
+            return data, HEADERS
+
+        report = EDGE.check(files, policy, True, fetcher)
+        self.assertEqual(report['bdsnRelease'], self.RELEASE)
+        self.assertEqual(report['status'], 'PASS_ALLOWLISTED')
+        bdsn = [row for row in report['checks']
+                if row['path'] == EDGE.BDSN_HTML]
+        self.assertEqual(len(bdsn), 3)
+        self.assertIn(EDGE.EDGE + '/BDSN/', [row['url'] for row in bdsn])
+        self.assertEqual(EDGE.check(files, policy, False, fetcher)['status'],
+                         'CANDIDATE_VALIDATED_NOT_AUTHORIZED')
+        for url in (EDGE.ORIGIN + '/BDSN/', EDGE.ORIGIN + '/' + EDGE.BDSN_HTML,
+                    EDGE.EDGE + '/BDSN/', EDGE.EDGE + '/' + EDGE.BDSN_HTML,
+                    EDGE.EDGE + '/' + EDGE.BDSN_HTML + '?rca=' +
+                    COMMIT + '-222',
+                    EDGE.EDGE + '/' + EDGE.BDSN_MARKER):
+            def broken(u):
+                data, headers = fetcher(u)
+                return (data + b'x' if u == url else data), headers
+            with self.subTest(path=url), self.assertRaises(ValueError):
+                EDGE.check(files, policy, True, broken)
+        for value in (b'x', HEADERS['cf-ray'], 'stale'):
+            def broken(u):
+                data, headers = fetcher(u)
+                if u == EDGE.EDGE + '/BDSN/':
+                    if value == 'stale':
+                        headers = {**headers, 'x-wdjjj-stale': '1'}
+                    elif isinstance(value, str):
+                        headers = {**headers, 'cf-ray': 'bad'}
+                    else:
+                        data = data.replace(EDGE.SFA, EDGE.SFA * 2)
+                return data, headers
+            with self.assertRaises(ValueError):
+                EDGE.check(files, policy, True, broken)
+
+
 if __name__ == '__main__':
     unittest.main()

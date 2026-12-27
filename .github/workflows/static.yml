@@ -99,8 +99,8 @@ jobs:
             [ -n "$sha" ] || sha="$(git ls-remote "https://github.com/${BDSN_REPO}.git" "refs/tags/${BDSN_TAG}" | cut -f1)"
           fi
           if [ -z "$sha" ]; then
-            echo "::notice::${BDSN_TAG} existiert noch nicht; /BDSN/ wird nicht veröffentlicht."
-            echo "staged=false" >> "$GITHUB_OUTPUT"; exit 0
+            echo "::error::${BDSN_TAG} fehlt; /BDSN/ darf nicht stillschweigend entfallen."
+            exit 1
           fi
           [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::ungültige SHA"; exit 1; }
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
@@ -127,11 +127,16 @@ jobs:
           rm -rf _site/BDSN
           cp -r .bdsn-src/public _site/BDSN
           printf '%s\n' "$BDSN_SHA" > _site/BDSN/bdsn-version.txt
-          rm -rf .bdsn-src
           echo "BDSN ${BDSN_SHA} unter /BDSN/ bereitgestellt" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Verify final public provenance bytes
-        run: python3 scripts/check-public-provenance.py _site --write
+        env:
+          BDSN_SHA: ${{ steps.bdsn.outputs.sha }}
+        run: |
+          set -euo pipefail
+          python3 scripts/check-public-provenance.py _site --write \
+            --bdsn-commit "$BDSN_SHA" --bdsn-source .bdsn-src
+          rm -rf .bdsn-src
 
       - name: Upload artifact
         id: pages_upload
@@ -264,32 +269,5 @@ jobs:
       - name: Verify canonical host and WWW redirect
         run: ./scripts/verify-live-edge.sh
 
-      - name: Verify /BDSN/ live
-        if: steps.bdsn.outputs.staged == 'true'
-        env:
-          BDSN_SHA: ${{ steps.bdsn.outputs.sha }}
-        run: |
-          set -euo pipefail
-          # Probe the URLs visitors request, without a query string, so the answer
-          # comes through the Worker cache (infra/cloudflare/wdjjj.js caches only
-          # query-free GETs; HTML for s-maxage=600). Without a successful purge the
-          # old release can be served for up to 10 min, hence the 13 min window.
-          [ -s _site/BDSN/index.html ] || { echo "::error::_site/BDSN/index.html fehlt oder ist leer"; exit 1; }
-          want_html="$(sha256sum _site/BDSN/index.html | cut -d' ' -f1)"
-          page="$RUNNER_TEMP/bdsn-index.html"
-          for i in $(seq 1 78); do
-            live="$(curl -fsS https://djjessejay.ch/BDSN/bdsn-version.txt 2>/dev/null | tr -d '[:space:]' || true)"
-            # Hash only a complete HTTP 200 body; a failed or empty request is retried.
-            html=""
-            rm -f "$page"
-            code="$(curl -sS -o "$page" -w '%{http_code}' https://djjessejay.ch/BDSN/ 2>/dev/null || true)"
-            if [ "$code" = "200" ] && [ -s "$page" ]; then
-              html="$(sha256sum "$page" | cut -d' ' -f1)"
-            fi
-            if [ "$live" = "$BDSN_SHA" ] && [ -n "$html" ] && [ "$html" = "$want_html" ]; then
-              echo "BDSN live: $BDSN_SHA (HTML identisch mit Build)"; exit 0
-            fi
-            sleep 10
-          done
-          echo "::error::/BDSN/ liefert nach 13 min nicht ${BDSN_SHA} mit dem gebauten HTML (Version live: ${live:-none}, HTML gleich: $([ "$html" = "$want_html" ] && echo ja || echo nein))"
-          exit 1
+      # BDSN release marker, explicit HTML URL and cached directory URL
+      # are required in the signed Edge verification above.
