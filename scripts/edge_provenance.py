@@ -17,10 +17,12 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 import zipfile
 
 
-HTML = ('index.html', 'presskit/ARCHIVE_CITATION_APPENDIX.html')
+HTML = ('index.html', 'presskit/ARCHIVE_CITATION_APPENDIX.html',
+        'ivdj-supreme.html')
 FILES = (
     HTML[0], 'website/archive-status.json', 'website/provenance.json',
     'website/schema.org.jsonld', HTML[1], 'assets/provenance-status.svg',
+    HTML[2],
 )
 MARKER = 'website/deploy-provenance.json'
 ORIGIN = 'https://marcelraschke.github.io/djjessejay.ch'
@@ -137,12 +139,20 @@ def artifact_files(blob, digest, commit):
 
 
 def offsets(path, data):
-    anchor = b'<link rel="canonical"' if path == HTML[0] else b'<body>'
+    anchors = {
+        HTML[0]: b'<link rel="canonical"',
+        HTML[1]: b'<body>',
+        HTML[2]: b'<link rel="icon" href="favicon.svg" type="image/svg+xml">',
+    }
+    need(path in anchors, 'unsupported HTML path: ' + path)
+    anchor = anchors[path]
     need(path in HTML and data.count(anchor) == 1 and
          data.count(b'</body>') == 1, 'HTML anchors: ' + path)
     sfa = data.index(anchor)
     jsd = data.index(b'</body>')
-    if path == HTML[0]:
+    if path in (HTML[0], HTML[2]):
+        need(data.count(b'<head>') == data.count(b'</head>') == 1,
+             'head anchors: ' + path)
         need(data.index(b'<head>') < sfa < data.index(b'</head>'),
              'SFA outside head')
     else:

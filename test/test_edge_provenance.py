@@ -43,6 +43,11 @@ def fixture():
     files[EDGE.HTML[1]] = (
         b'<!DOCTYPE html><title>Appendix</title><body>Evidence</body>'
     )
+    files[EDGE.HTML[2]] = (
+        b'<html><head><title>iVDJ</title>'
+        b'<link rel="icon" href="favicon.svg" type="image/svg+xml">'
+        b'</head><body>Workstation</body></html>'
+    )
     files[EDGE.MARKER] = json.dumps({
         'schemaVersion': 1, 'sourceCommit': COMMIT,
         'files': [{'path': p, 'size': len(files[p]),
@@ -182,7 +187,7 @@ class EdgePolicyTests(unittest.TestCase):
                 ('sourceCommit', 'b' * 40), ('runId', 333),
                 ('artifactId', 444), ('artifactSha256', 'c' * 64),
                 ('manifestSha256', 'd' * 64), ('sfaSha256', 'e' * 64),
-                ('files', []),
+                ('files', []), ('files', self.policy['files'][:-1]),
             ):
                 with self.subTest(field=field):
                     with self.assertRaisesRegex(ValueError, 'differs'):
@@ -196,7 +201,7 @@ class EdgePolicyTests(unittest.TestCase):
                 EDGE.authorize(raw + b' ', signature, self.policy,
                                pub, fingerprint)
 
-    def test_both_html_allowlist_and_tampering(self):
+    def test_all_html_allowlist_and_tampering(self):
         for path in EDGE.HTML:
             original = self.files[path]
             good = decorated(path, original)
@@ -266,7 +271,10 @@ class EdgePolicyTests(unittest.TestCase):
         self.assertFalse(report['policySignatureVerified'])
         report = EDGE.check(self.files, self.policy, True, self.fetcher)
         self.assertEqual(report['status'], 'PASS_ALLOWLISTED')
-        self.assertEqual(len(report['checks']), 9)
+        self.assertEqual(len(report['checks']), 11)
+        ivdj = [c for c in report['checks'] if c['path'] == EDGE.HTML[2]]
+        self.assertEqual(len(ivdj), 2)
+        self.assertTrue(all(c['status'] == 'PASS_ALLOWLISTED' for c in ivdj))
 
     def test_live_marker_origin_root_and_static_fail_closed(self):
         for prefix, error in (
@@ -276,6 +284,10 @@ class EdgePolicyTests(unittest.TestCase):
             (EDGE.EDGE + '/website/archive-status.json',
              'public bytes differ'),
             (EDGE.EDGE + '/' + EDGE.HTML[1] + '?rca=' + COMMIT + '-222',
+             'public bytes differ'),
+            (EDGE.ORIGIN + '/' + EDGE.HTML[2], 'origin bytes differ'),
+            (EDGE.EDGE + '/' + EDGE.HTML[2], 'public bytes differ'),
+            (EDGE.EDGE + '/' + EDGE.HTML[2] + '?rca=' + COMMIT + '-222',
              'public bytes differ'),
         ):
             def broken(url):

@@ -2,9 +2,9 @@
 
 The Pages build, uploaded archive, origin, and visitor HTTP responses are
 separate evidence. The existing staged/source and ZIP inventory checks remain
-required. Raw public files must match exactly, except the two HTML paths in
-an explicitly authorized, detached policy. The root URL is checked separately
-from /index.html, and both HTML files also receive cache-busting probes.
+required. Raw public files must match exactly, except the three HTML paths
+(including iVDJ Supreme) in an explicitly authorized, detached policy. The root URL is checked separately
+from /index.html, and all three HTML files also receive cache-busting probes.
 
 The gate recognizes the exact Search-for-Agents metadata and Cloudflare JSD
 template established in the local signed evidence. Unknown bytes, moved or
@@ -18,11 +18,17 @@ older. In 300 live responses on 2026-12-22, 13 were one second older and none
 was newer. Any other offset is rejected, and the Ray ID must still match
 exactly.
 
+The iVDJ Supreme scope adds only the exact favicon-link anchor in
+`ivdj-supreme.html` and the unique closing body tag. It requires a new
+manifest, signed policy and artifact-bound run; an earlier signature with two
+HTML rules cannot authorize the expanded scope. The release attestation and
+physical audio/device acceptance remain separate. BDSN is outside this change.
+
 ## Acceptance
 
 1. Build & Deploy still verifies the _site contents and the downloaded ZIP.
    It prepares a canonical policy for the exact run, artifact ID, ZIP digest,
-   manifest and both original HTML hashes/offsets, and it signs the exact
+   manifest and all three original HTML hashes/offsets, and it signs the exact
    `policy.json` bytes in-run with the established Ed25519 key
    (`EDGE_POLICY_SIGNING_KEY`, step `Sign Edge policy candidate (detached)`).
    Signature and policy are retained as `edge-provenance-evidence`. The
@@ -34,7 +40,7 @@ exactly.
    differences exit 1, and transport or unpropagated manifest exits 75. The
    propagation window remains bounded.
 2. Without the secret the step `Require Edge policy signing key` fails with an
-   explicit message. Cloudflare transforms both HTML paths (SFA metadata, JSD
+   explicit message. Cloudflare transforms all three HTML paths (SFA metadata, JSD
    template), so no HTML byte check can pass unsigned — that is a property of
    the deployment target, not a transient failure.
 3. **Edge Provenance Acceptance** remains the independent path: run it on main
@@ -79,7 +85,11 @@ Not proven, and must not be claimed:
 For this PR, before merging, repeat the same check locally against the
 currently deployed artifact. It is not necessary to deploy the PR to test it.
 
-## Local commands (example: already deployed run 50264225892)
+## Historical local commands (already deployed run 50264225892)
+
+The following example predates the expanded iVDJ scope. Use the verifier from
+the historical source commit for historical evidence only; the current gate
+requires the new manifest and rejects that old artifact for current acceptance.
 
 Use the original `github-pages` ZIP downloaded from the run. The digest below
 was published by GitHub for artifact 17211359657 and independently recalculated.
@@ -123,7 +133,7 @@ compares the signed policy against the current artifact and commit.
 Run `python3 -m unittest discover -s test -p 'test_*provenance.py'`. The
 regressions use synthetic disposable Ed25519 keys only in test temporary
 directories and cover the signature, trust anchor and scope; ZIP digest and
-membership; both HTML paths; root and cache-busting routes; exact non-HTML
+membership; all three HTML paths; root and cache-busting routes; exact non-HTML
 bytes; and unapproved transformations.
 
 Reverting the in-run signing change (steps `Require Edge policy signing key` and
