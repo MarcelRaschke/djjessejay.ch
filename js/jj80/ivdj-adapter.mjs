@@ -6,13 +6,13 @@ let jj=null,on=false,busy=false,holding=false,src=null;const grids=new WeakMap()
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return{}}};
 let saveT;const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify({engine:jj?.getState(),src:$('jjSrc').value,root:$('jjRoot').value,chord:$('jjChord').value,vol:$('jjVol').value}))}catch{}},400)};
 
-function grid(deck){let g=grids.get(deck.buffer);if(!g){const r=beatGrid(deck.buffer.getChannelData(0),deck.buffer.sampleRate,deck.baseBpm);g={...(r||{bpm:deck.baseBpm,firstBeatSec:0,confidence:0}),nudge:0,shift:0};grids.set(deck.buffer,g)}return g}
+function grid(deck){let g=grids.get(deck.buffer);if(!g){const r=deck.grid||beatGrid(deck.buffer.getChannelData(0),deck.buffer.sampleRate,deck.baseBpm);g={...(r||{bpm:deck.baseBpm,firstBeatSec:0,confidence:0}),nudge:0,shift:0};grids.set(deck.buffer,g)}return g}
 const usable=d=>d&&d.buffer&&d.baseBpm>0;
 function pick(){const v=$('jjSrc').value;if(v==='free')return null;if(v!=='auto')return host.deck(+v);
  const all=[1,2,3,4].map(host.deck),cur=src&&all[src-1];
  return(usable(cur)&&cur.playing?cur:null)||all.find(d=>usable(d)&&d.playing)||(usable(cur)?cur:null)||all.find(usable)||null}
 function read(){const d=pick();if(!usable(d)){src=null;return jj?{bpm:jj.settings.bpm,beat:0,playing:false}:null}
- src=d.id;const g=grid(d);return{bpm:g.bpm*d.rate,beat:(d.position-g.firstBeatSec-g.nudge)*g.bpm/60+g.shift,playing:d.playing}}
+ src=d.id;const g=grid(d);return{bpm:g.bpm*d.rate,beat:(d.position-g.firstBeatSec-g.nudge)*g.bpm/60+g.shift,playing:d.playing,time:d.time}}
 function info(){const e=$('jjInfo');if(!on)return void(e.textContent='Aus.');if($('jjSrc').value==='free')return void(e.textContent=`Frei laufend, ${jj.settings.bpm.toFixed(1)} BPM.`);
  const d=src&&host.deck(src);if(!usable(d))return void(e.textContent='Wartet auf ein Deck mit Track und erkannter BPM.');
  const g=grid(d);e.textContent=`Folgt Deck ${d.id}: ${(g.bpm*d.rate).toFixed(2)} BPM, ${d.playing?'läuft':'pausiert'}, Versatz ${Math.round(g.nudge*1000)} ms.`+(g.confidence<.35?' Raster unsicher, bitte nach Gehör verschieben.':'')}
