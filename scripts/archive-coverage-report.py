@@ -31,6 +31,7 @@ import json
 import sys
 from collections import Counter
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 SETS = ROOT / "archive/sets"
@@ -118,12 +119,59 @@ def historical_gap(crosscheck_years):
     }
 
 
+def evidence_gaps(records):
+    """Derived review queue; never updates a source record's claim status."""
+    gaps = []
+    for record in sorted(records, key=lambda r: r["id"]):
+        reasons = []
+        if not record.get("airdate"):
+            reasons.append("airdate_missing")
+        url = urlsplit(record.get("canonical_url") or "")
+        if (
+            record.get("platform") != "soundcloud"
+            or url.scheme != "https"
+            or url.netloc != "soundcloud.com"
+            or not url.path.strip("/")
+            or "soundcloud:jessejay" not in (record.get("sources") or [])
+            or not record.get("guid")
+            or not record.get("observed_time")
+        ):
+            reasons.append("platform_evidence_missing")
+        if reasons:
+            gaps.append({
+                "id": record["id"],
+                "status": "Pending",
+                "reasons": reasons,
+            })
+    return gaps
+
+
+def rights_review(records):
+    """No license is inferred from publication or link accessibility."""
+    return {
+        "records": [
+            {
+                "id": record["id"],
+                "copyrightStatus": record.get("copyright_status") or "unknown",
+                # This registry currently has no license-clearance evidence
+                # schema. A human must evaluate any new publication separately.
+                "publicationReview": "Pending",
+            }
+            for record in sorted(records, key=lambda r: r["id"])
+        ],
+        "note": (
+            "Public platform links do not establish CC or GEMA clearance. "
+            "No additional audio, artwork, or tracklist is published by this report."
+        ),
+    }
+
+
 def build(generated_at):
     records = load_sets()
     snapshot = load_snapshot()
     crosscheck_years = by_crosscheck_year(snapshot)
     return {
-        "schemaVersion": "1.0.0",
+        "schemaVersion": "1.1.0",
         "generatedAt": generated_at,
         "startYear": START_YEAR,
         "method": (
@@ -131,8 +179,19 @@ def build(generated_at):
             "archive/lora/ausgaben-snapshot.json. Keine neue Aussage "
             "ueber Sets, Tracklists oder Sendungen; reine Zaehlung."
         ),
+        "registryCount": len(records),
         "bySetYear": by_set_year(records),
+        "evidenceGaps": evidence_gaps(records),
+        "rightsReview": rights_review(records),
         "byCrosscheckYear": crosscheck_years,
+        "crosscheckRange": snapshot["range"],
+        "crosscheckObservedAt": snapshot["checkedAt"],
+        "crosscheckNote": (
+            "withRecording means a documented programme entry matched "
+            "to a registry set by date, not verified broadcast or station audio. "
+            "withoutRecording means no registry match, not proof of missing audio. "
+            "notFound is URL HTTP 404, not proof of no broadcast."
+        ),
         "historicalGap": historical_gap(crosscheck_years),
     }
 

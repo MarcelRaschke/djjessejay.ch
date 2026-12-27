@@ -7,9 +7,9 @@ Jede Freitags-Ausgabe unter
 HTTP 200 (Ausgabe existiert) oder 404 (keine Ausgabe) geprueft und mit
 den Set-Records aus `archive/sets/` verknuepft.
 
-Eine Ausgabe gilt als belegt, wenn ein Set-Record der Reihe Blue Dimension
-ein `airdate` am Ausgabetag oder am Vortag traegt (die Sendung startet in
-der Nacht Do/Fr um 00:00). Sets anderer Reihen zaehlen nicht.
+Eine Set-Zuordnung erfolgt, wenn ein Set-Record der Reihe Blue Dimension
+ein `airdate` am Ausgabetag oder am Vortag traegt (Do/Fr-Nachtformat).
+Das ist ein Datumsabgleich, kein Ausstrahlungsnachweis. Sets anderer Reihen zaehlen nicht.
 
 Modi:
 
@@ -122,9 +122,23 @@ def read_snapshot():
     return json.loads(SNAPSHOT.read_text(encoding="utf-8"))
 
 
-def report(ausgaben, summary, out):
+def new_unmatched_entries(ausgaben, previous):
+    """New pending programme-to-registry links, not a new broadcast claim."""
+    before = {item["date"]: item for item in (previous or {}).get("ausgaben", [])}
+    return [
+        item["date"] for item in ausgaben
+        if item["programmeDocumented"] and not item["setIds"]
+        and (
+            item["date"] not in before
+            or not before[item["date"]]["programmeDocumented"]
+            or before[item["date"]]["setIds"]
+        )
+    ]
+
+
+def report(ausgaben, summary, out, previous=None):
     lines = [
-        "| Ausgabe | Status | Aufzeichnung | Set-Record |",
+        "| Ausgabe | HTTP-Status | Registry-Datumsabgleich | Set-Record |",
         "| --- | --- | --- | --- |",
     ]
     for item in ausgaben:
@@ -133,18 +147,30 @@ def report(ausgaben, summary, out):
             "| {} | {} | {} | {} |".format(
                 item["date"],
                 "200" if item["programmeDocumented"] else "404",
-                "ja" if item["setIds"] else "nein",
+                "Datumsabgleich" if item["setIds"] else "Pending",
                 sets,
             )
         )
     lines.append("")
     lines.append(
         "Geprueft: {checked} · Ausgabe belegt: {documented} · davon mit "
-        "Aufzeichnung: {withRecording} · ohne Aufzeichnung: "
+        "Registry-Datumsabgleich: {withRecording} · ohne Set-Zuordnung: "
         "{withoutRecording} · keine Ausgabe unter der URL: {notFound}".format(
             **summary
         )
     )
+    lines += [
+        "",
+        "HTTP 200 dokumentiert eine Programm-Ausgabe, nicht Audio oder Ausstrahlung. "
+        "HTTP 404 ist kein Nachweis einer ausgefallenen Sendung. Ein Set-Match beruht auf Datumsmetadaten.",
+        "",
+        "### Neue offene Set-Zuordnungen (Pending)",
+    ]
+    newly_unmatched = new_unmatched_entries(ausgaben, previous)
+    if newly_unmatched:
+        lines.extend("- " + day for day in newly_unmatched)
+    else:
+        lines.append("Keine neuen offenen Set-Zuordnungen im Vergleich zum Snapshot.")
     text = "\n".join(lines)
     if out:
         Path(out).write_text(text + "\n", encoding="utf-8")
@@ -157,7 +183,16 @@ def offline_check():
     records = load_sets()
     ids = {record["id"] for record in records}
     errors = []
+    start = datetime.date.fromisoformat(snapshot["range"]["from"])
+    end = datetime.date.fromisoformat(snapshot["range"]["to"])
+    expected_dates = [day.isoformat() for day in fridays(start, end)]
+    if start > end or [item["date"] for item in snapshot["ausgaben"]] != expected_dates:
+        errors.append("Snapshot-Daten entsprechen nicht lueckenlos dem geprueften Zeitraum")
     for item in snapshot["ausgaben"]:
+        if item["status"] not in (200, 404) or item["programmeDocumented"] is not (item["status"] == 200):
+            errors.append(f'{item["date"]}: HTTP-Status und Programmevidenz widersprechen sich')
+        if item["url"] != URL_TEMPLATE.format(item["date"]):
+            errors.append(f'{item["date"]}: URL entspricht nicht der offiziellen LoRa-Ausgabe')
         for set_id in item["setIds"]:
             if set_id not in ids:
                 errors.append(
@@ -233,13 +268,15 @@ def fetch(args):
         "ausgaben": ausgaben,
         "summary": summary,
     }
-    report(ausgaben, summary, args.report)
+    report(ausgaben, summary, args.report, previous)
     if args.write:
         write_snapshot(payload)
         print("Snapshot geschrieben: " + str(SNAPSHOT.relative_to(ROOT)))
     for item in drift:
         print("DRIFT   " + item)
     print(json.dumps(summary, ensure_ascii=False))
+    print("Neue offene Set-Zuordnungen (Pending): "
+          + (", ".join(new_unmatched_entries(ausgaben, previous)) or "keine"))
     if drift and args.fail_on_drift:
         return 1
     if summary["withoutRecording"] and args.fail_on_gap:

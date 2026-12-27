@@ -16,7 +16,6 @@ Aufruf:
 """
 
 import argparse
-import datetime
 import html
 import json
 import sys
@@ -26,6 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PAGE = ROOT / "blue-dimension.html"
 SETS = ROOT / "archive/sets"
 SNAPSHOT = ROOT / "archive/lora/ausgaben-snapshot.json"
+COVERAGE = ROOT / "archive/coverage.json"
 BEGIN = "<!-- archive:recordings:begin -->"
 END = "<!-- archive:recordings:end -->"
 SERIES = "Blue Dimension"
@@ -85,6 +85,7 @@ def render(limit):
         )
         if item["programmeDocumented"]
     ]
+    coverage = json.loads(COVERAGE.read_text(encoding="utf-8"))
     summary = snapshot["summary"]
     checked = snapshot["checkedAt"][:10]
 
@@ -121,11 +122,11 @@ def render(limit):
             "        "
             + row(
                 [
-                    cell(record["airdate"] or "unknown"),
+                    cell(html.escape(record["airdate"] or "unknown")),
                     cell("97.5"),
                     cell(programme, "log__t"),
-                    cell(record["duration"]),
-                    cell("SC " + record["platform_track_id"], "log__hash"),
+                    cell(html.escape(record["duration"])),
+                    cell("SC " + html.escape(record["platform_track_id"]), "log__hash"),
                 ]
             )
         )
@@ -140,7 +141,7 @@ def render(limit):
                 cell("Ausgabe"),
                 cell("Freq"),
                 cell("Programme entry"),
-                cell("Recording"),
+                cell("Registry match"),
                 cell("Source"),
             ],
             head=True,
@@ -151,17 +152,17 @@ def render(limit):
             "        "
             + row(
                 [
-                    cell(item["date"]),
+                    cell(html.escape(item["date"])),
                     cell("97.5"),
                     cell(anchor(item["url"], "blue-dimension " + item["date"])),
-                    cell("yes" if item["setIds"] else "\u2014"),
+                    cell("date match" if item["setIds"] else "Pending"),
                     cell("LoRa", "log__hash"),
                 ]
             )
         )
     note = (
         "        {} programme entries documented on lora.ch ({} \u2013 {}),"
-        " {} of\n        them with a published recording. Checked {}."
+        " {} of\n        them have date-matched registry sets. Checked {}."
         " Full listing:"
     ).format(
         summary["documented"],
@@ -181,10 +182,58 @@ def render(limit):
             LORA_LISTING, SOUNDCLOUD_PROFILE
         ),
         "      </p>",
-        "    </div>",
-        END,
     ]
+    out += render_coverage(coverage)
+    out += ["    </div>", END]
     return "\n".join(out)
+
+
+def render_coverage(coverage):
+    sets = coverage["bySetYear"]
+    total = coverage["registryCount"]
+    pending = len(coverage["evidenceGaps"])
+    rights = len(coverage["rightsReview"]["records"])
+    out = [
+        "",
+        '      <p class="archdoc__title mono">Archive coverage · evidence gaps</p>',
+        '      <p class="sechead__note">',
+        f"        Platform registry: {total} sets across all series; "
+        f"{pending} with pending date or platform evidence;",
+        f"        {rights} require separate rights review before new media publication.",
+        "        A public link is not a licence.",
+        "      </p>",
+        '      <p class="sechead__note">',
+        "        Blue Dimension sets by stated airdate: "
+        + (", ".join(f"{html.escape(y)}: {n}" for y, n in sets["withAirdate"].items()) or "none"),
+        f"        · undated (Pending): {sets['withoutAirdate']}.",
+        "      </p>",
+        '      <p class="sechead__note">',
+        "        Checked dates: {} – {} (observed {}).".format(
+            html.escape(coverage["crosscheckRange"]["from"]),
+            html.escape(coverage["crosscheckRange"]["to"]),
+            html.escape(coverage["crosscheckObservedAt"][:10]),
+        ),
+    ]
+    for year, counts in coverage["byCrosscheckYear"].items():
+        out.append(
+            "        {}: {} checked · {} programme entries · {} URL gaps · "
+            "{} date-matched · {} unmatched (Pending).".format(
+                html.escape(year), counts["checked"], counts["documented"],
+                counts["notFound"], counts["withRecording"], counts["withoutRecording"],
+            )
+        )
+    gap = coverage["historicalGap"]
+    if gap:
+        out.append(
+            "        {}–{}: station-edition crosscheck not yet verified; "
+            "this is not a zero-broadcast finding.".format(gap["from"], gap["to"])
+        )
+    out += [
+        "        Date matches link metadata, not verified airtime or audio.",
+        "        URL gaps are not proof of no broadcast. Unmatched entries do not prove missing audio.",
+        "      </p>",
+    ]
+    return out
 
 
 def splice(page, block):

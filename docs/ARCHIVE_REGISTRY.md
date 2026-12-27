@@ -21,8 +21,8 @@ Tracklists oder Sendungen.
 
 ## Abdeckungsbericht (`archive/coverage.json`)
 
-Reine Aggregation, kein Netzwerk, keine neue Aussage über Sets oder
-Sendungen — zwei getrennte Zählungen:
+Version 1.1.0: reine Aggregation, kein Netzwerk, keine neue Aussage über
+Sets oder Sendungen — zwei getrennte Zählungen und abgeleitete Review-Queues:
 
 - **`bySetYear`**: `archive/sets/*.json` mit `series == "Blue Dimension"`,
   nach dem Jahr von `airdate` gruppiert. Sets ohne `airdate`
@@ -37,8 +37,26 @@ Sendungen — zwei getrennte Zählungen:
   Jahr ausdrücklich als offene Lücke (`status: not_yet_verified`), statt
   ihn stillschweigend auszulassen. Eine historische Rekonstruktion
   bräuchte eine andere Methodik als der laufende Wochen-Crosscheck
-  (Skill `sendungs-archaeologie`: Wayback-Mining, Metadaten-Abgleich,
-  akustische Restauration) — das ist bewusst nicht Teil dieses Skripts.
+  (z.B. archivierte Stationsseiten und Metadaten-Abgleich) — das ist
+  bewusst nicht Teil dieses Skripts. Die Lücke betrifft den Ausgaben-Crosscheck,
+  nicht alle historischen Quellen. Aus dem Startjahr wird weder der Beginn
+  der Radiosendung noch ein lückenloser Wochenplan abgeleitet.
+- **`registryCount`, `evidenceGaps`**: alle Set-IDs ohne Datum bzw. ohne
+  strukturellen Plattform-Quellverweis werden mit Gründen als `Pending`
+  ausgewiesen. Das ist eine abgeleitete Review-Queue; der eigentliche
+  Claim-Status, das Beobachtungsdatum und die Confidence bleiben unverändert.
+  URL-Struktur und Quellreferenz bedeuten keine aktuelle Online-Verifikation.
+- **`rightsReview`**: pro Set-ID vorhandener Copyright-Status und
+  Publikationsreview `Pending`. Die Registry enthält keine strukturierte
+  Lizenzfreigabe; CC-, GEMA- oder andere Rechte werden weder vermutet noch
+  automatisch attestiert. Keine neue Veröffentlichung von Audio, Artwork oder
+  Tracklisten ohne separate menschliche Rechte-/Datenschutzprüfung.
+- **`crosscheckRange` / `crosscheckObservedAt`**: exakter Stichprobenzeitraum
+  und Beobachtungszeit des versionierten Snapshots; die Seite zeigt beide
+  zusätzlich zu den Jahreszahlen. Die historischen Lücken bleiben offen.
+  Die bestehenden Feldnamen `withRecording` und `withoutRecording` zählen
+  nur dokumentierte Programmeinträge mit bzw. ohne Datumszuordnung in der
+  Set-Registry, nicht verfügbare oder fehlende Audioaufnahmen.
 
 ```bash
 # Bericht erzeugen bzw. aktualisieren
@@ -90,7 +108,9 @@ python3 scripts/archive-lora-crosscheck.py --fetch --write \
 python3 scripts/archive-lora-crosscheck.py --offline
 
 # Belegten Block auf blue-dimension.html neu erzeugen bzw. prüfen
+python3 scripts/archive-coverage-report.py --write
 python3 scripts/archive-render-bd-page.py --write
+python3 scripts/archive-coverage-report.py --check
 python3 scripts/archive-render-bd-page.py --check
 
 # Tests
@@ -108,7 +128,12 @@ python3 -m unittest discover -s test -p 'test_archive_*.py'
    bis zum Lauftag prüfen, Bericht in die Job-Zusammenfassung schreiben, den
    erneuerten Snapshot als Artefakt bereitstellen und bei Drift (früher belegte
    Ausgabe liefert jetzt 404) fehlschlagen; das Artefakt gibt es auch dann. Der Lauf schreibt nichts ins Repository;
-   die Übernahme des Snapshots ist ein eigener PR.
+   die Übernahme des Snapshots ist ein eigener PR. Die Markdown-Zusammenfassung
+   und das Job-Log nennen ausdrücklich die neu offenen Set-Zuordnungen
+   (neue Datumszeilen, neu HTTP-200 oder zuvor zugeordnet, jetzt offen).
+   Unverändert offene Zeilen bleiben im vollständigen Bericht.
+   Nach Übernahme eines Snapshots immer Coverage und Seitenblock gemeinsam
+   regenerieren; beide werden offline geprüft.
 
 ## Grenzen
 
@@ -116,9 +141,10 @@ python3 -m unittest discover -s test -p 'test_archive_*.py'
   Inhalt, keine Tracklist und keinen Sendungsverlauf.
 - **404 heißt nicht „keine Sendung“.** Die Station archiviert rollierend;
   404 kann auch „nicht (mehr) archiviert“ bedeuten.
-- **Die Sendung startet in der Nacht Do/Fr um 00:00.** Deshalb gilt eine
-  Ausgabe als belegt, wenn ein Datensatz der Reihe `Blue Dimension` `airdate`
-  am Ausgabetag oder am Vortag trägt. Sets anderer Reihen zählen nicht.
+- **Datumszuordnung Do/Fr:** Die Registry verwendet passend zum dokumentierten
+  Nachtformat den Ausgabetag oder den Vortag für `airdate` der Reihe
+  `Blue Dimension`. Das ist nur eine Metadaten-Zuordnung, kein Nachweis der
+  tatsächlichen Ausstrahlung. Sets anderer Reihen zählen nicht.
 - **Ohne `airdate` kein Datum auf der Seite.** Der Block zeigt dann `unknown`
   und nennt das Upload-Datum ausdrücklich als `uploaded`.
 - **Der Feed reicht nicht bis 1997.** Die Pagination von SoundCloud endet
