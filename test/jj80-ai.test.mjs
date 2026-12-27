@@ -61,7 +61,7 @@ test('die Route liefert begrenzte Werte und erreicht das Modell nur mit gültige
   const fake = createServer((req, res) => {
     let body = '';
     req.on('data', (c) => { body += c; });
-    req.on('end', () => { seen.push(JSON.parse(body)); res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify({ content: [{ type: 'text', text: answer }] })); });
+    req.on('end', () => { seen.push(JSON.parse(body)); res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(answer === 'REFUSAL' ? { stop_reason: 'refusal', content: [] } : { content: [{ type: 'thinking', thinking: '', signature: 'x' }, { type: 'text', text: answer }] })); });
   });
   await new Promise((r) => fake.listen(0, '127.0.0.1', r));
   const { base, child } = await startServer({ ANTHROPIC_API_KEY: 'test-key', JJ80_AI_ENABLED: '1', ANTHROPIC_API_URL: `http://127.0.0.1:${fake.address().port}/v1/messages` });
@@ -72,10 +72,14 @@ test('die Route liefert begrenzte Werte und erreicht das Modell nur mit gültige
     assert.equal(r.headers.get('cache-control'), 'no-store');
     assert.deepEqual(await r.json(), { name: 'Warm', why: 'Filter tiefer.', params: { vcf_cutoff: 0 }, generatedBy: 'ai' });
     assert.equal(seen[0].system, ai.SYSTEM_PROMPT);
+    assert.equal(seen[0].model, 'claude-sonnet-5-6');
+    assert.deepEqual(seen[0].output_config, { effort: 'low' });
+    assert.ok(seen[0].max_tokens >= 2000, 'Reserve für Denkblöcke');
+    const gen = await fetch(`${base}/api/ai/generate`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ feature: 'x', input: 'x' }) });
+    assert.equal(gen.status, 400);
     assert.equal((await post(base, { ...good, patch: [] })).status, 400);
     assert.equal(seen.length, 1);
-    answer = 'Tut mir leid';
-    assert.equal((await post(base, good)).status, 502);
+    for (const bad of ['Tut mir leid', 'REFUSAL']) { answer = bad; assert.equal((await post(base, good)).status, 502, bad); }
   } finally { child.kill(); fake.close(); }
 });
 
