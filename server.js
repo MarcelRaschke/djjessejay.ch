@@ -154,6 +154,9 @@ const ANTHROPIC_API_URL = process.env.ANTHROPIC_API_URL || 'https://api.anthropi
 // only while /api/health reports jjAi: true.
 const JJ_AI_ENABLED = process.env.JJ_AI_ENABLED === '1';
 const JJ_AI_MAX_TOKENS = Number(process.env.JJ_AI_MAX_TOKENS) || 700;
+// Klangwünsche für den JJ-80 (iVDJ Supreme), ebenfalls nur nach ausdrücklichem Einschalten.
+const JJ80_AI_ENABLED = process.env.JJ80_AI_ENABLED === '1';
+const JJ80_AI_MAX_TOKENS = Number(process.env.JJ80_AI_MAX_TOKENS) || 900;
 const MAX_FIELD_LENGTH = 2000;
 const AI_PROMPT_MAX_LENGTH = 2000;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -387,6 +390,35 @@ app.post('/api/jj-ai/chat', aiLimiter, async (req, res) => {
   res.json({ ...reply, generatedBy: 'ai' });
 });
 
+// JJ-80 sound design for iVDJ Supreme. Same rules as JJ-AI: server-owned prompt,
+// nothing stored, only the failure class is logged.
+const jj80Ai = require('./lib/jj80-ai');
+const jj80AiReady = () => JJ80_AI_ENABLED && !!ANTHROPIC_API_KEY;
+
+app.post('/api/jj80/design', aiLimiter, async (req, res) => {
+  if (!jj80AiReady()) {
+    return res.status(503).json({ error: 'KI-Klangwünsche sind derzeit nicht verfügbar.' });
+  }
+  const design = jj80Ai.validateDesign(req.body);
+  if (design.error) return res.status(400).json({ error: design.error });
+
+  const upstream = await jjAi.callAnthropic({
+    apiKey: ANTHROPIC_API_KEY,
+    model: ANTHROPIC_MODEL,
+    maxTokens: JJ80_AI_MAX_TOKENS,
+    system: jj80Ai.SYSTEM_PROMPT,
+    messages: jj80Ai.buildMessages(design),
+    url: ANTHROPIC_API_URL,
+  });
+  const result = upstream.error ? null : jj80Ai.parseDesign(upstream.text, design.patch);
+  if (!result) {
+    console.error('JJ-80 upstream error:', upstream.error || 'unusable reply');
+    return res.status(502).json({ error: 'Die KI konnte gerade keinen Klang liefern.' });
+  }
+  res.set('Cache-Control', 'no-store');
+  res.json({ ...result, generatedBy: 'ai' });
+});
+
 // Health check endpoint
 app.get('/api/health', (req, res) => {
   res.json({ 
@@ -394,7 +426,8 @@ app.get('/api/health', (req, res) => {
     timestamp: new Date().toISOString(),
     uptime: process.uptime(),
     aiEnabled: !!ANTHROPIC_API_KEY,
-    jjAi: jjAiReady()
+    jjAi: jjAiReady(),
+    jj80Ai: jj80AiReady()
   });
 });
 

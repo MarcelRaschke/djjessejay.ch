@@ -1,5 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {Synth} from '../js/jj80/jj80-dsp.mjs';import {BANK,PARAMS,INIT,INDEX,toIPR,parseIPR,mergeParams} from '../js/jj80/jj80-params.mjs';
+import {detectKey} from '../js/jj80/keydetect.mjs';import {localDesign} from '../js/jj80/local-design.mjs';
 import {beatGrid} from '../js/jj80/beatgrid.mjs';
 import {readFileSync} from 'node:fs';import {createRequire} from 'node:module';
 const SR=48000;
@@ -27,6 +28,16 @@ test('Beat-Raster: BPM auf 0,01 und erster Beat auf 8 ms trotz grober Schätzung
  const g=beatGrid(track(bpm,first,120),44100,rough),per=60/bpm;assert(Math.abs(g.bpm-bpm)<.01,`${bpm}: ${g.bpm}`);const e=((g.firstBeatSec-first)%per+1.5*per)%per-per/2;assert(Math.abs(e)<.008,`${bpm}: ${e}`)}});
 test('Beat-Raster: Stille und unbekannte BPM ergeben null',()=>{assert.equal(beatGrid(new Float32Array(44100*10),44100,120),null);assert.equal(beatGrid(track(120,0,10),44100,0),null)});
 test('iVDJ bindet nur eigene Dateien ein, alle sind öffentlich freigegeben',()=>{const {isPublicFile}=createRequire(import.meta.url)('../lib/public-site.js'),html=readFileSync(new URL('../ivdj-supreme.html',import.meta.url),'utf8');
- assert.match(html,/type="module" src="js\/jj80\/ivdj-adapter\.mjs"/);for(const f of['dsp','engine','panel','params'].map(x=>`jj80-${x}`).concat('beatgrid','ivdj-adapter')){const p=`js/jj80/${f}.mjs`;assert(isPublicFile(p));assert.doesNotMatch(readFileSync(new URL('../'+p,import.meta.url),'utf8'),/https?:\/\/|\beval\(/)}});
+ assert.match(html,/type="module" src="js\/jj80\/ivdj-adapter\.mjs"/);for(const f of['dsp','engine','panel','params'].map(x=>`jj80-${x}`).concat('beatgrid','ivdj-adapter','keydetect','local-design')){const p=`js/jj80/${f}.mjs`;assert(isPublicFile(p));assert.doesNotMatch(readFileSync(new URL('../'+p,import.meta.url),'utf8'),/https?:\/\/|\beval\(/)}});
 test('iVDJ rechnet Loop, Quantisierung und Zoom-Raster in Track-Zeit',()=>{const h=readFileSync(new URL('../ivdj-supreme.html',import.meta.url),'utf8');
  for(const f of['playQuantized','setLoop','drawZoom']){const b=h.split(`Deck.prototype.${f} = function`)[1].split('\n  };')[0];assert.match(b,/this\.baseBpm/,f);assert.doesNotMatch(b,/this\.bpm\b/,f)}});
+function chords(list,sr=44100,detune=0){const x=new Float32Array(sr*2*list.length);let r=7;list.forEach((ns,c)=>{for(let i=0;i<sr*2;i++){const t=i/sr;let v=0;for(const n of ns){const f=440*2**((n+detune-69)/12);for(let h=1;h<6;h++)v+=Math.sin(2*Math.PI*f*h*t)/h}const b=t%.5;x[c*sr*2+i]=v*.05+Math.sin(2*Math.PI*50*b)*Math.exp(-b*18)*.7+(((r=r*16807%2147483647)/2147483647)-.5)*.05}});return x}
+test('Tonart: Moll- und Dur-Folgen in allen zwölf Lagen',()=>{const maj=[[0,4,7],[5,9,12],[7,11,14],[0,4,7]],min=[[0,3,7],[5,8,12],[7,10,14],[0,3,7]];
+ for(let k=0;k<12;k++)for(const[seq,minor]of[[maj,false],[min,true]]){const d=detectKey(chords(seq.map(c=>c.map(n=>n+48+k))),44100);assert.deepEqual([d.root,d.minor],[k,minor])}});
+test('Tonart: mehrdeutige Moll-Folgen landen in der Tonart selbst oder ihrer Paralleltonart',()=>{for(const seq of[[[0,3,7],[8,12,15],[3,7,10],[10,14,17]],[[0,3,7,10],[0,3,7,10]]])for(let k=0;k<12;k++){
+ const d=detectKey(chords(seq.map(c=>c.map(n=>n+48+k))),44100);assert(d.minor?d.root===k:d.root===(k+3)%12,`${k}: ${d.root}${d.minor}`)}});
+test('Tonart: Stille und zu kurzes Material ergeben null',()=>{assert.equal(detectKey(new Float32Array(44100*5),44100),null);assert.equal(detectKey(new Float32Array(1000),44100),null)});
+test('Stimmung: tune verschiebt beide Oszillatoren um den Pitch des Decks',()=>{const per=tune=>{const s=new Synth(SR),p=INIT.slice();p[INDEX.vcf_cutoff]=100;p[INDEX.vco2_fine]=50;s.msg(['all',p,p]);s.msg(['set','tune',tune]);s.on(69,1);const L=new Float32Array(SR);s.render(L,new Float32Array(SR));
+  let b=0,l0=0;for(let l=80;l<140;l++){let c=0;for(let i=SR/2;i<SR*.8;i++)c+=L[i]*L[i+l];if(c>b)b=c,l0=l}return l0};assert(Math.abs(per(0)-SR/440)<1.5);assert(Math.abs(per(12*Math.log2(1.08))-SR/475.2)<1.5)});
+test('Regelwerk: Startklang, Verschiebung, klare Absage',()=>{const a=localDesign('trockener Bass',INIT);assert.equal(a.name,'Psy Puls');assert.equal(a.params.env2_release,BANK[2][1][INDEX.env2_release]-18<0?0:BANK[2][1][INDEX.env2_release]-18);
+ assert.equal(localDesign('wärmer',INIT).params.vcf_cutoff,INIT[INDEX.vcf_cutoff]-14);assert.throws(()=>localDesign('xyz',INIT),/kennt keines/)});

@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Added
+- JJ-80: Klangwünsche als Text, lokal per Regelwerk oder nach Einwilligung über Claude (`POST /api/jj80/design`, aus ohne `JJ80_AI_ENABLED=1`), mit „Zurück“. Grundton aus der geschätzten Tonart des Tracks, Stimmung folgt dem Pitch. Datenschutz und KI-Transparenz ergänzt, Betrieb in `docs/JJ80.md`.
 - Archiv-Abdeckung auf Blue Dimension: synchronisierte Jahreszahlen, offene Datums-/Quelllücken, separate Rechteprüfung und neue offene Set-Zuordnungen im wöchentlichen LoRa-Bericht (#359).
 - iVDJ Supreme: JJ-80 Synth (`js/jj80/`), achtstimmig nach der Architektur des Roland MKS-80, AudioWorklet ohne Abhängigkeiten. Folgt dem laufenden Deck über ein eigenes Beat-Raster (`beatgrid.mjs`), läuft durch Master-Kette und Aufnahme, spielbar über MIDI-Kanal 16. Module werden erst beim Einschalten geladen.
 - Set-Registry `archive/sets/`: ein Datensatz pro veröffentlichter Aufzeichnung, Primärschlüssel ist die SoundCloud-GUID, Dateiname die Track-ID; `airdate` (Sendung) und `published_at` (Upload) bleiben getrennte Felder. Erzeugt von `scripts/archive-sync-soundcloud.py`, abgeleitete Übersicht in `archive/sets/index.json`, Schema in `archive/schema.yml` (1.2.0) und Runbook in `docs/ARCHIVE_REGISTRY.md`.
