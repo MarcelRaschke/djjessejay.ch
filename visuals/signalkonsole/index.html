@@ -1,0 +1,1531 @@
+<!DOCTYPE html><html lang="de"><head><link rel="canonical" href="https://djjessejay.ch/visuals/signalkonsole/"><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><link rel="stylesheet" href="signalkonsole.css">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark"><meta name="description" content="Private Arbeitsanzeige für DjJesseJay mit Status, nächstem Schritt und Belegen.">
+<title>DjJesseJay · Signalkonsole</title>
+
+</head>
+<body>
+<a class="skip" href="#main">Zum Status</a>
+<header class="mast"><div class="shell"><div class="brand"><img src="assets/terminal.png" alt="" width="38" height="38"> DjJesseJay</div><div class="mast-tools"><a href="#arbeitskarten">Arbeitskarten</a><a href="#collectibles">Collectibles</a><span class="badge mode" id="mode">Offline-Snapshot</span></div></div></header>
+<main class="shell" id="main">
+  <div class="intro"><div><p class="eyebrow">Blue Dimension · Arbeitsanzeige</p><h1>Signalkonsole</h1><p class="muted">Aufgabe, nächster Schritt und Belege.</p></div><p class="hint muted" id="sourceHint">Erfasst: 20.12.2026. Nicht live.</p></div>
+  <div class="grid">
+    <section class="current card work-card" id="arbeitskarten" aria-labelledby="work-task-label" aria-live="polite" aria-atomic="true">
+      <div class="row"><div class="work-heading"><svg class="work-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="5" width="16" height="15" rx="2"></rect><path class="signal" d="M8 12l2 2 5-5"></path><path d="M9 5V3h6v2"></path></svg><p class="cap" id="work-task-label">Aufgabe</p></div><span class="badge" id="status" data-kind="waiting">Wartet</span></div>
+      <h2 id="taskTitle">v9 · Projektstand 20.12.2026</h2><p class="statusline" id="taskNote">main 5724c0d: CI erfolgreich, Build &amp; Deploy fehlgeschlagen. Die Release-Abnahme bleibt offen.</p>
+    </section>
+    <section class="card work-card work-next" aria-labelledby="work-next-label" aria-live="polite" aria-atomic="true">
+      <div class="work-heading"><svg class="work-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m4 18 5-5 4 2 7-9"></path><path class="signal" d="M15 6h5v5"></path><circle cx="4" cy="18" r="1.5"></circle></svg><h3 class="cap" id="work-next-label">Nächster Schritt</h3></div>
+      <p id="next">PR-Artefaktprüfung auf den tatsächlich gebauten Commit binden und Freigabenachweise ergänzen.</p>
+    </section>
+    <section class="detail card work-card" id="stationDetail" aria-labelledby="work-evidence-label" aria-live="polite" aria-atomic="true" data-has-evidence="false">
+      <div class="work-heading"><svg class="work-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h8l4 4v14H6zM14 3v5h4"></path><path class="signal" d="M9 12h6m-6 4h6"></path></svg><h3 class="cap" id="work-evidence-label">Belege</h3></div>
+      <p class="muted" id="phaseLabel">Stationsdetails</p><h4 id="phase">Verstehen</h4><p id="phaseNote">v9, iVDJ 46–56 und die Blue-Dimension-Sites getrennt prüfen.</p><p class="work-empty" id="evidenceEmpty">Für diese Station sind keine Belege hinterlegt.</p><ul class="evidence" id="evidence"></ul>
+    </section>
+    <section class="art card" aria-label="Vier Arbeitsstationen">
+      <div class="frame">
+        <img src="assets/signal.webp" width="1374" height="1145" alt="Goldenes DJ-Porträt im cyanblauen Signalring">
+        <button class="hot" data-stage="0" aria-label="Verstehen" aria-controls="stationDetail" title="Verstehen" aria-pressed="true" data-current="false"></button>
+        <button class="hot" data-stage="1" aria-label="Sichten" aria-controls="stationDetail" title="Sichten" aria-pressed="false" data-current="false"></button>
+        <button class="hot" data-stage="2" aria-label="Bearbeiten und prüfen" aria-controls="stationDetail" title="Bearbeiten und prüfen" aria-pressed="false" data-current="false"></button>
+        <button class="hot" data-stage="3" aria-label="Ergebnis" aria-controls="stationDetail" title="Ergebnis" aria-pressed="false" data-current="false"></button>
+      </div>
+      <div class="stationbar" aria-label="Stationsauswahl">
+        <button class="station" data-stage="0" aria-controls="stationDetail" aria-pressed="true" data-current="false">Verstehen</button>
+        <button class="station" data-stage="1" aria-controls="stationDetail" aria-pressed="false" data-current="false">Sichten</button>
+        <button class="station" data-stage="2" aria-controls="stationDetail" aria-pressed="false" data-current="false">Prüfen</button>
+        <button class="station" data-stage="3" aria-controls="stationDetail" aria-pressed="false" data-current="false">Ergebnis</button>
+      </div>
+      <p class="artnote">Cyan: ausgewählte Ansicht. Goldmarke: gemeldete Station.</p>
+    </section>
+  </div>
+  <section class="bottom card" aria-labelledby="project-status-title">
+    <p class="eyebrow">Geprüfter Projektstand · 20. Dezember 2026 · Europe/Zurich</p>
+    <h2 id="project-status-title">Blue Dimension · Stand und nächste Schritte</h2>
+    <p>Datierte Quellenprüfung. Kein Live-Stand.</p>
+    <ul class="evidence">
+      <li><strong>v9 · Abnahme offen</strong><p><a href="https://github.com/MarcelRaschke/djjessejay.ch/commit/5724c0d19abc3570965dc8e892fc3887e06fd99e" target="_blank" rel="noopener noreferrer">main 5724c0d</a>: 14 Claims, vier erfasste Archivbelege, Graph mit 35 Knoten und 39 Kanten. Die Belege betreffen historische Sendungslisten. <a href="https://github.com/MarcelRaschke/djjessejay.ch/actions/runs/50600708336" target="_blank" rel="noopener noreferrer">Build &amp; Deploy fehlgeschlagen</a>; CI auf main grün. Offene PRs: #332, #336, #337, #338. PR-Artefaktprüfung scheitert weiter an der Commit-Zuordnung.</p></li>
+      <li><strong>Phasen 46–56 · integriert, Abschluss offen</strong><p><a href="https://github.com/MarcelRaschke/djjessejay-demos/pull/32" target="_blank" rel="noopener noreferrer">PR #32 integriert</a>. <a href="https://github.com/MarcelRaschke/djjessejay-demos/pull/33" target="_blank" rel="noopener noreferrer">PR #33</a> ist ein Entwurf auf 0c67b09; Sicherheits- und Integrationschecks grün. Echte Vier-Minuten-Stems, NVDA/VoiceOver, 30-Minuten-Audiomessung, Staging-Rollback und unabhängige Signatur bleiben offen. Die 30-Sekunden-Produktgrenze bleibt bestehen.</p></li>
+      <li><strong>Beat Architekt · eigene Auslieferung</strong><p><a href="https://github.com/MarcelRaschke/html/commit/fbb5a7f83d16d942d339920fb92f06756845e6a1" target="_blank" rel="noopener noreferrer">html main fbb5a7f</a> enthält Phase 52. PR #328 ist ohne Merge geschlossen; Ergänzungen wurden über #330 integriert. Das belegt keinen Abschluss von iVDJ-Release-Gates.</p></li>
+    </ul>
+    <p>Der aktuelle v9-Deploy-Lauf scheitert bei der öffentlichen Inhaltsprüfung mit <code>JSD timestamp mismatch</code>. Ein erfolgreicher Live-Smoke ersetzt diese Abnahme nicht.</p>
+    <p class="next"><strong>Nächster Schritt</strong>v9-Artefakt-Commit-Zuordnung korrigieren und den JSD-Zeitstempelbefund prüfen; parallel die Originalbelege für die iVDJ-Abnahme auf einem festen Prüfcommit erfassen.</p>
+  </section>
+  <section class="bottom card" aria-labelledby="music-school-title">
+    <p class="eyebrow">Studio-Konzept · Aufbau</p>
+    <h2 id="music-school-title">Virtuelle DJ- und Musikschule mit KI-Lehrern</h2>
+    <p>Vinyl, CDJ/XDJ, Mixing, Synthese und audioreaktive Visuals bilden den geplanten Lernraum. Das bestätigte Studiokonzept umfasst LP-Player links und rechts, Mixer und Decks, Synthesizer-Wand, Keyboard/E-Guitar und E-Drums.</p>
+    <p>Visuelle Referenz: 20 Oszilloskop-Anzeigen im 5×4-Raster, erwachsener Elektro-Sound-Look mit Cyan und Gold, AI-Sound-Outfit anstelle einer Rüstung. Die Voxel-Collectibles folgen weiterhin der Signal-Synth-Referenz.</p>
+    <p>KI-Unterricht ist geplant; die iVDJ-Demo ist noch kein abgenommener Schulbetrieb.</p>
+    <div class="actions"><a class="action" href="https://marcelraschke.github.io/djjessejay-demos/ivdj-v6/" target="_blank" rel="noopener noreferrer">iVDJ-Demo öffnen</a><a class="action" href="https://feeds.soundcloud.com/users/soundcloud:users:932184/sounds.rss" target="_blank" rel="noopener noreferrer">SoundCloud-RSS öffnen</a></div>
+  </section>
+  <section class="bottom card" aria-label="Aufgaben und Datenquelle">
+    <div class="row"><h3>Aufgaben und Testfälle</h3></div><p id="feedStatus" role="status" class="muted">Dot-Aktivität ist auf dieser Seite nicht angebunden. Projektstand und Simulation sind verfügbar.</p><div class="pickset" id="choices"></div>
+    <details><summary>Datenquelle und Import</summary><p>Angezeigt werden der datierte Projektstand und Simulationen. Ein lokaler Import bleibt in diesem Tab.</p>
+      <div class="actions"><button class="action" id="import">JSON lokal öffnen</button><input id="file" type="file" accept="application/json,.json"><button class="action" id="export">Beispiel-JSON speichern</button><button class="action" id="reset">Import verwerfen</button></div>
+      <p class="warn" id="feedback" role="status"></p>
+    </details>
+  </section>
+  <section class="bottom card collection" id="collectibles" aria-labelledby="collection-title">
+    <div class="row collection-header">
+      <div>
+        <p class="eyebrow">Blue Dimension</p>
+        <h2 id="collection-title">Collectibles</h2>
+        <p class="muted">Golden Goal 100 · Sechs Klassiker und 94 weitere Motive im Voxel-Look.</p>
+        <a class="action" href="assets/voxel-reference.webp" target="_blank" rel="noopener">Voxel-Stilreferenz · Signal Synth</a>
+      </div>
+      <div class="collection-filter" role="group" aria-label="Sammlung filtern">
+        <button type="button" class="action" id="collectibles-all" aria-pressed="true" aria-controls="collectible-items golden-goal-100">Alle</button>
+        <button type="button" class="action" id="collectibles-saved" aria-pressed="false" aria-controls="collectible-items golden-goal-100">Merkliste (<span id="collectibles-count">0</span>)</button>
+      </div>
+    </div>
+    <div class="collection-list" id="collectible-items">
+      <article class="collectible collectible-feature" data-style="matrix" data-collectible="cymatic-matrix">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/cymatic-matrix.svg" target="_blank" rel="noopener"><img src="assets/voxel/cymatic-matrix.svg" width="240" height="240" loading="lazy" decoding="async" alt="Cymatic Matrix · Voxel-Grossansicht"></a>
+          <a class="collectible-voxel" href="assets/edition-cymatic-matrix.webp" target="_blank" rel="noopener" aria-label="Edition · Cymatic Matrix"><img src="assets/edition-cymatic-matrix.webp" width="48" height="32" loading="lazy" decoding="async" alt=""><span>Edition</span></a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">Digitales Artwork</p>
+          <h3>Cymatic Matrix</h3>
+          <p class="muted">Cyanblaue Wellen treffen auf ein geometrisches Zentrum aus Signal Gold.</p>
+          <div class="collectible-actions">
+            <a href="assets/collectible-cymatic-matrix.webp" target="_blank" rel="noopener">Original</a>
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Cymatic Matrix">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible collectible-feature" data-style="synth" data-collectible="signal-synth">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel-reference.webp" target="_blank" rel="noopener"><img src="assets/voxel-reference.webp" width="240" height="240" loading="lazy" decoding="async" alt="Signal Synth · Voxel-Grossansicht"></a>
+          <a class="collectible-voxel" href="assets/edition-signal-synth.webp" target="_blank" rel="noopener" aria-label="Edition · Signal Synth"><img src="assets/edition-signal-synth.webp" width="48" height="32" loading="lazy" decoding="async" alt=""><span>Edition</span></a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">Digitales Artwork</p>
+          <h3>Signal Synth</h3>
+          <p class="muted">Leuchtende Patchkabel verbinden die Module eines Retro-Synths aus der Blue Dimension.</p>
+          <div class="collectible-actions"><a href="assets/collectible-signal-synth.webp" target="_blank" rel="noopener">Original</a><button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Signal Synth">Merken</button></div>
+        </div>
+      </article>
+      <article class="collectible" data-style="vinyl" data-collectible="white-label-vinyl">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/white-label-vinyl.svg" target="_blank" rel="noopener"><img src="assets/voxel/white-label-vinyl.svg" width="240" height="240" loading="lazy" decoding="async" alt="White Label 97.5 · Voxel-Grossansicht"></a>
+          <a class="collectible-voxel" href="assets/edition-vinyl.webp" target="_blank" rel="noopener" aria-label="Edition · White Label 97.5"><img src="assets/edition-vinyl.webp" width="48" height="32" loading="lazy" decoding="async" alt=""><span>Edition</span></a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">Vinyl</p>
+          <h3>White Label 97.5</h3>
+          <p class="muted">12-Zoll-Entwurf mit Blankolabel. Eine Hommage an die Zürcher Vinyl-Sets.</p>
+          <div class="collectible-actions"><a href="assets/collectible-vinyl.webp" target="_blank" rel="noopener">Original</a><button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · White Label 97.5">Merken</button></div>
+        </div>
+      </article>
+      <article class="collectible" data-style="coin" data-collectible="djjj-coin">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/djjj-coin.svg" target="_blank" rel="noopener"><img src="assets/voxel/djjj-coin.svg" width="240" height="240" loading="lazy" decoding="async" alt="DJJJ Coin · Voxel-Grossansicht"></a>
+          <a class="collectible-voxel" href="assets/edition-coin.webp" target="_blank" rel="noopener" aria-label="Edition · DJJJ Coin"><img src="assets/edition-coin.webp" width="48" height="32" loading="lazy" decoding="async" alt=""><span>Edition</span></a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">Sammelmünze</p>
+          <h3>DJJJ Coin</h3>
+          <p class="muted">Münzentwurf in Signal Gold, mit Vinylrillen und gravierten Leiterbahnen.</p>
+          <div class="collectible-actions"><a href="assets/collectible-coin.webp" target="_blank" rel="noopener">Original</a><button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · DJJJ Coin">Merken</button></div>
+        </div>
+      </article>
+      <article class="collectible" data-style="pass" data-collectible="galaxy-pass">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/galaxy-pass.svg" target="_blank" rel="noopener"><img src="assets/voxel/galaxy-pass.svg" width="240" height="240" loading="lazy" decoding="async" alt="Galaxy Space Night · Voxel-Grossansicht"></a>
+          <a class="collectible-voxel" href="assets/edition-pass.webp" target="_blank" rel="noopener" aria-label="Edition · Galaxy Space Night"><img src="assets/edition-pass.webp" width="48" height="32" loading="lazy" decoding="async" alt=""><span>Edition</span></a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">Backstage-Pass</p>
+          <h3>Galaxy Space Night</h3>
+          <p class="muted">Laminierter Pass-Entwurf mit Oszilloskopspur als Hommage an die Radiozeit bei LoRa.</p>
+          <div class="collectible-actions"><a href="assets/collectible-pass.webp" target="_blank" rel="noopener">Original</a><button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Galaxy Space Night">Merken</button></div>
+        </div>
+      </article>
+      <article class="collectible" data-style="mythos" data-collectible="mythos-jr">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/mythos-jr.svg" target="_blank" rel="noopener"><img src="assets/voxel/mythos-jr.svg" width="240" height="240" loading="lazy" decoding="async" alt="MYTHOS JR. · Voxel-Grossansicht"></a>
+          <a class="collectible-voxel" href="assets/edition-mythos.webp" target="_blank" rel="noopener" aria-label="Edition · MYTHOS JR."><img src="assets/edition-mythos.webp" width="48" height="32" loading="lazy" decoding="async" alt=""><span>Edition</span></a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">Actionfigur</p>
+          <h3>MYTHOS JR.</h3>
+          <p class="muted">Der Signalforscher der Blue Dimension als Figurenentwurf mit goldenen Kopfhörern und cyanblauem Visier.</p>
+          <div class="collectible-actions"><a href="assets/collectible-mythos.webp" target="_blank" rel="noopener">Original</a><button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · MYTHOS JR.">Merken</button></div>
+        </div>
+      </article>
+    </div>
+    
+<section id="golden-goal-100" aria-labelledby="golden-title" class="golden-series">
+  <div class="golden-head">
+    <h3 id="golden-title">Golden Goal 100</h3>
+    <p class="muted">Öffne ein Kapitel und wähle ein Voxel-Motiv für die Grossansicht.</p>
+  </div>
+  
+  <details class="golden-chapter" data-chapter="vinyl" data-golden-chapter="" open="">
+    <summary>Vinyl Roots <span>16 Motive</span></summary>
+    <p class="muted golden-description">Rillen, Platten und Erinnerungen aus der DJ-Booth.</p>
+    <div class="collection-list golden-grid">
+      
+      <article class="collectible" data-collectible="gg100-01">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-01.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-01.svg" width="240" height="240" loading="lazy" decoding="async" alt="Amber Dubplate · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 01</p>
+          <h4>Amber Dubplate</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Amber Dubplate">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-02">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-02.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-02.svg" width="240" height="240" loading="lazy" decoding="async" alt="Midnight Test Press · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 02</p>
+          <h4>Midnight Test Press</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Midnight Test Press">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-03">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-03.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-03.svg" width="240" height="240" loading="lazy" decoding="async" alt="Ghost Groove · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 03</p>
+          <h4>Ghost Groove</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Ghost Groove">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-04">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-04.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-04.svg" width="240" height="240" loading="lazy" decoding="async" alt="Cyan Slipmat · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 04</p>
+          <h4>Cyan Slipmat</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Cyan Slipmat">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-05">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-05.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-05.svg" width="240" height="240" loading="lazy" decoding="async" alt="Orbit 45 · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 05</p>
+          <h4>Orbit 45</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Orbit 45">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-06">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-06.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-06.svg" width="240" height="240" loading="lazy" decoding="async" alt="Needle Drop · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 06</p>
+          <h4>Needle Drop</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Needle Drop">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-07">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-07.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-07.svg" width="240" height="240" loading="lazy" decoding="async" alt="Locked Groove · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 07</p>
+          <h4>Locked Groove</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Locked Groove">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-08">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-08.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-08.svg" width="240" height="240" loading="lazy" decoding="async" alt="Dust Jacket · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 08</p>
+          <h4>Dust Jacket</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Dust Jacket">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-09">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-09.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-09.svg" width="240" height="240" loading="lazy" decoding="async" alt="Signal Sleeve · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 09</p>
+          <h4>Signal Sleeve</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Signal Sleeve">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-10">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-10.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-10.svg" width="240" height="240" loading="lazy" decoding="async" alt="Crate One · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 10</p>
+          <h4>Crate One</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Crate One">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-11">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-11.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-11.svg" width="240" height="240" loading="lazy" decoding="async" alt="Afterhours Crate · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 11</p>
+          <h4>Afterhours Crate</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Afterhours Crate">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-12">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-12.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-12.svg" width="240" height="240" loading="lazy" decoding="async" alt="White Label Bloom · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 12</p>
+          <h4>White Label Bloom</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · White Label Bloom">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-13">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-13.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-13.svg" width="240" height="240" loading="lazy" decoding="async" alt="Groove Compass · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 13</p>
+          <h4>Groove Compass</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Groove Compass">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-14">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-14.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-14.svg" width="240" height="240" loading="lazy" decoding="async" alt="Side B Beacon · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 14</p>
+          <h4>Side B Beacon</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Side B Beacon">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-15">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-15.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-15.svg" width="240" height="240" loading="lazy" decoding="async" alt="Deep Cut · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 15</p>
+          <h4>Deep Cut</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Deep Cut">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-16">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-16.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-16.svg" width="240" height="240" loading="lazy" decoding="async" alt="Last Rotation · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 16</p>
+          <h4>Last Rotation</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Last Rotation">Merken</button>
+          </div>
+        </div>
+      </article>
+    </div>
+  </details>
+  <details class="golden-chapter" data-chapter="synth" data-golden-chapter="">
+    <summary>Synth Lab <span>16 Motive</span></summary>
+    <p class="muted golden-description">Instrumente, Module und kleine Maschinen für imaginäre Klänge.</p>
+    <div class="collection-list golden-grid">
+      
+      <article class="collectible" data-collectible="gg100-17">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-17.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-17.svg" width="240" height="240" loading="lazy" decoding="async" alt="Amber Oscillator · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 17</p>
+          <h4>Amber Oscillator</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Amber Oscillator">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-18">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-18.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-18.svg" width="240" height="240" loading="lazy" decoding="async" alt="Subharmonic Core · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 18</p>
+          <h4>Subharmonic Core</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Subharmonic Core">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-19">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-19.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-19.svg" width="240" height="240" loading="lazy" decoding="async" alt="Pulse Modulator · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 19</p>
+          <h4>Pulse Modulator</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Pulse Modulator">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-20">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-20.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-20.svg" width="240" height="240" loading="lazy" decoding="async" alt="Cyan Envelope · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 20</p>
+          <h4>Cyan Envelope</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Cyan Envelope">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-21">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-21.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-21.svg" width="240" height="240" loading="lazy" decoding="async" alt="Phase Ladder · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 21</p>
+          <h4>Phase Ladder</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Phase Ladder">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-22">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-22.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-22.svg" width="240" height="240" loading="lazy" decoding="async" alt="Patch Bay Zero · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 22</p>
+          <h4>Patch Bay Zero</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Patch Bay Zero">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-23">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-23.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-23.svg" width="240" height="240" loading="lazy" decoding="async" alt="Chord Engine · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 23</p>
+          <h4>Chord Engine</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Chord Engine">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-24">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-24.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-24.svg" width="240" height="240" loading="lazy" decoding="async" alt="Drone Chamber · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 24</p>
+          <h4>Drone Chamber</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Drone Chamber">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-25">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-25.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-25.svg" width="240" height="240" loading="lazy" decoding="async" alt="Resonance Dial · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 25</p>
+          <h4>Resonance Dial</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Resonance Dial">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-26">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-26.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-26.svg" width="240" height="240" loading="lazy" decoding="async" alt="Filter Sweep · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 26</p>
+          <h4>Filter Sweep</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Filter Sweep">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-27">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-27.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-27.svg" width="240" height="240" loading="lazy" decoding="async" alt="Mod Wheel · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 27</p>
+          <h4>Mod Wheel</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Mod Wheel">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-28">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-28.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-28.svg" width="240" height="240" loading="lazy" decoding="async" alt="Clock Divider · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 28</p>
+          <h4>Clock Divider</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Clock Divider">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-29">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-29.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-29.svg" width="240" height="240" loading="lazy" decoding="async" alt="Step Sequencer · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 29</p>
+          <h4>Step Sequencer</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Step Sequencer">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-30">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-30.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-30.svg" width="240" height="240" loading="lazy" decoding="async" alt="Acid Pattern · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 30</p>
+          <h4>Acid Pattern</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Acid Pattern">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-31">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-31.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-31.svg" width="240" height="240" loading="lazy" decoding="async" alt="Voltage Garden · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 31</p>
+          <h4>Voltage Garden</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Voltage Garden">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-32">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-32.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-32.svg" width="240" height="240" loading="lazy" decoding="async" alt="Patch Relay · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 32</p>
+          <h4>Patch Relay</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Patch Relay">Merken</button>
+          </div>
+        </div>
+      </article>
+    </div>
+  </details>
+  <details class="golden-chapter" data-chapter="radio" data-golden-chapter="">
+    <summary>Radio &amp; Transit <span>16 Motive</span></summary>
+    <p class="muted golden-description">Fiktive Studio- und Nachtfahrt-Motive, ohne Sendestatus.</p>
+    <div class="collection-list golden-grid">
+      
+      <article class="collectible" data-collectible="gg100-33">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-33.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-33.svg" width="240" height="240" loading="lazy" decoding="async" alt="Night Antenna · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 33</p>
+          <h4>Night Antenna</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Night Antenna">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-34">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-34.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-34.svg" width="240" height="240" loading="lazy" decoding="async" alt="Carrier 97.5 · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 34</p>
+          <h4>Carrier 97.5</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Carrier 97.5">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-35">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-35.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-35.svg" width="240" height="240" loading="lazy" decoding="async" alt="Dial Memory · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 35</p>
+          <h4>Dial Memory</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Dial Memory">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-36">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-36.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-36.svg" width="240" height="240" loading="lazy" decoding="async" alt="Studio Relay · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 36</p>
+          <h4>Studio Relay</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Studio Relay">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-37">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-37.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-37.svg" width="240" height="240" loading="lazy" decoding="async" alt="Stereo Bridge · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 37</p>
+          <h4>Stereo Bridge</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Stereo Bridge">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-38">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-38.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-38.svg" width="240" height="240" loading="lazy" decoding="async" alt="Airwave Postcard · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 38</p>
+          <h4>Airwave Postcard</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Airwave Postcard">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-39">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-39.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-39.svg" width="240" height="240" loading="lazy" decoding="async" alt="Switchboard Key · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 39</p>
+          <h4>Switchboard Key</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Switchboard Key">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-40">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-40.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-40.svg" width="240" height="240" loading="lazy" decoding="async" alt="Cassette Relay · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 40</p>
+          <h4>Cassette Relay</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Cassette Relay">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-41">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-41.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-41.svg" width="240" height="240" loading="lazy" decoding="async" alt="Blue Tape · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 41</p>
+          <h4>Blue Tape</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Blue Tape">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-42">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-42.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-42.svg" width="240" height="240" loading="lazy" decoding="async" alt="Reel Memory · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 42</p>
+          <h4>Reel Memory</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Reel Memory">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-43">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-43.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-43.svg" width="240" height="240" loading="lazy" decoding="async" alt="Booth Monitor · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 43</p>
+          <h4>Booth Monitor</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Booth Monitor">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-44">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-44.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-44.svg" width="240" height="240" loading="lazy" decoding="async" alt="Spectrum Beacon · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 44</p>
+          <h4>Spectrum Beacon</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Spectrum Beacon">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-45">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-45.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-45.svg" width="240" height="240" loading="lazy" decoding="async" alt="Radio Afterglow · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 45</p>
+          <h4>Radio Afterglow</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Radio Afterglow">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-46">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-46.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-46.svg" width="240" height="240" loading="lazy" decoding="async" alt="Midnight Tram · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 46</p>
+          <h4>Midnight Tram</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Midnight Tram">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-47">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-47.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-47.svg" width="240" height="240" loading="lazy" decoding="async" alt="Signal Junction · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 47</p>
+          <h4>Signal Junction</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Signal Junction">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-48">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-48.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-48.svg" width="240" height="240" loading="lazy" decoding="async" alt="Last Stop · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 48</p>
+          <h4>Last Stop</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Last Stop">Merken</button>
+          </div>
+        </div>
+      </article>
+    </div>
+  </details>
+  <details class="golden-chapter" data-chapter="club" data-golden-chapter="">
+    <summary>Club Night <span>16 Motive</span></summary>
+    <p class="muted golden-description">Tanzboden, Backstage und Lichter nach Mitternacht.</p>
+    <div class="collection-list golden-grid">
+      
+      <article class="collectible" data-collectible="gg100-49">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-49.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-49.svg" width="240" height="240" loading="lazy" decoding="async" alt="Gold Guest Pass · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 49</p>
+          <h4>Gold Guest Pass</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Gold Guest Pass">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-50">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-50.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-50.svg" width="240" height="240" loading="lazy" decoding="async" alt="Door Stamp · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 50</p>
+          <h4>Door Stamp</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Door Stamp">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-51">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-51.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-51.svg" width="240" height="240" loading="lazy" decoding="async" alt="Sub Room Token · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 51</p>
+          <h4>Sub Room Token</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Sub Room Token">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-52">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-52.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-52.svg" width="240" height="240" loading="lazy" decoding="async" alt="Club Lantern · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 52</p>
+          <h4>Club Lantern</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Club Lantern">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-53">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-53.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-53.svg" width="240" height="240" loading="lazy" decoding="async" alt="Strobe Prism · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 53</p>
+          <h4>Strobe Prism</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Strobe Prism">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-54">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-54.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-54.svg" width="240" height="240" loading="lazy" decoding="async" alt="Laser Gate · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 54</p>
+          <h4>Laser Gate</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Laser Gate">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-55">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-55.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-55.svg" width="240" height="240" loading="lazy" decoding="async" alt="Fog Machine · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 55</p>
+          <h4>Fog Machine</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Fog Machine">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-56">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-56.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-56.svg" width="240" height="240" loading="lazy" decoding="async" alt="Floor Grid · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 56</p>
+          <h4>Floor Grid</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Floor Grid">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-57">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-57.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-57.svg" width="240" height="240" loading="lazy" decoding="async" alt="Booth Key · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 57</p>
+          <h4>Booth Key</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Booth Key">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-58">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-58.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-58.svg" width="240" height="240" loading="lazy" decoding="async" alt="Headphones Halo · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 58</p>
+          <h4>Headphones Halo</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Headphones Halo">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-59">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-59.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-59.svg" width="240" height="240" loading="lazy" decoding="async" alt="Hallway Echo · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 59</p>
+          <h4>Hallway Echo</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Hallway Echo">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-60">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-60.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-60.svg" width="240" height="240" loading="lazy" decoding="async" alt="Late Check-In · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 60</p>
+          <h4>Late Check-In</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Late Check-In">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-61">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-61.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-61.svg" width="240" height="240" loading="lazy" decoding="async" alt="Mirrorball Run · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 61</p>
+          <h4>Mirrorball Run</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Mirrorball Run">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-62">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-62.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-62.svg" width="240" height="240" loading="lazy" decoding="async" alt="House Lights · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 62</p>
+          <h4>House Lights</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · House Lights">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-63">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-63.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-63.svg" width="240" height="240" loading="lazy" decoding="async" alt="Dawn Exit · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 63</p>
+          <h4>Dawn Exit</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Dawn Exit">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-64">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-64.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-64.svg" width="240" height="240" loading="lazy" decoding="async" alt="Encore Token · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 64</p>
+          <h4>Encore Token</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Encore Token">Merken</button>
+          </div>
+        </div>
+      </article>
+    </div>
+  </details>
+  <details class="golden-chapter" data-chapter="cymatics" data-golden-chapter="">
+    <summary>Cymatic Forms <span>15 Motive</span></summary>
+    <p class="muted golden-description">Gezeichnete Schwingungsformen, keine Messdaten.</p>
+    <div class="collection-list golden-grid">
+      
+      <article class="collectible" data-collectible="gg100-65">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-65.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-65.svg" width="240" height="240" loading="lazy" decoding="async" alt="Nodal Bloom · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 65</p>
+          <h4>Nodal Bloom</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Nodal Bloom">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-66">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-66.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-66.svg" width="240" height="240" loading="lazy" decoding="async" alt="Twin Rings · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 66</p>
+          <h4>Twin Rings</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Twin Rings">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-67">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-67.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-67.svg" width="240" height="240" loading="lazy" decoding="async" alt="Chladni Cross · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 67</p>
+          <h4>Chladni Cross</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Chladni Cross">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-68">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-68.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-68.svg" width="240" height="240" loading="lazy" decoding="async" alt="Cyan Interference · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 68</p>
+          <h4>Cyan Interference</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Cyan Interference">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-69">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-69.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-69.svg" width="240" height="240" loading="lazy" decoding="async" alt="Radial Pulse · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 69</p>
+          <h4>Radial Pulse</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Radial Pulse">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-70">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-70.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-70.svg" width="240" height="240" loading="lazy" decoding="async" alt="Standing Wave · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 70</p>
+          <h4>Standing Wave</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Standing Wave">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-71">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-71.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-71.svg" width="240" height="240" loading="lazy" decoding="async" alt="Sine Garden · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 71</p>
+          <h4>Sine Garden</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Sine Garden">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-72">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-72.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-72.svg" width="240" height="240" loading="lazy" decoding="async" alt="Phase Petal · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 72</p>
+          <h4>Phase Petal</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Phase Petal">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-73">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-73.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-73.svg" width="240" height="240" loading="lazy" decoding="async" alt="Harmonic Lattice · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 73</p>
+          <h4>Harmonic Lattice</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Harmonic Lattice">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-74">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-74.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-74.svg" width="240" height="240" loading="lazy" decoding="async" alt="Polar Ripple · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 74</p>
+          <h4>Polar Ripple</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Polar Ripple">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-75">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-75.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-75.svg" width="240" height="240" loading="lazy" decoding="async" alt="Golden Beat Node · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 75</p>
+          <h4>Golden Beat Node</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Golden Beat Node">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-76">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-76.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-76.svg" width="240" height="240" loading="lazy" decoding="async" alt="Noise Crystal · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 76</p>
+          <h4>Noise Crystal</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Noise Crystal">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-77">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-77.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-77.svg" width="240" height="240" loading="lazy" decoding="async" alt="Sub-Bass Basin · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 77</p>
+          <h4>Sub-Bass Basin</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Sub-Bass Basin">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-78">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-78.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-78.svg" width="240" height="240" loading="lazy" decoding="async" alt="Spiral Chamber · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 78</p>
+          <h4>Spiral Chamber</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Spiral Chamber">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-79">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-79.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-79.svg" width="240" height="240" loading="lazy" decoding="async" alt="Quiet Spectrum · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 79</p>
+          <h4>Quiet Spectrum</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Quiet Spectrum">Merken</button>
+          </div>
+        </div>
+      </article>
+    </div>
+  </details>
+  <details class="golden-chapter" data-chapter="dimension" data-golden-chapter="">
+    <summary>Beyond the Signal <span>15 Motive</span></summary>
+    <p class="muted golden-description">Fiktive Artefakte aus der Blue Dimension.</p>
+    <div class="collection-list golden-grid">
+      
+      <article class="collectible" data-collectible="gg100-80">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-80.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-80.svg" width="240" height="240" loading="lazy" decoding="async" alt="Blue Portal · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 80</p>
+          <h4>Blue Portal</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Blue Portal">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-81">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-81.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-81.svg" width="240" height="240" loading="lazy" decoding="async" alt="Aster Vault · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 81</p>
+          <h4>Aster Vault</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Aster Vault">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-82">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-82.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-82.svg" width="240" height="240" loading="lazy" decoding="async" alt="Comet Beacon · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 82</p>
+          <h4>Comet Beacon</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Comet Beacon">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-83">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-83.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-83.svg" width="240" height="240" loading="lazy" decoding="async" alt="Signal Scout · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 83</p>
+          <h4>Signal Scout</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Signal Scout">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-84">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-84.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-84.svg" width="240" height="240" loading="lazy" decoding="async" alt="Pocket Mythos · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 84</p>
+          <h4>Pocket Mythos</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Pocket Mythos">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-85">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-85.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-85.svg" width="240" height="240" loading="lazy" decoding="async" alt="Orbit Courier · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 85</p>
+          <h4>Orbit Courier</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Orbit Courier">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-86">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-86.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-86.svg" width="240" height="240" loading="lazy" decoding="async" alt="Gold Wayfinder · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 86</p>
+          <h4>Gold Wayfinder</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Gold Wayfinder">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-87">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-87.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-87.svg" width="240" height="240" loading="lazy" decoding="async" alt="Binary Star · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 87</p>
+          <h4>Binary Star</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Binary Star">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-88">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-88.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-88.svg" width="240" height="240" loading="lazy" decoding="async" alt="Night Foundry · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 88</p>
+          <h4>Night Foundry</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Night Foundry">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-89">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-89.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-89.svg" width="240" height="240" loading="lazy" decoding="async" alt="Prism Key · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 89</p>
+          <h4>Prism Key</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Prism Key">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-90">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-90.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-90.svg" width="240" height="240" loading="lazy" decoding="async" alt="Cryo Circuit · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 90</p>
+          <h4>Cryo Circuit</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Cryo Circuit">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-91">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-91.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-91.svg" width="240" height="240" loading="lazy" decoding="async" alt="Horizon Capsule · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 91</p>
+          <h4>Horizon Capsule</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Horizon Capsule">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-92">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-92.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-92.svg" width="240" height="240" loading="lazy" decoding="async" alt="Atlas Fragment · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 92</p>
+          <h4>Atlas Fragment</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Atlas Fragment">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-93">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-93.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-93.svg" width="240" height="240" loading="lazy" decoding="async" alt="Final Receiver · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 93</p>
+          <h4>Final Receiver</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Final Receiver">Merken</button>
+          </div>
+        </div>
+      </article>
+      <article class="collectible" data-collectible="gg100-94">
+        <div class="collectible-media">
+          <a class="collectible-cover" href="assets/voxel/gg100-94.svg" target="_blank" rel="noopener">
+            <img src="assets/voxel/gg100-94.svg" width="240" height="240" loading="lazy" decoding="async" alt="Golden Goal · Voxel-Grossansicht">
+          </a>
+        </div>
+        <div class="collectible-detail">
+          <p class="collectible-type">GG 94</p>
+          <h4>Golden Goal</h4>
+          <div class="collectible-actions">
+            <button type="button" class="action collectible-save" aria-pressed="false" aria-label="Merken · Golden Goal">Merken</button>
+          </div>
+        </div>
+      </article>
+    </div>
+  </details>
+</section>
+    <p id="collectibles-empty" class="muted" role="status">Deine Merkliste ist leer.</p>
+  </section>
+</main>
+<footer class="shell foot"><small>Quellenprüfung 20.12.2026 · Statischer Stand</small></footer>
+<script src="signalkonsole.js" defer></script>
+
+</body></html>
