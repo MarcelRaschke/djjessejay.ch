@@ -100,6 +100,43 @@ class PublicProvenanceTests(unittest.TestCase):
         with self.assertRaises(FileNotFoundError):
             CHECK.check_site(self.site)
 
+    def test_bdsn_requires_actual_source_commit_and_exact_bytes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp)
+            (source / 'public').mkdir()
+            (source / 'public/index.html').write_text('<html>fixture</html>')
+            subprocess.run(['git', 'init', '-q', str(source)], check=True)
+            subprocess.run(['git', '-C', str(source), 'add', '.'], check=True)
+            subprocess.run(['git', '-C', str(source), '-c', 'user.name=Test',
+                            '-c', 'user.email=test@example.invalid',
+                            'commit', '-qm', 'fixture'], check=True)
+            commit = subprocess.check_output(
+                ['git', '-C', str(source), 'rev-parse', 'HEAD'], text=True,
+            ).strip()
+            (self.site / 'BDSN').mkdir()
+            shutil.copyfile(source / 'public/index.html',
+                            self.site / CHECK.BDSN_FILES[0])
+            marker = self.site / CHECK.BDSN_FILES[1]
+            marker.write_text(commit + '\n')
+            with self.assertRaisesRegex(ValueError, 'without bound'):
+                CHECK.check_site(self.site, True)
+            result = CHECK.check_site(self.site, True, commit, source)
+            self.assertEqual(result['bdsnRelease'], commit)
+            self.assertEqual({x['path'] for x in result['files']},
+                             set((*CHECK.FILES, *CHECK.BDSN_FILES)))
+            self.assertEqual(
+                CHECK.check_site(self.site, False, commit, source), result,
+            )
+            with self.assertRaisesRegex(ValueError, 'checkout commit'):
+                CHECK.check_site(self.site, True, 'f' * 40, source)
+            marker.write_text('f' * 40 + '\n')
+            with self.assertRaisesRegex(ValueError, 'version marker'):
+                CHECK.check_site(self.site, True, commit, source)
+            marker.write_text(commit + '\n')
+            (self.site / CHECK.BDSN_FILES[0]).write_text('tampered')
+            with self.assertRaisesRegex(ValueError, 'staged/source drift'):
+                CHECK.check_site(self.site, True, commit, source)
+
     def test_altered_badge_rejected(self):
         (self.site / CHECK.FILES[5]).write_text('COMPLETE')
         with self.assertRaisesRegex(ValueError, 'staged/source drift'):
