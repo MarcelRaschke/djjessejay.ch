@@ -55,3 +55,14 @@ test('greetings.yml greets through events that run without an event policy', () 
     'fork pull requests are skipped instead of failing on a read-only token'
   );
 });
+
+test('workflow inventory lists every tracked workflow exactly once', () => {
+  const inventory = readFileSync(join(root, 'docs', 'WORKFLOW_INVENTORY.md'), 'utf8');
+  const rows = [...inventory.matchAll(/^\|[^|]+\|\s*`([\w.-]+\.ya?ml)`\s*\|/gm)]
+    .map((match) => match[1]);
+  assert.deepEqual(
+    rows.sort(),
+    workflowFiles(),
+    'Update the inventory in the same PR when adding, renaming or removing a workflow.'
+  );
+});
