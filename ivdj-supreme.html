@@ -101,6 +101,8 @@
   ul.reclist li { padding: 3px 0; }
   .hint { font-size: 11px; color: var(--muted); line-height: 1.6; }
   .slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 4px; }
+  #jj80 select { background: #16204a; color: var(--txt); border: 1px solid var(--line); border-radius: 6px; padding: 6px; font: inherit; font-size: 12px; }
+  jj80-panel { --jj-bg: #0b1022; --jj-pan: #16204a; --jj-line: var(--line); --jj-ink: var(--txt); --jj-hot: var(--mag); --jj-ice: var(--cyan); border-radius: 8px; }
   .engstatus { font-size: 12px; margin: 0 0 8px; color: var(--muted); }
   .engstatus.ok { color: var(--green); }
   .engstatus.err { color: var(--amber); }
@@ -178,6 +180,35 @@
   <h3>VISUALIZER</h3>
   <div class="row" id="vizModes"></div>
   <canvas id="viz" width="1200" height="190"></canvas>
+</section>
+
+<section class="panel" id="jj80">
+  <h3>JJ-80 SYNTH</h3>
+  <div class="mixgrid">
+    <div>
+      <button id="jjOn" aria-pressed="false">JJ-80 AUS</button>
+      <p class="hint" id="jjInfo" style="margin:6px 0 0">Aus.</p>
+    </div>
+    <div>
+      <label class="k" for="jjSrc">TAKTQUELLE</label>
+      <select id="jjSrc"><option value="auto">Laufendes Deck</option><option value="1">Deck 1</option><option value="2">Deck 2</option><option value="3">Deck 3</option><option value="4">Deck 4</option><option value="free">Frei</option></select>
+    </div>
+    <div>
+      <label class="k" for="jjRoot">GRUNDTON / AKKORD</label>
+      <select id="jjRoot"></select>
+      <select id="jjChord" aria-label="Akkord"><option value="m7">Moll 7</option><option value="m9">Moll 9</option><option value="maj7">Dur maj7</option><option value="sus4">sus4</option><option value="oct">Nur Grundton</option></select>
+    </div>
+    <div>
+      <span class="k" style="font-size:10px;color:var(--muted)">RASTER</span>
+      <div class="row" style="margin-top:0"><button id="jjBack" aria-label="Raster 5 ms früher">−5 ms</button><button id="jjFwd" aria-label="Raster 5 ms später">+5 ms</button><button id="jjBeat">Beat +1</button></div>
+    </div>
+    <div>
+      <label class="k" for="jjVol">LAUTSTÄRKE <span class="val" id="jjVolVal">70%</span></label>
+      <input type="range" id="jjVol" min="0" max="100" value="70">
+    </div>
+  </div>
+  <div id="jjPanel" hidden style="margin-top:10px"></div>
+  <p class="hint">Synth nach der Architektur des Roland MKS-80, Klang angenähert, nicht mit Roland verbunden. Läuft durch Master-EQ und Aufnahme. MIDI-Noten auf Kanal 16.</p>
 </section>
 
 <section class="panel">
@@ -412,6 +443,16 @@
     return Math.round(best * 10) / 10;
   }
 
+  // analyzeBPM zählt ganze 10-ms-Schritte und liegt bis rund 1 % daneben.
+  // Das Beat-Raster verfeinert den Wert; ohne Modul bleibt die grobe Schätzung.
+  function refineBPM(buffer, rough) {
+    if (!rough) { return Promise.resolve(0); }
+    return import('./js/jj80/beatgrid.mjs').then(function (m) {
+      var g = m.beatGrid(buffer.getChannelData(0), buffer.sampleRate, rough);
+      return g ? g.bpm : rough;
+    }).catch(function () { return rough; });
+  }
+
   function computePeaks(buffer, buckets) {
     var data = buffer.getChannelData(0);
     var step = Math.max(1, Math.floor(data.length / buckets));
@@ -641,7 +682,7 @@
   Deck.prototype.setPitch = function (pct) {
     this.pitch = clamp(pct, -15, 15);
     if (this.baseBpm) {
-      this.bpm = Math.round(this.baseBpm * this.rate() * 10) / 10;
+      this.bpm = this.baseBpm * this.rate();
     }
     if (this.playing && this.src) {
       // Keep the virtual playhead consistent across a rate change.
@@ -661,8 +702,8 @@
     if (!this.buffer) { setStatus('Deck ' + this.id + ': kein Track geladen.', 'err'); return; }
     if (this.playing) { this.pause(); return; }
 
-    var bpm = this.bpm || this.baseBpm || 120;
-    var beat = 60 / bpm;
+    // Track-Zeit: die Position im Buffer läuft mit baseBpm, nicht mit dem Pitch.
+    var beat = 60 / (this.baseBpm || 120);
     var phase = this.position() % beat;
     // Already sitting on the beat -> fire immediately instead of waiting a
     // full beat for a snap that has effectively already happened.
@@ -676,8 +717,8 @@
   /* ----- loops --------------------------------------------------------- */
   Deck.prototype.setLoop = function (beats) {
     if (!this.buffer) { return; }
-    var bpm = this.bpm || this.baseBpm || 120;
-    var len = (60 / bpm) * beats;
+    // loopStart/loopEnd sind Track-Zeit, der Pitch darf nicht einfließen.
+    var len = (60 / (this.baseBpm || 120)) * beats;
     this.loopStart = this.position();
     this.loopEnd = Math.min(this.loopStart + len, this.buffer.duration);
     if (this.loopEnd <= this.loopStart) { this.stopLoopRegion(); return; }
@@ -774,16 +815,20 @@
       if (token !== self.loadToken) { return null; }
       return ctx.decodeAudioData(arr);
     }).then(function (buf) {
-      if (!buf || token !== self.loadToken) { return; }
+      if (!buf || token !== self.loadToken) { return null; }
+      return refineBPM(buf, analyzeBPM(buf)).then(function (bpm) { return { buf: buf, bpm: bpm }; });
+    }).then(function (res) {
+      if (!res || token !== self.loadToken) { return; }
+      var buf = res.buf;
+      var bpm = res.bpm;
 
       self.stop();
       self.buffer = buf;
       self.fileName = file.name;
       self.peaks = computePeaks(buf, 900);
 
-      var bpm = analyzeBPM(buf);
       self.baseBpm = bpm;
-      self.bpm = bpm ? Math.round(bpm * self.rate() * 10) / 10 : 0;
+      self.bpm = bpm ? bpm * self.rate() : 0;
 
       // Restore the loop only if the region still fits the new material.
       if (hadLoop && prevEnd > prevStart && prevEnd <= buf.duration) {
@@ -927,7 +972,7 @@
     g.stroke();
 
     // beat grid
-    var bpm = this.bpm || this.baseBpm;
+    var bpm = this.baseBpm; // Achse ist Track-Zeit
     if (bpm) {
       var beat = 60 / bpm;
       var first = Math.ceil(from / beat) * beat;
@@ -1509,6 +1554,9 @@
 
     ensureAudio();
 
+    // Kanal 16 spielt den JJ-80, solange er eingeschaltet ist.
+    if (chan === 15 && window.__ivdjJj80 && window.__ivdjJj80.midi(cmd, a, b)) { return; }
+
     if (cmd === 0x90 && b > 0) {              // note on
       var deck = decks[chan % decks.length];
       if (a >= 36 && a < 36 + CUE_COUNT) {
@@ -1727,6 +1775,21 @@
   }, 120);
 
   for (i = 0; i < decks.length; i++) { decks[i].render(); }
+
+  // Schnittstelle für Klangmodule (js/jj80). Decks nur als Momentaufnahme.
+  window.__ivdjHost = {
+    audio: function () { return ensureAudio() ? { ctx: ctx, input: master.input } : null; },
+    status: setStatus,
+    deck: function (id) {
+      var d = decks[id - 1];
+      if (!d) { return null; }
+      return {
+        id: d.id, buffer: d.buffer, baseBpm: d.baseBpm, rate: d.rate(), position: d.position(),
+        // Quantisierter Start: bis startedAt steht das Deck noch.
+        playing: d.playing && !!ctx && ctx.currentTime >= d.startedAt
+      };
+    }
+  };
 })();
 </script>
 <div id="engCfg" class="engcfg" style="display:none" role="dialog" aria-modal="true" aria-labelledby="engCfgTitle">
@@ -1745,5 +1808,6 @@
 </div>
 
 <script src="js/engine-mode.js"></script>
+<script type="module" src="js/jj80/ivdj-adapter.mjs"></script>
 </body>
 </html>

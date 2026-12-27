@@ -1,0 +1,32 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {Synth} from '../js/jj80/jj80-dsp.mjs';import {BANK,PARAMS,INIT,INDEX,toIPR,parseIPR,mergeParams} from '../js/jj80/jj80-params.mjs';
+import {beatGrid} from '../js/jj80/beatgrid.mjs';
+import {readFileSync} from 'node:fs';import {createRequire} from 'node:module';
+const SR=48000;
+function rig(arp=1){const s=new Synth(SR),starts=[];const o=s.start.bind(s);s.start=(n,v)=>{starts.push(s.t);o(n,v)};s.msg(['all',BANK[7][1],BANK[7][1]]);s.msg(['set','arp',arp]);s.msg(['set','latch',1]);
+ const run=(sec,cb)=>{const end=s.t+sec*SR;while(s.t<end){cb?.(s.t);s.render(new Float32Array(128),new Float32Array(128))}};return{s,starts,run}}
+const err=(f,bpm,off=0)=>{const st=60/bpm/4*SR,x=(f-off)/st;return Math.abs(x-Math.round(x))*st};
+test('48 Parameter, alle Klänge endlich und hörbar',()=>{assert.equal(PARAMS.length,48);for(const b of BANK){assert.equal(b[1].length,48);const s=new Synth(SR);s.msg(['all',b[1],b[1]]);s.on(57,.9);const L=new Float32Array(SR);s.render(L,new Float32Array(SR));assert(L.every(Number.isFinite),b[0]);assert(Math.max(...L.map(Math.abs))>.01,b[0])}});
+test('Schritte liegen auf dem Deck-Raster, höchstens 16 Samples daneben',()=>{const{s,starts,run}=rig(),off=1234;const beat=f=>(f-off)*128/60/SR;
+ s.msg(['sync',{bpm:128,beat:beat(0),frame:0,playing:true}]);s.msg(['chord',[57,60,64]]);let k=0;run(8,f=>{if(k++%19===0)s.msg(['sync',{bpm:128,beat:beat(f),frame:f,playing:true}])});
+ assert(starts.length>=66&&starts.length<=69,String(starts.length));assert(Math.max(...starts.map(f=>err(f,128,off)))<=16);assert.equal(new Set(starts).size,starts.length)});
+test('Jitter der Positionsmeldung löst keinen Schritt doppelt aus',()=>{const{s,starts,run}=rig();s.msg(['sync',{bpm:125,beat:0,frame:0,playing:true}]);s.msg(['chord',[57]]);let k=0;
+ run(10,f=>{if(k++%19===0)s.msg(['sync',{bpm:125,beat:f*125/60/SR+Math.sin(k)*.008,frame:f,playing:true}])});const g=starts.slice(1).map((f,i)=>f-starts[i]);assert(Math.min(...g)>5760*.8);assert(Math.max(...g)<5760*1.2)});
+test('Pause schweigt, Fortsetzen und Rückwärtssprung rasten ein',()=>{const{s,starts,run}=rig();s.msg(['sync',{bpm:120,beat:0,frame:0,playing:true}]);s.msg(['chord',[57]]);run(2);
+ s.msg(['sync',{bpm:120,beat:4,frame:s.t,playing:false}]);const n=starts.length;run(1);assert.equal(starts.length,n);
+ const t=s.t;s.msg(['sync',{bpm:120,beat:4.1,frame:t,playing:true}]);run(1);assert(starts.length-n>=7);assert(err(starts[n],120,t-.1*.5*SR)<=16);
+ const m=starts.length;s.msg(['sync',{bpm:120,beat:0,frame:s.t,playing:true}]);run(1);assert(starts.length-m>=7)});
+test('SysEx hin und zurück für beide Parts',()=>{for(const part of[0,1]){const b=BANK[3][1].flatMap((v,i)=>[...toIPR(part,i,v,5)]),r=parseIPR(b);assert.equal(r.length,48);assert(r.every(x=>x.part===part&&x.value===BANK[3][1][x.index]))}
+ assert.deepEqual([...toIPR(1,0x18,55)],[0xF0,0x41,0x36,0,0x20,0x20,2,0x18,55,0xF7])});
+test('KI-Werte werden begrenzt, Unbekanntes verworfen',()=>{const{patch,changed}=mergeParams(INIT,{vcf_cutoff:999,vco_sync:9,__proto__x:1,fremd:3,mixer:'kaputt'});assert.equal(patch[INDEX.vcf_cutoff],100);assert.equal(patch[INDEX.vco_sync],2);assert.equal(patch[INDEX.mixer],INIT[INDEX.mixer]);assert.equal(changed,2)});
+
+export function track(bpm,first,sec,sr=44100){const x=new Float32Array(sec*sr);let r=1;const rnd=()=>((r=r*16807%2147483647)/2147483647)*2-1;
+ for(let b=0;;b++){const t=first+b*60/bpm;if(t>=sec)break;for(let i=0,o=Math.round(t*sr);i<sr*.2&&o+i<x.length;i++){const s=i/sr;x[o+i]+=Math.sin(2*Math.PI*(50*s+4*(1-Math.exp(-s*30))))*Math.exp(-s*18)*.8}
+  for(let i=0,o=Math.round((t+30/bpm)*sr);i<sr*.05&&o+i<x.length;i++)x[o+i]+=rnd()*Math.exp(-i/sr*90)*.3}return x}
+test('Beat-Raster: BPM auf 0,01 und erster Beat auf 8 ms trotz grober Schätzung',()=>{for(const[bpm,first,rough]of[[122,.137,122.4],[128,.4,127.7],[138.5,.021,139.5]]){
+ const g=beatGrid(track(bpm,first,120),44100,rough),per=60/bpm;assert(Math.abs(g.bpm-bpm)<.01,`${bpm}: ${g.bpm}`);const e=((g.firstBeatSec-first)%per+1.5*per)%per-per/2;assert(Math.abs(e)<.008,`${bpm}: ${e}`)}});
+test('Beat-Raster: Stille und unbekannte BPM ergeben null',()=>{assert.equal(beatGrid(new Float32Array(44100*10),44100,120),null);assert.equal(beatGrid(track(120,0,10),44100,0),null)});
+test('iVDJ bindet nur eigene Dateien ein, alle sind öffentlich freigegeben',()=>{const {isPublicFile}=createRequire(import.meta.url)('../lib/public-site.js'),html=readFileSync(new URL('../ivdj-supreme.html',import.meta.url),'utf8');
+ assert.match(html,/type="module" src="js\/jj80\/ivdj-adapter\.mjs"/);for(const f of['dsp','engine','panel','params'].map(x=>`jj80-${x}`).concat('beatgrid','ivdj-adapter')){const p=`js/jj80/${f}.mjs`;assert(isPublicFile(p));assert.doesNotMatch(readFileSync(new URL('../'+p,import.meta.url),'utf8'),/https?:\/\/|\beval\(/)}});
+test('iVDJ rechnet Loop, Quantisierung und Zoom-Raster in Track-Zeit',()=>{const h=readFileSync(new URL('../ivdj-supreme.html',import.meta.url),'utf8');
+ for(const f of['playQuantized','setLoop','drawZoom']){const b=h.split(`Deck.prototype.${f} = function`)[1].split('\n  };')[0];assert.match(b,/this\.baseBpm/,f);assert.doesNotMatch(b,/this\.bpm\b/,f)}});
