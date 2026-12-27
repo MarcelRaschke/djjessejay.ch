@@ -48,10 +48,13 @@ class PublicProvenanceTests(unittest.TestCase):
             + b"',t:'MTc5NzU3MzUwMg==',u:'" + b'b' * 32
             + b"',ut:'" + b'_' * 194 + b"'" + CHECK.TAIL + ray + CHECK.END
         )
-        for path in ('', 'index.html', CHECK.FILES[4]):
+        for path in ('', 'index.html', CHECK.FILES[4], CHECK.FILES[6]):
             original = (self.site / (path or 'index.html')).read_bytes()
             anchor = (b'<body>' if path == CHECK.FILES[4]
                       else b'<link rel="canonical"')
+            if path == CHECK.FILES[6]:
+                anchor = (b'<link rel="icon" href="favicon.svg" '
+                          b'type="image/svg+xml">')
             page = original.replace(anchor, CHECK.SEARCH + anchor, 1)
             page = page.replace(b'</body>', script + b'</body>', 1)
             self.assertEqual(len(page) - len(original), 1127)
@@ -63,6 +66,8 @@ class PublicProvenanceTests(unittest.TestCase):
                 page.replace(CHECK.SEARCH, CHECK.SEARCH * 2),
                 page.replace(b'agent:method', b'agent:other'),
                 page.replace(b'</body>', b'<script>x()</script></body>'),
+                page.replace(b'4-DECK BROWSER WORKSTATION', b'Changed title')
+                if path == CHECK.FILES[6] else
                 page.replace(b'DJ Jesse Jay', b'Changed claim'),
             ):
                 self.assertNotEqual(CHECK.edge_payload(path, bad), original)
@@ -87,6 +92,11 @@ class PublicProvenanceTests(unittest.TestCase):
 
     def test_missing_appendix_rejected(self):
         (self.site / CHECK.FILES[4]).unlink()
+        with self.assertRaises(FileNotFoundError):
+            CHECK.check_site(self.site)
+
+    def test_missing_ivdj_rejected(self):
+        (self.site / CHECK.FILES[6]).unlink()
         with self.assertRaises(FileNotFoundError):
             CHECK.check_site(self.site)
 

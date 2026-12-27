@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FILES = (
     'index.html', 'website/archive-status.json', 'website/provenance.json',
     'website/schema.org.jsonld', 'presskit/ARCHIVE_CITATION_APPENDIX.html',
-    'assets/provenance-status.svg',
+    'assets/provenance-status.svg', 'ivdj-supreme.html',
 )
 MARKER = 'website/deploy-provenance.json'
 
@@ -109,9 +109,15 @@ CHALLENGE = re.compile(
 
 def edge_payload(path, data):
     """Remove at most one exact insertion per known HTML anchor."""
-    if path not in ('', 'index.html', FILES[4]):
+    anchors = {
+        '': b'<link rel="canonical"',
+        'index.html': b'<link rel="canonical"',
+        FILES[4]: b'<body>',
+        FILES[6]: b'<link rel="icon" href="favicon.svg" type="image/svg+xml">',
+    }
+    if path not in anchors:
         return data
-    anchor = b'<body>' if path == FILES[4] else b'<link rel="canonical"'
+    anchor = anchors[path]
     data = data.replace(SEARCH + anchor, anchor, 1)
     return CHALLENGE.sub(b'', data, count=1)
 
