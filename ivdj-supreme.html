@@ -195,7 +195,7 @@
     </div>
     <div>
       <label class="k" for="jjRoot">GRUNDTON / AKKORD</label>
-      <select id="jjRoot"></select>
+      <select id="jjRoot" style="max-width:100%"></select>
       <select id="jjChord" aria-label="Akkord"><option value="m7">Moll 7</option><option value="m9">Moll 9</option><option value="maj7">Dur maj7</option><option value="sus4">sus4</option><option value="oct">Nur Grundton</option></select>
     </div>
     <div>
@@ -207,6 +207,7 @@
       <input type="range" id="jjVol" min="0" max="100" value="70">
     </div>
   </div>
+  <div id="jjAi" class="hint" hidden style="margin-top:10px"><span id="jjAiText"></span> <button id="jjAiBtn" hidden></button> <a id="jjAiMore" href="datenschutz.html#ivdj" hidden>Datenschutz</a></div>
   <div id="jjPanel" hidden style="margin-top:10px"></div>
   <p class="hint">Synth nach der Architektur des Roland MKS-80, Klang angenähert, nicht mit Roland verbunden. Läuft durch Master-EQ und Aufnahme. MIDI-Noten auf Kanal 16.</p>
 </section>

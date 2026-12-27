@@ -2,7 +2,7 @@
 const T=x=>.001*Math.pow(10000,x/100), clamp=(x,a,b)=>x<a?a:x>b?b:x, B=16;
 const blep=(p,d)=>p<d?(p/=d,p+p-p*p-1):p>1-d?(p=(p-1)/d,p*p+p+p+1):0;
 export class Synth{
- constructor(sr){this.sr=sr;this.P=[new Float64Array(48),new Float64Array(48)];this.mode=0;this.part=0;this.uni=0;this.arp=0;this.bpm=122;this.latch=0;this.split=60;this.t=0;
+ constructor(sr){this.sr=sr;this.P=[new Float64Array(48),new Float64Array(48)];this.mode=0;this.part=0;this.tune=0;this.uni=0;this.arp=0;this.bpm=122;this.latch=0;this.split=60;this.t=0;
   this.lfo=[0,1].map(()=>({p:0,r:0,v:0}));this.held=[];this.down=new Set();this.offs=[];
   this.clk={t:0,beat:0,run:1,ext:0};this.step=-1;this.last=0;
   this.v=Array.from({length:8},(_,i)=>({i,n:60,ve:1,l:0,g:0,st:0,age:0,e1:0,s1:0,e2:0,s2:0,p1:i*.13%1,p2:i*.29%1,o2:0,f:[0,0,0,0],h:0,G:.1,d:((i*37%11)/10-.5)*5,det:0,pan:.5+((i%2)?1:-1)*(.06+.03*i)}))}
@@ -56,8 +56,8 @@ export class Synth{
    const A1=Math.min(1,a1),D1=Math.min(1,d1),R1=Math.min(1,r1),A2=Math.min(.25,a2),D2=Math.min(.25,d2),R2=Math.min(.1,r2),S1=p[39]/100,S2=p[45]/100;
    const fade=p[1]?clamp((this.t-v.born)/sr/(p[1]/100*4),0,1):1,lf=this.lfo[v.l].v*fade,ev=v.e1*(p[36]?dA:1);
    const pm=lf*Math.pow(p[3]/100,2)*12+ev*Math.pow(p[4]/100,2)*48,kf=p[9]/100,dr=v.d+v.det;
-   const n1=k*(p[10]===2?kf:1)+p[15]-60+pm*(p[14]-1)+dr/100;
-   const r=p[19]===0?-60:p[19]===100?36:p[19]-60,n2=k*(p[10]===0?kf:1)+r+pm*(p[18]-1)+(p[20]-50)/100-dr/130;
+   const n1=k*(p[10]===2?kf:1)+p[15]-60+pm*(p[14]-1)+dr/100+this.tune;
+   const r=p[19]===0?-60:p[19]===100?36:p[19]-60,n2=k*(p[10]===0?kf:1)+r+pm*(p[18]-1)+(p[20]-50)/100-dr/130+this.tune;
    const i1=261.626*Math.pow(2,n1/12)/sr,i2=Math.min(.45,261.626*Math.pow(2,n2/12)/sr);
    const pmod=[clamp(k/36,-1,1),lf*.5+.5,ev][p[7]|0]*(p[8]?1:-1),pw=clamp(.5+p[5]/100*.45+pmod*p[6]/100*.45,.04,.96);
    const xm=clamp(p[11]/100+ev*p[12]/100*(p[13]?1:-1),-1,1),X=xm*Math.abs(xm)*5;
