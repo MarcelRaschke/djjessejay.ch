@@ -69,8 +69,12 @@ def check_site(site, write=False, bdsn_commit=None, bdsn_source=None):
         if actual != bdsn_commit:
             raise ValueError('BDSN checkout commit mismatch')
         html = (site / BDSN_FILES[0]).read_bytes()
-        original = (bdsn_source / 'public/index.html').read_bytes()
-        if not html or html != original:
+        original = subprocess.check_output(
+            ['git', '-C', str(bdsn_source), 'show',
+             bdsn_commit + ':public/index.html'],
+        )
+        worktree = (bdsn_source / 'public/index.html').read_bytes()
+        if not html or html != original or worktree != original:
             raise ValueError('BDSN staged/source drift')
         version = (site / BDSN_FILES[1]).read_bytes()
         if version != (bdsn_commit + '\n').encode():

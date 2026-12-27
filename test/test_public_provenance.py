@@ -136,6 +136,9 @@ class PublicProvenanceTests(unittest.TestCase):
             (self.site / CHECK.BDSN_FILES[0]).write_text('tampered')
             with self.assertRaisesRegex(ValueError, 'staged/source drift'):
                 CHECK.check_site(self.site, True, commit, source)
+            (source / 'public/index.html').write_text('tampered')
+            with self.assertRaisesRegex(ValueError, 'staged/source drift'):
+                CHECK.check_site(self.site, True, commit, source)
 
     def test_altered_badge_rejected(self):
         (self.site / CHECK.FILES[5]).write_text('COMPLETE')

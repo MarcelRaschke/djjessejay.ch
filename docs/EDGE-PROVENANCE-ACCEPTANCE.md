@@ -149,8 +149,8 @@ original evidence (do not fabricate a replacement).
 
 For production builds the `bdsn-live` release must resolve to a complete
 commit (or the explicitly queued release SHA). The staging check verifies
-the actual Blue-Dimension- checkout HEAD, compares its `public/index.html`
-byte-for-byte with the staged `BDSN/index.html`, and requires the exact
+the actual Blue-Dimension- checkout HEAD, compares the committed blob and
+working tree `public/index.html` byte-for-byte with the staged `BDSN/index.html`, and requires the exact
 `<release SHA>\n` version marker. The manifest includes both BDSN files
 and a separate `bdsnRelease` field. The artifact readback and signed
 policy bind the release, marker SHA-256, HTML digest and permitted insertion
