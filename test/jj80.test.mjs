@@ -83,3 +83,44 @@ test('Pitch change samples position before setting rate; phase button separate f
  assert.match(pitch,/if \(started\)/);
  assert.match(h,/d\.alignPhase\(masterDeck\(d\)\)/);
 });
+
+test('Phase diagnostics reject absent, reversed, frozen and mis-scaled audio clocks', () => {
+ const d = {errorMs: 0,bpmDelta: 0};
+ const run = times => {
+   const m = phaseMonitor({master: 1,follower: 2,started: 0,durationMs: 4000});
+   times.forEach((t,i) => m.sample(i*1000,d,t));
+   return m.report();
+ };
+ assert.equal(run([10,11,12,13,14]).complete,true);
+ for (const times of [[0,1,NaN,3,4],[0,1,.5,3,4],[0,1,1,3,4],
+                      [0,2,4,6,8],[0,1,4.5,3,4],[0,0,0,0,0],[-1,1,2,3,4]]) {
+   const r=run(times); assert.equal(r.complete,false,JSON.stringify(times)); assert(r.invalidAudioClock>0);
+ }
+});
+test('Phase diagnostics reject invalid wall time and explicit visibility interruption', () => {
+ const d={errorMs: 0,bpmDelta: 0};
+ for (const time of [NaN,-1,0]) {
+   const m=phaseMonitor({master:1,follower:2,started:0,durationMs:4000});
+   m.sample(0,d,0); assert.equal(m.sample(time,d,0),false);
+   assert.equal(m.report().complete,false); assert.equal(m.report().invalidWallClock,1);
+ }
+ const m=phaseMonitor({master:1,follower:2,started:0,durationMs:4000});
+ m.sample(0,d,0);m.sample(1000,d,1);m.stop('tab-hidden');
+ assert.equal(m.report().complete,false); assert.equal(m.report().interrupted,true);
+ assert.equal(m.sample(4000,d,4),false);
+});
+test('Phase diagnostics do not accept a delayed initial sample or silent short clock', () => {
+ const d={errorMs:0,bpmDelta:0};
+ const m=phaseMonitor({master:1,follower:2,started:0,durationMs:4000});
+ for (let i=1;i<=4;i++)m.sample(i*1000,d,i);
+ assert.equal(m.report().complete,false);
+ const short=phaseMonitor({master:1,follower:2,started:0,durationMs:500});
+ short.sample(0,d,0);short.sample(500,d,0);
+ assert.equal(short.report().complete,false);
+});
+test('Live browser stops the measurement on visibility or non-running audio context', () => {
+ const html=readFileSync(new URL('../ivdj-supreme.html',import.meta.url),'utf8');
+ assert.match(html,/document\.hidden \|\| ctx\.state !== 'running'\) \{ stopDiag\('browser-clock-interrupted'\)/);
+ assert.match(html,/visibilitychange', function \(\) \{ if \(document\.hidden\) \{ stopDiag\('tab-hidden'\)/);
+ assert.match(html,/diagReport\.clockValidation !== 'monotonic-audio-wall\/1'/);
+});
