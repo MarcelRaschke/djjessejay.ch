@@ -20,7 +20,7 @@
   var IDLE_GAIN = 0.55;
   var FFT_SIZE = 2048;
   var COLORS = { bg: '1,6,17', cyan: [0, 217, 255], blue: [8, 124, 255], gold: [255, 212, 0] };
-  // J•Ր-Emblem als Vektorpfade, identisch mit assets/j-main-seal.svg (viewBox 90 0 820 420).
+  // J•Ր-Emblem als Vektorpfade, identisch mit assets/JՐ-main.svg (viewBox 90 0 820 420).
   var SEAL_PATHS = [
     'M90 250h105v55c0 31 17 46 47 46 31 0 47-17 47-49V55h105v251c0 72-48 114-150 114-99 0-154-42-154-125v-45z',
     'M910 170L805 170L805 115C805 84 788 69 758 69C727 69 711 86 711 118L711 365L606 365L606 114C606 42 654 0 756 0C855 0 910 42 910 125L910 170Z'
