@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.1.0",
-  "generatedAt": "2026-12-22",
+  "generatedAt": "2026-12-29",
   "startYear": 1997,
   "method": "Aggregation von archive/sets/*.json und archive/lora/ausgaben-snapshot.json. Keine neue Aussage ueber Sets, Tracklists oder Sendungen; reine Zaehlung.",
   "registryCount": 73,
@@ -582,18 +582,18 @@
   },
   "byCrosscheckYear": {
     "2026": {
-      "checked": 51,
-      "documented": 45,
+      "checked": 52,
+      "documented": 46,
       "notFound": 6,
       "withRecording": 1,
-      "withoutRecording": 44
+      "withoutRecording": 45
     }
   },
   "crosscheckRange": {
     "from": "2026-01-02",
-    "to": "2026-12-18"
+    "to": "2026-12-29"
   },
-  "crosscheckObservedAt": "2026-12-22T16:20:20Z",
+  "crosscheckObservedAt": "2026-12-29T12:14:35Z",
   "crosscheckNote": "withRecording means a documented programme entry matched to a registry set by date, not verified broadcast or station audio. withoutRecording means no registry match, not proof of missing audio. notFound is URL HTTP 404, not proof of no broadcast.",
   "historicalGap": {
     "from": 1997,

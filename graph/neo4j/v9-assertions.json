@@ -4,8 +4,8 @@
   "derivedFrom": "website/provenance.json",
   "baselineCommit": "420614ddd6b79896a35196026f96620b1c906caa",
   "notIndependentEvidence": true,
-  "nodeCount": 35,
-  "edgeCount": 39,
+  "nodeCount": 36,
+  "edgeCount": 40,
   "nodes": [
     {
       "id": "repo:index.html",
@@ -334,6 +334,20 @@
         "sourceClass": "P1",
         "resolution": "resolved",
         "reviewedAt": "2026-12-18",
+        "contentVerification": "station_listing",
+        "note": "Station programme entry, not proof of transmission or recording identity.",
+        "archiveReceipts": []
+      }
+    },
+    {
+      "id": "lora:2026-12-25",
+      "label": "Source",
+      "properties": {
+        "id": "lora:2026-12-25",
+        "url": "https://www.lora.ch/radio/ausgaben/blue-dimension-2026-12-25",
+        "sourceClass": "P1",
+        "resolution": "resolved",
+        "reviewedAt": "2026-12-29",
         "contentVerification": "station_listing",
         "note": "Station programme entry, not proof of transmission or recording identity.",
         "archiveReceipts": []
@@ -754,19 +768,20 @@
         "id": "claim:current-radio-schedule",
         "subject": "show:blue-dimension",
         "predicate": "HAS_PROGRAMME_LISTINGS",
-        "value": "Blue Dimension: two six-hour listings, nights of 10/11 and 17/18 December 2026",
+        "value": "Blue Dimension: three six-hour listings, nights of 10/11, 17/18 and 24/25 December 2026",
         "valid_time": {
           "start": "2026-12-10",
-          "end": "2026-12-18",
+          "end": "2026-12-25",
           "precision": "day"
         },
-        "observed_time": "2026-12-18",
+        "observed_time": "2026-12-29",
         "confidence": 0.9,
         "status": "supported",
         "sourceClass": "P1",
         "sources": [
           "lora:2026-12-11",
-          "lora:2026-12-18"
+          "lora:2026-12-18",
+          "lora:2026-12-25"
         ],
         "review_state": "human_review_required",
         "assessmentHistory": [
@@ -802,11 +817,73 @@
               "method": "source-reference normalization; historical observed_time preserved",
               "independentlyArchived": false
             }
+          },
+          {
+            "id": "claim:current-radio-schedule",
+            "subject": "show:blue-dimension",
+            "predicate": "HAS_PROGRAMME_LISTINGS",
+            "value": "Blue Dimension: two six-hour listings, nights of 10/11 and 17/18 December 2026",
+            "valid_time": {
+              "start": "2026-12-10",
+              "end": "2026-12-18",
+              "precision": "day"
+            },
+            "observed_time": "2026-12-18",
+            "confidence": 0.9,
+            "status": "supported",
+            "sourceClass": "P1",
+            "sources": [
+              "lora:2026-12-11",
+              "lora:2026-12-18"
+            ],
+            "review_state": "human_review_required",
+            "assessmentHistory": [
+              {
+                "recordedIn": "https://github.com/MarcelRaschke/djjessejay.ch/blob/420614ddd6b79896a35196026f96620b1c906caa/website/provenance.json",
+                "status": "unreviewed",
+                "sourceClass": "P8",
+                "confidence": 0,
+                "review_state": "human_review_required",
+                "observed_time": "2026-08-23"
+              },
+              {
+                "id": "claim:current-radio-schedule",
+                "subject": "show:blue-dimension",
+                "predicate": "HAS_CURRENT_PUBLIC_SCHEDULE",
+                "value": null,
+                "valid_time": {
+                  "start": "2026-08-09",
+                  "end": null,
+                  "precision": "day"
+                },
+                "observed_time": "2026-08-23",
+                "confidence": 0,
+                "status": "unreviewed",
+                "sourceClass": "P8",
+                "sources": [
+                  "radio-lora:blue-dimension-url-404-2026-08-09"
+                ],
+                "review_state": "human_review_required",
+                "sourceResolution": "partial",
+                "lastAssessment": {
+                  "date": "2026-11-05",
+                  "method": "source-reference normalization; historical observed_time preserved",
+                  "independentlyArchived": false
+                }
+              }
+            ],
+            "sourceResolution": "resolved",
+            "lastAssessment": {
+              "date": "2026-12-18",
+              "method": "Station listing context only",
+              "independentlyArchived": false
+            },
+            "recordedIn": "https://github.com/MarcelRaschke/djjessejay.ch/blob/3b5ecab33a683cae5e73018963e1b4f65091e2a7/website/provenance.json"
           }
         ],
         "sourceResolution": "resolved",
         "lastAssessment": {
-          "date": "2026-12-18",
+          "date": "2026-12-29",
           "method": "Station listing context only",
           "independentlyArchived": false
         }
@@ -1245,6 +1322,11 @@
     {
       "from": "claim:current-radio-schedule",
       "to": "lora:2026-12-18",
+      "type": "CITES"
+    },
+    {
+      "from": "claim:current-radio-schedule",
+      "to": "lora:2026-12-25",
       "type": "CITES"
     },
     {

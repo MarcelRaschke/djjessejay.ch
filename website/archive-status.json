@@ -144,7 +144,8 @@
       "review_state": "human_review_required",
       "sources": [
         "lora:2026-12-11",
-        "lora:2026-12-18"
+        "lora:2026-12-18",
+        "lora:2026-12-25"
       ],
       "sourceResolution": "resolved",
       "archiveStatus": "MISSING"
