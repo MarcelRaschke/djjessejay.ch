@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Erzeugt die Web-Varianten der Motive aus img/source/ nach assets/img/.
 
-  python3 scripts/build-images.py        (benötigt Pillow >= 11.3 mit AVIF und WebP)
+  python3 scripts/build-images.py
+  (benötigt Pillow >= 11.3 mit AVIF und WebP)
 
-Die Originale bleiben unverändert (inkl. C2PA-Daten) in img/source/, ausserhalb
-des öffentlichen Bereichs. Die Varianten tragen die IPTC-Angabe DigitalSourceType,
-weil das Umrechnen die C2PA-Signatur nicht übernehmen kann.
+Die Originale bleiben unverändert (inkl. C2PA-Daten) in img/source/,
+ausserhalb des öffentlichen Bereichs. Die Varianten tragen die IPTC-Angabe
+DigitalSourceType, weil das Umrechnen die C2PA-Signatur nicht übernimmt.
 """
 import hashlib
 import json
@@ -17,18 +18,27 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "img" / "source"
 OUT = ROOT / "assets" / "img"
 
+IPTC_NS = "http://iptc.org/std/Iptc4xmpExt/2008-02-29/"
+SOURCE_TYPE = (
+    "http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia"
+)
 XMP = (
     '<x:xmpmeta xmlns:x="adobe:ns:meta/">'
     '<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">'
-    '<rdf:Description rdf:about="" xmlns:Iptc4xmpExt="http://iptc.org/std/Iptc4xmpExt/2008-02-29/" '
-    'Iptc4xmpExt:DigitalSourceType="http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia"/>'
+    f'<rdf:Description rdf:about="" xmlns:Iptc4xmpExt="{IPTC_NS}" '
+    f'Iptc4xmpExt:DigitalSourceType="{SOURCE_TYPE}"/>'
     "</rdf:RDF></x:xmpmeta>"
 ).encode()
 
 FORMATS = {
     "avif": {"quality": 62, "subsampling": "4:4:4"},
     "webp": {"quality": 84, "method": 6},
-    "jpg": {"quality": 86, "optimize": True, "progressive": True, "subsampling": 0},
+    "jpg": {
+        "quality": 86,
+        "optimize": True,
+        "progressive": True,
+        "subsampling": 0,
+    },
 }
 
 # name -> (Quelle, Zuschnitt (links, oben, rechts, unten) oder None, Breiten)
@@ -62,12 +72,14 @@ def main():
             for fmt in FORMATS:
                 save(scaled, OUT / f"{name}-{width}.{fmt}", fmt)
 
-    # Social-Preview 1200x630: mittig auf 1.905:1 beschneiden, Schriftzug bleibt ganz.
+    # Social-Preview 1200x630: mittig auf 1.905:1 beschneiden,
+    # der Schriftzug bleibt ganz.
     hero = Image.open(SRC / "hero-chrome.jpg").convert("RGB")
     crop_width = round(hero.height * 1200 / 630)
     left = (hero.width - crop_width) // 2
     social = hero.crop((left, 0, left + crop_width, hero.height))
-    save(social.resize((1200, 630), Image.Resampling.LANCZOS), OUT / "social-1200x630.jpg", "jpg")
+    social = social.resize((1200, 630), Image.Resampling.LANCZOS)
+    save(social, OUT / "social-1200x630.jpg", "jpg")
 
     manifest = {
         "digitalSourceType": "trainedAlgorithmicMedia",
@@ -79,9 +91,13 @@ def main():
             }
             for path in sorted(SRC.iterdir())
         ],
-        "note": "hero-chrome.jpg wurde ohne C2PA-Daten geliefert und ist vorsorglich als KI-generiert gekennzeichnet.",
+        "note": (
+            "hero-chrome.jpg wurde ohne C2PA-Daten geliefert und ist "
+            "vorsorglich als KI-generiert gekennzeichnet."
+        ),
     }
-    (OUT / "provenance.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
+    text = json.dumps(manifest, indent=2, ensure_ascii=False)
+    (OUT / "provenance.json").write_text(text + "\n")
 
 
 if __name__ == "__main__":
