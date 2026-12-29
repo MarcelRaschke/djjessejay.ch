@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Added
+- Startseite: neue KI-generierte Motive (Hero mit Mobil-Zuschnitt, Sektionen Musik und Signal, Zürich in einer Nachtfassung) als responsive AVIF/WebP/JPEG mit sichtbarer Kennzeichnung, Social-Preview 1200×630, Build über `scripts/build-images.py`. Das bisherige Hero-Porträt entfällt.
 - JJ-80: Klangwünsche als Text, lokal per Regelwerk oder nach Einwilligung über Claude (`POST /api/jj80/design`, aus ohne `JJ80_AI_ENABLED=1`), mit „Zurück“. Grundton aus der geschätzten Tonart des Tracks, Stimmung folgt dem Pitch. Datenschutz und KI-Transparenz ergänzt, Betrieb in `docs/JJ80.md`.
 - `visuals/signalkonsole/`: Signalkonsole (Blue-Dimension-Arbeitsanzeige mit datiertem Projektstand vom 20.12.2026, Simulationen, lokalem JSON-Import und Collectibles) als statische Seite mit externem CSS/JS und lokal gehosteten Bildern. Der Live-Abgleich der Vorlage (`/api/activity`) ist nicht übernommen.
 - Archiv-Abdeckung auf Blue Dimension: synchronisierte Jahreszahlen, offene Datums-/Quelllücken, separate Rechteprüfung und neue offene Set-Zuordnungen im wöchentlichen LoRa-Bericht (#359).
