@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 import { createWakeLockGuard, WAKE_STATES } from '../js/jj80/wake-lock.mjs';
 
 // Attrappe für WakeLockSentinel: EventTarget mit release() und Freigabe durch das System.
@@ -178,4 +179,75 @@ test('Anbindung in ivdj-supreme.html: Modul, Start, Stopp, Sichtbarkeit und Stat
 test('Wake-Lock-Modul enthält keine Netzwerkaufrufe', () => {
   const src = readFileSync(new URL('../js/jj80/wake-lock.mjs', import.meta.url), 'utf8');
   assert.doesNotMatch(src, /https?:\/\/|\bfetch\(|\beval\(/);
+});
+
+// Führt die echten Diagnose-Handler aus. Nur der dynamische Import und die
+// Browser-/Audio-APIs werden kontrolliert, damit die Laderace reproduzierbar ist.
+function delayedPageImport() {
+  const html = readFileSync(new URL('../ivdj-supreme.html', import.meta.url), 'utf8');
+  const start = html.indexOf('  var diag = null,');
+  const end = html.indexOf('  // Playhead / time refresh.', start);
+  assert.ok(start >= 0 && end > start);
+  const src = html.slice(start, end);
+  const importExpr = "import('./js/jj80/wake-lock.mjs')";
+  assert.ok(src.includes(importExpr));
+  const pending = deferred();
+  const { nav, calls, sentinels, doc } = setup();
+  const elements = new Map();
+  function element(id) {
+    if (!elements.has(id)) {
+      elements.set(id, Object.assign(new EventTarget(), { textContent: '',
+        value: id === 'diagMaster' ? '1' : id === 'diagFollower' ? '2' : '' }));
+    }
+    return elements.get(id);
+  }
+  const report = { master: 1, follower: 2, elapsedMs: 0, validSamples: 1,
+    samples: 1, phaseP95Ms: null, gapCount: 0 };
+  runInNewContext(src.replace(importExpr, 'loadWakeLock()'), {
+    $: element,
+    loadWakeLock: () => pending.promise,
+    navigator: nav,
+    window: Object.assign(new EventTarget(), { isSecureContext: true }),
+    document: Object.assign(new EventTarget(), doc),
+    localStorage: { getItem: () => null, setItem() {} },
+    performance: { now: () => 0 },
+    ctx: Object.assign(new EventTarget(), { state: 'running', currentTime: 0 }),
+    decks: [{ snapshot: () => ({}) }, { snapshot: () => ({}) }],
+    phaseTools: { phaseDifference: () => ({}), phaseMonitor: () => ({
+      sample: () => true, report: () => report, stop() {},
+    }) },
+    setInterval: () => 1,
+    clearInterval() {},
+  });
+  return {
+    calls, sentinels,
+    status: () => element('diagWake').textContent,
+    start: () => element('diagStart').dispatchEvent(new Event('click')),
+    stop: () => element('diagStop').dispatchEvent(new Event('click')),
+    finishImport: async () => {
+      pending.resolve({ createWakeLockGuard });
+      await new Promise(setImmediate);
+    },
+  };
+}
+
+test('bereits laufende Messung aktiviert Wake-Lock nach verzögertem Import', async () => {
+  const page = delayedPageImport();
+  page.start();
+  assert.match(page.status(), /noch geladen/);
+  assert.deepEqual(page.calls, []);
+  await page.finishImport();
+  assert.deepEqual(page.calls, ['screen']);
+  assert.match(page.status(), /Wake-Lock aktiv/);
+  page.stop();
+  assert.equal(page.sentinels[0].releaseCalls, 1);
+});
+
+test('vor Importende gestoppte Messung fordert keine verspätete Sperre an', async () => {
+  const page = delayedPageImport();
+  page.start();
+  page.stop();
+  await page.finishImport();
+  assert.deepEqual(page.calls, []);
+  assert.match(page.status(), /Wake-Lock bereit/);
 });

@@ -1854,6 +1854,8 @@
       doc: document,
       onStatus: function (s) { setWakeStatus(s.text); }
     });
+    // Die Messung kann schon laufen, bevor der dynamische Import fertig ist.
+    if (diag) { return wakeGuard.start(); }
     wakeGuard.probe();
   }).catch(function () {
     setWakeStatus('Wake-Lock-Modul nicht geladen. Bildschirm während der Messung manuell wach halten.');
