@@ -26,7 +26,7 @@ oder pro Datei:
 - Cyan/Blau reserviert für das 97.5-MHz-Signal, Radiowellen und audiovisuelle Energie.
 - Verwendung als Main Seal / Signal-Emblem.
 - Transformationskette: 97.5 MHz → Signal → J•Ր → Awakening → Blue Dimension → Transmission.
-- Vektor-Source-of-Truth der Markengeometrie: assets/j-main-seal.svg (zweite Glyphe = erstes J um 180 Grad um den Pivot-Punkt gedreht); U+0550 ist die textuelle Approximation der gedrehten J-Geometrie.
+- Vektor-Source-of-Truth der Markengeometrie: assets/JՐ-main.svg (zweite Glyphe = erstes J um 180 Grad um den Pivot-Punkt gedreht); U+0550 ist die textuelle Approximation der gedrehten J-Geometrie.
 
 ## vu-2026-12-jՐ-emblem-seal.png
 
@@ -34,7 +34,7 @@ oder pro Datei:
 - Variante 05 der Logo-Exploration (20 Varianten, Auswahl als Main Seal am 09.12.2026):
   goldenes J•Ր-Monogramm, cyan-blauer leuchtender Ring, weisse Vinyl-Linien.
 - Einsatz: Signal-Sektion (index.html), Presskit, Social-Teaser. Auf der Website gilt
-  weiterhin assets/j-main-seal.svg als Vektor-Referenz.
+  weiterhin assets/JՐ-main.svg als Vektor-Referenz.
 
 ## Palette-Mapping (Exploration-Sheet → Site-Tokens)
 
