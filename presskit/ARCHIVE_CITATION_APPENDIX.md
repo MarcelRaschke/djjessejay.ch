@@ -1,6 +1,6 @@
 # v9 evidence appendix — NOT READY
 
-Assessment 2026-12-18. Artist confirmations are self-reports, not independent review. P1: station listings; P3: event database; P5: artist publications; P6: repository statements; P8: unresolved references. Four P0 captures document programme listings only.
+Historical claim assessment: 2026-12-18; source observations dated 2026-12-22 are later additions. Editorial correction: 2026-12-29, based on the repository records; this is not a new source capture or human review. Artist confirmations are self-reports, not independent review. Under the ledger policy P0 is independently archived third-party evidence; P1 institutional primary sources; P3 established event databases; P5 first-party external publications; P6 versioned first-party repository evidence; P8 search snippets or unverified claims. The four P0 receipts archive P1 station programme listings only.
 
 [Archive status](../website/archive-status.json) · [Ledger](../website/provenance.json)
 
@@ -21,7 +21,7 @@ Assessment 2026-12-18. Artist confirmations are self-reports, not independent re
 | claim:schlaflos-live-recording-2018 | supported / P5 | [source:schlaflos-live-recording-2018](https://soundcloud.com/jessejay/jesse-jay-im-club-schlaflos-16112018-mp3) | human review required; archive MISSING |
 | claim:blue-dimension-space-night-2026 | supported / P5 | [source:blue-dimension-space-night-2026](https://soundcloud.com/jessejay/blue-dimension-space-night-26); [lora:2026-03-27](https://www.lora.ch/radio/ausgaben/blue-dimension-2026-03-27) | human review required; archive MISSING |
 
-Historical programme listings do not establish a continuous schedule, presenter, recording identity or actual transmission. December listings: nights of 10/11 and 17/18 December 2026. Resident Advisor supports only the 2016 event association.
+The legacy ID claim:current-radio-schedule refers only to two historical programme listings for the nights of 10/11 and 17/18 December 2026, as specified by the ledger predicate and value; it does not establish a current or continuous schedule. Listings do not prove presenter, recording identity or actual transmission. Resident Advisor documents the 2016 event listing; the event description is not proof that the event or broadcast occurred. Archive MISSING in this historical inventory means no receipt is recorded for the claim's sources, not proof that no capture exists anywhere.
 
 [lora:gsn 2025-01-24T16:34:00Z](https://web.archive.org/web/20250124163400id_/https://www.lora.ch/radio/sendungen/galaxy-space-night) — raw SHA-256: dda9d299136fb895d4c720aa1c7e88941eb101b105ee36d6b2ee5093c05615dd
 
@@ -37,9 +37,9 @@ repo:CLAUDE.md: Versioned first-party repository statement; not independent corr
 
 soundcloud:jessejay: Artist-controlled profile; fetch restricted during this review. No current verification or archive receipt.
 
-soundcloud:blue-dimension-2026: Artist-controlled track page, HTTP 200 on 2026-12-22; RSS item tracks/2293448324 (published 2026-03-30, 05:52:44). Title dates the set to 2026-03-26; station lists the Ausgabe on 2026-03-27. Class P8 to P5 with a resolvable URL; human review required.
+soundcloud:blue-dimension-2026: Artist-controlled track page, HTTP 200 recorded on 2026-12-22; RSS item tracks/2293448324, publication date 2026-03-30, duration 05:52:44. The time is duration, not publication time. The track title dates the set to 2026-03-26; the station lists the Ausgabe on 2026-03-27. The current source class is P5; the ledger records an earlier change from P8. A resolvable URL is not independent corroboration; human review required.
 
-soundcloud:galaxy-space-night: Artist-controlled GSN publication, HTTP 200 on 2026-12-22; RSS item tracks/1954118127 (published 2024-11-09, 05:58:05). Does not establish a start year or cadence. Class P8 to P5 with a resolvable URL; human review required.
+soundcloud:galaxy-space-night: Artist-controlled GSN publication, HTTP 200 recorded on 2026-12-22; RSS item tracks/1954118127, publication date 2024-11-09, duration 05:58:05. The time is duration, not publication time. It does not establish a start year or cadence. The current source class is P5; the ledger records an earlier change from P8. Human review required.
 
 residentadvisor:event-896816: Retrieved page lists DJ Jesse Jay (GSN ZH) for 2016-11-05 at Kapitel Bollwerk, Bern. No independent archive capture verified.
 
@@ -59,7 +59,7 @@ source:blue-dimension-playlist-2025: Playlist: 6 tracks; release_date 2025-08-22
 
 source:schlaflos-live-recording-2018: Title and description date the set to 2018-11-16; event not independently verified. SoundCloud created_at: 2018-11-18T17:44:41Z
 
-source:blue-dimension-space-night-2026: Title dates the set to 2026-03-26; LoRa listing does not authenticate audio. SoundCloud created_at: 2026-03-30T17:04:31Z
+source:blue-dimension-space-night-2026: Same track URL as soundcloud:blue-dimension-2026; both source IDs are retained for traceability, not independent corroboration. Title dates the set to 2026-03-26; the LoRa listing does not authenticate audio. The ledger records SoundCloud created_at as 2026-03-30T17:04:31Z; the separate RSS observation reports a publication date and duration, not a publication time.
 
 lora:gsn: Archived programme listing only; no individual host or start year established.
 
