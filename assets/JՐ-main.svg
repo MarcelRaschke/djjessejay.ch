@@ -1,5 +1,7 @@
 <!--
   J•Ր MAIN SEAL — authoritative outline of the DJ Jesse Jay wordmark.
+  File name: assets/JՐ-main.svg (previously assets/j-main-seal.svg). In URLs and
+  CSS, write the name percent-encoded as J%D5%90-main.svg.
 
   This file is the single source of truth for the mark's geometry. Every glyph
   is a vector path; the file carries no <text>, no font-family and therefore no
@@ -19,6 +21,12 @@
   the dot the mark's pivot. Derive it as (x, y) -> (1000 - x, 420 - y); do not
   redraw it by hand and do not substitute a horizontal mirror, which is a
   different shape.
+
+  Raster reference: the PNG master of the emblem (760 x 319 px, SHA-256
+  0abbd083624185801ebe13475ebeead0bd038ebd8c9646a53984e1708a18c7ec) is this
+  canvas rendered at scale 0.76 with no offset (fit: scale 0.75987, offset
+  -0.008 / -0.043 px, mean coverage error 0.0007). This file stays the source;
+  the PNG is derived from it and is cut 0.1 px short at the bottom edge.
 
   Do not re-letter the mark with live text either. It has been written as
   "J<bullet>U+0550" (Armenian capital reh) because that letter approximates the
