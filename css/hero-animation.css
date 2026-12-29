@@ -107,7 +107,7 @@ body::after { content:"97.5 MHz  •  BLUE DIMENSION  •  ZÜRICH  •  EST. 19
   width:clamp(74px,10vw,118px);
   height:clamp(32px,5vw,52px);
   transform:translateX(-50%);
-  background:url("../assets/j-main-seal.svg") center/contain no-repeat;
+  background:url("../assets/J%D5%90-main.svg") center/contain no-repeat;
   filter:drop-shadow(0 0 12px rgba(246,196,83,.26));
   opacity:.98;
 }
@@ -200,7 +200,7 @@ footer::before {
   width:78px;
   height:34px;
   margin:0 auto 1.2rem;
-  background:url("../assets/j-main-seal.svg") center/contain no-repeat;
+  background:url("../assets/J%D5%90-main.svg") center/contain no-repeat;
   filter:drop-shadow(0 0 10px rgba(246,196,83,.22));
 }
 @media (max-width:768px) {
