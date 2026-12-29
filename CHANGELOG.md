@@ -32,6 +32,7 @@ All notable changes to this project will be documented in this file.
 - Record four historical LoRa captures, artist statements and SoundCloud metadata. Check raw Pages origin before validating narrowly scoped Cloudflare HTML transformations.
 
 ### Changed
+- Worker `wdjjj`: Die alte Adresse `/assets/j-main-seal.svg` antwortet mit 301 auf `/assets/J%D5%90-main.svg` (umbenannt in #385), direkt an der Edge, ohne Cache- oder Origin-Zugriff, mit den Sicherheitsheadern des Workers. Weitere Umbenennungen kommen in die Tabelle `PERMANENT_REDIRECTS`; Tests in `test/wdjjj-redirects.test.mjs`.
 - `blue-dimension.html`: dokumentierter Archiv-Block mit Links zu veröffentlichten Aufzeichnungen und zu den belegten LoRa-Ausgaben; die bisherigen Beispielzeilen der Visual-Matrix sind als Referenzdaten gekennzeichnet, der Block nennt nur Programm-Nachweise und keine Aussagen zu Tracklist, Audioinhalt oder künftigem Sendeplan.
 - Startseite: Header zeigt die Chrome-Wortmarke `assets/dj-jesse-jay-wordmark.webp` (transparenter Hintergrund, 300 × 90 px) statt Emblem-Siegel und Textmarke; „BLUE DIMENSION // 97.5“ bleibt als abgetrennte Zeile erhalten und wird unter 560 px Breite ausgeblendet.
 - Bot-Schutz des Kontaktformulars von Google reCAPTCHA v3 auf Cloudflare Turnstile umgestellt (`lib/turnstile.js`, `TURNSTILE_SECRET_KEY`, Repository-Variable `TURNSTILE_SITE_KEY`). Prüfung fail closed inklusive Hostname und Action; keine Google-Cookies mehr.
