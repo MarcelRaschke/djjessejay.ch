@@ -5,7 +5,7 @@ const path = process.argv[2] || 'index.html';
 let html = fs.readFileSync(path, 'utf8');
 const description = 'DJ Jesse Jay — Zürich electronic DJ since 1997, vinyl-rooted and connected with Radio LoRa through Galaxy Space Night and Blue Dimension.';
 const title = 'DJ Jesse Jay — Zürich electronic DJ since 1997';
-const image = 'https://djjessejay.ch/DJ-Jesse-Jay.jpg';
+const image = 'https://djjessejay.ch/assets/img/social-1200x630.jpg';
 const canonical = 'https://djjessejay.ch/';
 
 function replace(re, value) {
