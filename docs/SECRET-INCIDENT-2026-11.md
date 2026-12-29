@@ -231,8 +231,12 @@ Commit-Autoren im Fenster sind `MarcelRaschke`, `dependabot[bot]`, `github-actio
 1. `SECRETS_AUDIT_TOKEN` als fine-grained PAT anlegen (Secrets R, Environments R, Metadata R) und als
    Actions-Secret setzen. Ohne ihn bleibt jedes Rotationsalter unbekannt. Der Workflow schlägt bis dahin
    fehl statt still zu bestehen — das ist beabsichtigt (siehe Änderung an `secret-management.yml`).
+   Prüfung: `gh workflow run secret-management.yml`. Im Lauf muss `HAS_AUDIT_TOKEN: true` stehen, und der Schritt
+   „SECRETS_AUDIT_TOKEN fehlt" darf nicht mehr erscheinen. Das Ergebnis gehört in das Tracking-Issue `secrets-audit`.
 2. `CF_CACHE_PURGE_TOKEN` und `vars.CLOUDFLARE_ZONE_ID` prüfen: der Cache-Purge wird bei jedem Deploy
-   übersprungen.
+   übersprungen. Beide müssen gesetzt sein, sonst bleibt `HAS_CF_PURGE` false. Prüfung: `gh variable list` zeigt
+   die Zone-ID, `gh secret list` zeigt die Namen. Nach dem Setzen `static.yml` starten und `HAS_CF_PURGE: true` im
+   Lauf prüfen. Erst dann gilt der Token-Status als belegt.
 3. Inventar für die neun übrigen Repositories anlegen oder die betroffenen Secrets löschen — beides ist besser
    als der jetzige Zustand.
 4. Secret Scanning mit Push-Protection für die neun öffentlichen Repositories aktivieren. Der Status war über

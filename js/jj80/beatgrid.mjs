@@ -61,19 +61,41 @@ export function phaseMonitor({ master, follower, started, durationMs = 1800000 }
   const errors = [];
   let last = started, elapsed = 0, missing = 0, gaps = 0, maxGapMs = 0;
   let samples = 0, bpmDeltaMax = 0, audioStart = null, audioEnd = null;
-  let ended = false, finished = false;
+  let ended = false, finished = false, interrupted = false;
+  let invalidAudioClock = 0, invalidWallClock = 0, audioWallStart = null;
+  let maxAudioDriftMs = 0;
+  // Tight enough for short diagnostic fixtures; cap at the original 2 s
+  // tolerance for the 30-minute browser measurement (not hardware latency).
+  const clockToleranceMs = Math.min(2000, durationMs * 0.05);
   return {
     sample(now, difference, audioTime) {
-      if (ended || !Number.isFinite(now) || now < last) return false;
+      if (ended) return false;
+      if (!Number.isFinite(now) || now < last || (samples > 0 && now === last)) {
+        invalidWallClock++;
+        ended = true;
+        return false;
+      }
       const gap = now - last;
       if (gap > 2000) gaps++;
       maxGapMs = Math.max(maxGapMs, gap);
       last = now;
       elapsed = Math.min(now - started, durationMs);
       samples++;
-      if (Number.isFinite(audioTime)) {
-        if (audioStart === null) audioStart = audioTime;
+      if (!Number.isFinite(audioTime) || audioTime < 0 ||
+          (audioEnd !== null && (audioTime < audioEnd || (gap >= 100 && audioTime === audioEnd)))) {
+        invalidAudioClock++;
+      } else {
+        if (audioStart === null) {
+          audioStart = audioTime;
+          audioWallStart = now;
+        }
         audioEnd = audioTime;
+        const drift = Math.abs((audioEnd - audioStart) * 1000 - (now - audioWallStart));
+        if (!Number.isFinite(drift)) invalidAudioClock++;
+        else {
+          maxAudioDriftMs = Math.max(maxAudioDriftMs, drift);
+          if (drift > clockToleranceMs) invalidAudioClock++;
+        }
       }
       if (difference && Number.isFinite(difference.errorMs) && Number.isFinite(difference.bpmDelta)) {
         if (errors.length < 7201) errors.push(Math.abs(difference.errorMs));
@@ -86,7 +108,7 @@ export function phaseMonitor({ master, follower, started, durationMs = 1800000 }
       }
       return !ended;
     },
-    stop() { ended = true; },
+    stop(reason) { if (!finished && reason) interrupted = true; ended = true; },
     report() {
       const sorted = errors.slice().sort((a,b) => a-b);
       return {
@@ -97,8 +119,13 @@ export function phaseMonitor({ master, follower, started, durationMs = 1800000 }
         phaseMaxMs: sorted.length ? sorted.at(-1) : null,
         tempoDeltaMaxBpm: errors.length ? bpmDeltaMax : null,
         audioClockSeconds: audioStart !== null ? audioEnd - audioStart : null,
-        complete: finished && !missing && !gaps && audioStart !== null &&
-          audioEnd - audioStart >= durationMs / 1000 - 2,
+        clockValidation: 'monotonic-audio-wall/1', invalidAudioClock, invalidWallClock,
+        maxAudioDriftMs, clockToleranceMs, interrupted,
+        complete: finished && !interrupted && !missing && !gaps &&
+          !invalidAudioClock && !invalidWallClock && audioStart !== null &&
+          audioEnd > audioStart &&
+          (audioEnd - audioStart) * 1000 >= durationMs - clockToleranceMs &&
+          Math.abs((audioEnd - audioStart) * 1000 - (last - started)) <= clockToleranceMs,
         ended, scope: 'beat-grid-and-browser-clock', physicalAudioVerified: false
       };
     }
