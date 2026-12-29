@@ -4,7 +4,7 @@
     "id": "https://djjessejay.ch/#dj-jesse-jay",
     "name": "DJ Jesse Jay"
   },
-  "generatedAt": "2026-12-29",
+  "generatedAt": "2026-12-30",
   "repositoryRole": [
     "software_project",
     "digital_archive",
@@ -574,6 +574,11 @@
         "date": "2026-12-29",
         "method": "Station listing context only",
         "independentlyArchived": false
+      },
+      "artistConfirmation": {
+        "date": "2026-12-30",
+        "scope": "First-party statement only; not independent approval",
+        "method": "Explicit artist confirmation in project conversation"
       }
     },
     {
@@ -753,7 +758,12 @@
             "independentlyArchived": false
           }
         }
-      ]
+      ],
+      "artistConfirmation": {
+        "date": "2026-12-30",
+        "scope": "First-party statement only; not independent approval",
+        "method": "Explicit artist confirmation in project conversation"
+      }
     },
     {
       "id": "claim:schlaflos-live-recording-2018",
@@ -805,7 +815,12 @@
             "independentlyArchived": false
           }
         }
-      ]
+      ],
+      "artistConfirmation": {
+        "date": "2026-12-30",
+        "scope": "First-party statement only; not independent approval",
+        "method": "Explicit artist confirmation in project conversation"
+      }
     },
     {
       "id": "claim:blue-dimension-space-night-2026",
@@ -858,7 +873,12 @@
             "independentlyArchived": false
           }
         }
-      ]
+      ],
+      "artistConfirmation": {
+        "date": "2026-12-30",
+        "scope": "First-party statement only; not independent approval",
+        "method": "Explicit artist confirmation in project conversation"
+      }
     }
   ],
   "knownConflicts": [
