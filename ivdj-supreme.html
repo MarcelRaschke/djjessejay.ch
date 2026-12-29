@@ -251,6 +251,7 @@
   </div>
   <div class="row"><button id="diagStart">30 MIN MESSEN</button><button id="diagStop" disabled>STOP</button><button id="diagExport" disabled>JSON EXPORT</button></div>
   <p id="diagStatus" class="hint" role="status">Bereit. Zwei Decks starten, Tempo synchronisieren, PHASE einmalig ausrichten.</p>
+  <p id="diagWake" class="hint" role="status">Wake-Lock: wird geprüft.</p>
   <p class="hint">Nur Beat-Raster und Browser-Audiouhr; keine physische Audio-Abnahme. Lokaler Prüfstand wird ohne Tracknamen oder Audio im Browser gespeichert. Neustart beendet Messung; unfertige Messungen sind keine Abnahme.</p>
 </section>
 
@@ -1842,10 +1843,29 @@
       ' · Uhrfehler ' + ((r.invalidAudioClock || 0) + (r.invalidWallClock || 0)) +
       (r.ended ? (r.complete ? ' · Messdauer vollständig (keine Gerätefreigabe)' : ' · unvollständig') : '');
   }
+  // Screen Wake Lock: hält den Bildschirm während der Messung wach (js/jj80/wake-lock.mjs).
+  // Das Modul wird beim Laden geholt; ohne Modul oder API bleibt eine klare Meldung stehen.
+  var wakeGuard = null;
+  function setWakeStatus(text) { $('diagWake').textContent = text; }
+  import('./js/jj80/wake-lock.mjs').then(function (m) {
+    wakeGuard = m.createWakeLockGuard({
+      nav: navigator,
+      isSecureContext: window.isSecureContext,
+      doc: document,
+      onStatus: function (s) { setWakeStatus(s.text); }
+    });
+    // Die Messung kann schon laufen, bevor der dynamische Import fertig ist.
+    if (diag) { return wakeGuard.start(); }
+    wakeGuard.probe();
+  }).catch(function () {
+    setWakeStatus('Wake-Lock-Modul nicht geladen. Bildschirm während der Messung manuell wach halten.');
+  });
+
   function stopDiag(reason) {
     if (!diag) { return; }
     diag.stop(reason); diagReport = diag.report(); diag = null;
     clearInterval(diagTimer); diagTimer = 0;
+    if (wakeGuard) { wakeGuard.stop(); }
     if (diagContext) { diagContext.removeEventListener('statechange', diagContextChanged); diagContext = null; }
     checkpoint(); showDiag();
     $('diagStart').disabled = false; $('diagStop').disabled = true; $('diagExport').disabled = false;
@@ -1859,6 +1879,7 @@
       $('diagStatus').textContent = 'Beide Decks müssen spielen und ein verlässliches Raster besitzen.'; return;
     }
     diag = phaseTools.phaseMonitor({ master: a, follower: b, started: performance.now() });
+    if (wakeGuard) { wakeGuard.start(); } else { setWakeStatus('Wake-Lock-Modul wird noch geladen. Bildschirm während der Messung manuell wach halten.'); }
     var count = 0;
     diagContext = ctx;
     diagContext.addEventListener('statechange', diagContextChanged);
@@ -1884,6 +1905,8 @@
     setTimeout(function () { URL.revokeObjectURL(u); }, 1000);
   });
   document.addEventListener('visibilitychange', function () { if (document.hidden) { stopDiag('tab-hidden'); } });
+  // Sichtbar geworden: Sperre nur erneut anfordern, falls die Messung noch läuft (das Modul prüft das selbst).
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && wakeGuard) { wakeGuard.onVisible(); } });
   window.addEventListener('pagehide', function () { stopDiag('page-hidden'); });
 
   // Playhead / time refresh.
