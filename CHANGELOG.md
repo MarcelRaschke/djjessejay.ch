@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Added
+- iVDJ Supreme: Screen Wake Lock für die 30-Minuten-Beat-Messung (`js/jj80/wake-lock.mjs`). Die Sperre wird beim Start angefordert, bei Stopp, Abbruch oder Seitenwechsel freigegeben und bei sichtbarem Tab erneut angefordert, sofern die Messung läuft. Statuszeile zeigt aktiv, nicht verfügbar oder abgelehnt. Ein Hintergrund-Tab macht die Messung weiterhin ungültig.
 - JJ-80: Klangwünsche als Text, lokal per Regelwerk oder nach Einwilligung über Claude (`POST /api/jj80/design`, aus ohne `JJ80_AI_ENABLED=1`), mit „Zurück“. Grundton aus der geschätzten Tonart des Tracks, Stimmung folgt dem Pitch. Datenschutz und KI-Transparenz ergänzt, Betrieb in `docs/JJ80.md`.
 - `visuals/signalkonsole/`: Signalkonsole (Blue-Dimension-Arbeitsanzeige mit datiertem Projektstand vom 20.12.2026, Simulationen, lokalem JSON-Import und Collectibles) als statische Seite mit externem CSS/JS und lokal gehosteten Bildern. Der Live-Abgleich der Vorlage (`/api/activity`) ist nicht übernommen.
 - Archiv-Abdeckung auf Blue Dimension: synchronisierte Jahreszahlen, offene Datums-/Quelllücken, separate Rechteprüfung und neue offene Set-Zuordnungen im wöchentlichen LoRa-Bericht (#359).
