@@ -16,6 +16,7 @@
     "check:agent-boundary": "bash scripts/check-mcp-boundary.sh",
     "check:agent-security": "bash scripts/check-agent-security-boundary.sh",
     "check:fauli-boundary": "bash scripts/check-fauli-boundary.sh",
+    "check:manni-boundary": "bash scripts/check-manni-boundary.sh",
     "render:master": "node render-farm/render-farm-master.js",
     "build:html": "node scripts/inject-site-keys.mjs",
     "db:init": "node --no-warnings scripts/db-init.mjs",
