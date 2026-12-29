@@ -82,12 +82,13 @@ Verify commands against current package.json and workflows before running them:
 - Agent/MCP: `npm run check:agent-boundary`, `npm run check:agent-security`, `npm run check:fauli-boundary`.
 - Module boundaries: `npm run check:manni-boundary`, `npm run check:fauli-boundary`. MANNI holds audio authority and no lighting authority; FAULI holds visual state and no audio authority. Each gate pins its module's public API and denies the other side's surface, including DMX carried over IP or serial.
 - Supply chain: `npm audit --audit-level=high`. No npm script wraps it; `.github/workflows/security-gate.yml` runs it in CI.
+- Archive and provenance semantics: `ruby scripts/validate-provenance.rb`. No npm script wraps it either. It parses `archive/schema.yml`, checks status values, source-class ordering and the templates, and cross-checks `website/provenance.json` policy classes against the schema. Nothing in `npm test` does any of this.
 
-The Validation checklist in [.github/PULL_REQUEST_TEMPLATE.md](.github/PULL_REQUEST_TEMPLATE.md) names three further entries. They are covered by the groups above, verified against the repository rather than assumed:
+The Validation checklist in [.github/PULL_REQUEST_TEMPLATE.md](.github/PULL_REQUEST_TEMPLATE.md) names three further entries. Two are covered by the groups above and one is not. Each was checked by breaking the file and running the commands, not by reading them:
 
 - `./scripts/check-mcp-boundary.sh` is the same script as `npm run check:agent-boundary`, addressed by path instead of script name.
 - `python3 -m json.tool website/provenance.json` is covered: `scripts/package-provenance-v9.py` reads that file with `json.loads`, so `npm run test:provenance-v9` also fails on malformed JSON.
-- `ruby -e "require 'yaml'; YAML.load_file('archive/schema.yml')"` is covered: `npm test` includes `test/db-schema.test.mjs`, whose DB-SCHEMA-03 case checks against `archive/schema.yml`. In CI, `security-gate.yml` reads the same file.
+- `ruby -e "require 'yaml'; YAML.load_file('archive/schema.yml')"` is NOT covered by `npm test`, and an earlier revision of this section wrongly said it was. DB-SCHEMA-03 is named after `archive/schema.yml` but never reads it: it inserts into SQLite against `db/schema.sql`, whose CHECK constraint merely mirrors the schema's object types. With a deliberately malformed `archive/schema.yml`, `npm test` passes 238 of 238 and `npm run lint` exits 0. Use the Archive and provenance semantics group above, which supersedes this one-liner: `scripts/validate-provenance.rb` fails on invalid YAML too, and checks more. In CI, `security-gate.yml` runs both.
 
 Neither list is a superset of the other, so treat this section as the single source and the template checklist as its shorter form. When one changes, change both.
 

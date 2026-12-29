@@ -58,6 +58,21 @@ running it again. The gate was `probable` while it was green and became `support
 only once it had been made red on purpose. The two refinements that came out of it
 are in the gate today.
 
+## Second example, from this document's own pull request
+
+The pull request that introduced this document also claimed, in
+[AGENTS.md](../AGENTS.md), that `npm test` covered the archive YAML check. The
+evidence for that claim was a grep: `test/db-schema.test.mjs` has a case named
+`DB-SCHEMA-03: archive object type constrained to schema.yml object types`.
+
+The name was the whole of it. That case inserts into SQLite against
+`db/schema.sql` and never opens `archive/schema.yml`. Breaking the file on
+purpose settles it in one run: `npm test` passes 238 of 238 and `npm run lint`
+exits 0. An automated reviewer caught the claim before the merge.
+
+A label is not a proof, and a grep is not a Work of Proof. The cost of finding
+out was one deliberately broken file and three minutes.
+
 ## Status
 
 A Work of Proof can raise a claim about the work to `supported`. It cannot raise it
