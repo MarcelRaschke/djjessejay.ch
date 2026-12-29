@@ -1,4 +1,4 @@
-// <jj80-panel>: Bedienfeld im Shadow DOM. panel.engine = await JJ80.create(ctx); optional panel.ask = prompt => Promise
+// <jj80-panel>: Bedienfeld im Shadow DOM. panel.engine = await JJ80.create(ctx); optional panel.ask = ({request,patch,bpm}) => Promise
 import {PARAMS,SECTIONS,BANK,isOption} from './jj80-params.mjs';
 import {PATTERNS,MODES} from './jj80-engine.mjs';
 const LAB={off:'Aus',up:'Auf',updown:'Auf-Ab',random:'Zufall',chord:'Akkord',whole:'Whole',dual:'Dual',split:'Split'};
@@ -12,11 +12,12 @@ export class JJ80Panel extends HTMLElement{
  #e=null;#ask=null;#off=null;
  constructor(){super();const r=this.attachShadow({mode:'open'});r.innerHTML=`<style>${css}</style>
 <div class="row">${sel('bank','Klang',BANK.map(b=>b[0]))}${sel('part','Part',['Upper','Lower'])}${sel('mode','Tastatur',MODES.map(m=>LAB[m]))}${sel('arp','Muster',PATTERNS.map(p=>LAB[p]))}</div>
-<form class="row" id="f" hidden><input id="q" maxlength="600" aria-label="Klang beschreiben" placeholder="Klang beschreiben"><button id="go">Klang bauen</button></form><p id="say" role="status"></p>
+<form class="row" id="f" hidden><input id="q" maxlength="400" aria-label="Klang beschreiben" placeholder="Klang beschreiben"><button id="go">Klang bauen</button><button type="button" id="undo">Zurück</button></form><p id="say" role="status"></p>
 <div class="g">${SECTIONS.map(([t,ps])=>`<section><h3>${t}</h3>${ps.map(i=>{const d=PARAMS[i];return isOption(i)?`<label class="o">${d[1]}${sel('p'+i,t+' '+d[1],d[2])}</label>`:`<label>${d[1]}<input type="range" id="p${i}" aria-label="${t} ${d[1]}" min="${d[2]??0}" max="${d[3]??100}"><output></output></label>`}).join('')}</section>`).join('')}</div>`;
   const $=this.$=i=>r.getElementById(i);
   PARAMS.forEach((d,i)=>$('p'+i).addEventListener('input',()=>{if(!this.#e)return;let v=+$('p'+i).value;if(i===19)v=v<36?0:v>84?100:v;this.#e.setParam(i,v)}));
   $('bank').onchange=()=>this.#e?.loadPreset(BANK[$('bank').value][0]);$('part').onchange=()=>this.#e?.setPart(+$('part').value);$('mode').onchange=()=>this.#e?.setMode(+$('mode').value);$('arp').onchange=()=>this.#e?.setPattern(+$('arp').value);
+  $('undo').onclick=()=>{$('say').textContent=this.#e?.undo()?'Letzter Klang ist wieder da.':'Nichts zum Zurücknehmen.'};
   $('f').onsubmit=async ev=>{ev.preventDefault();const q=$('q').value.trim();if(!q||!this.#e)return;$('go').disabled=true;$('say').textContent='Klang wird gebaut …';
    try{const x=await this.#e.design(q,this.#ask);$('say').textContent=`${x.name}: ${x.why}`}catch(e){$('say').textContent='Das hat nicht geklappt, der Klang bleibt unverändert. '+(e?.message||'')}$('go').disabled=false}}
  set ask(f){this.#ask=f;this.$('f').hidden=!f}

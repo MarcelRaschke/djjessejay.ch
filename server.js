@@ -146,14 +146,20 @@ const TURNSTILE_SECRET = process.env.TURNSTILE_SECRET_KEY || '';
 const TURNSTILE_HOSTNAMES = parseHostnames(process.env.TURNSTILE_HOSTNAMES || 'djjessejay.ch,www.djjessejay.ch');
 const TURNSTILE_ACTION = 'contact';
 const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY || '';
-const ANTHROPIC_MODEL = process.env.ANTHROPIC_MODEL || 'claude-sonnet-4-5-20250929';
-const ANTHROPIC_MAX_TOKENS = Number(process.env.ANTHROPIC_MAX_TOKENS) || 1024;
+const ANTHROPIC_MODEL = process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-6';
+// Denkaufwand des Modells. Leer lassen für ältere Modelle, die den Parameter nicht kennen.
+const ANTHROPIC_EFFORT = process.env.ANTHROPIC_EFFORT ?? 'low';
+// Alle Limits enthalten Reserve, weil das Denken des Modells mitzählt.
+const ANTHROPIC_MAX_TOKENS = Number(process.env.ANTHROPIC_MAX_TOKENS) || 2048;
 const ANTHROPIC_API_URL = process.env.ANTHROPIC_API_URL || 'https://api.anthropic.com/v1/messages';
 // JJ-AI is off unless explicitly switched on, so the key alone never makes the
 // visitor chat appear. eu-ai-act.html and datenschutz.html describe it as live
 // only while /api/health reports jjAi: true.
 const JJ_AI_ENABLED = process.env.JJ_AI_ENABLED === '1';
-const JJ_AI_MAX_TOKENS = Number(process.env.JJ_AI_MAX_TOKENS) || 700;
+const JJ_AI_MAX_TOKENS = Number(process.env.JJ_AI_MAX_TOKENS) || 2048;
+// Klangwünsche für den JJ-80 (iVDJ Supreme), ebenfalls nur nach ausdrücklichem Einschalten.
+const JJ80_AI_ENABLED = process.env.JJ80_AI_ENABLED === '1';
+const JJ80_AI_MAX_TOKENS = Number(process.env.JJ80_AI_MAX_TOKENS) || 3000;
 const MAX_FIELD_LENGTH = 2000;
 const AI_PROMPT_MAX_LENGTH = 2000;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -306,6 +312,7 @@ app.post('/api/ai/generate', aiLimiter, async (req, res) => {
     const payload = {
       model: ANTHROPIC_MODEL,
       max_tokens: ANTHROPIC_MAX_TOKENS,
+      ...(ANTHROPIC_EFFORT ? { output_config: { effort: ANTHROPIC_EFFORT } } : {}),
       system: systemInstruction,
       messages: [{ role: 'user', content: userInput }]
     };
@@ -332,7 +339,8 @@ app.post('/api/ai/generate', aiLimiter, async (req, res) => {
     }
 
     const result = await anthropicRes.json();
-    const text = result && result.content && result.content[0] && result.content[0].text;
+    // Antworten können mit Denkblöcken beginnen, darum nach Typ lesen.
+    const text = result?.stop_reason === 'refusal' ? '' : jjAi.textOf(result);
     if (!text) {
       return res.status(502).json({ error: 'AI service returned an unexpected response.' });
     }
@@ -367,6 +375,7 @@ app.post('/api/jj-ai/chat', aiLimiter, async (req, res) => {
     apiKey: ANTHROPIC_API_KEY,
     model: ANTHROPIC_MODEL,
     maxTokens: JJ_AI_MAX_TOKENS,
+    effort: ANTHROPIC_EFFORT,
     system: jjAi.buildSystemPrompt(conv.mode, jjKnowledge),
     messages: conv.messages,
     url: ANTHROPIC_API_URL,
@@ -387,6 +396,36 @@ app.post('/api/jj-ai/chat', aiLimiter, async (req, res) => {
   res.json({ ...reply, generatedBy: 'ai' });
 });
 
+// JJ-80 sound design for iVDJ Supreme. Same rules as JJ-AI: server-owned prompt,
+// nothing stored, only the failure class is logged.
+const jj80Ai = require('./lib/jj80-ai');
+const jj80AiReady = () => JJ80_AI_ENABLED && !!ANTHROPIC_API_KEY;
+
+app.post('/api/jj80/design', aiLimiter, async (req, res) => {
+  if (!jj80AiReady()) {
+    return res.status(503).json({ error: 'KI-Klangwünsche sind derzeit nicht verfügbar.' });
+  }
+  const design = jj80Ai.validateDesign(req.body);
+  if (design.error) return res.status(400).json({ error: design.error });
+
+  const upstream = await jjAi.callAnthropic({
+    apiKey: ANTHROPIC_API_KEY,
+    model: ANTHROPIC_MODEL,
+    maxTokens: JJ80_AI_MAX_TOKENS,
+    effort: ANTHROPIC_EFFORT,
+    system: jj80Ai.SYSTEM_PROMPT,
+    messages: jj80Ai.buildMessages(design),
+    url: ANTHROPIC_API_URL,
+  });
+  const result = upstream.error ? null : jj80Ai.parseDesign(upstream.text, design.patch);
+  if (!result) {
+    console.error('JJ-80 upstream error:', upstream.error || 'unusable reply');
+    return res.status(502).json({ error: 'Die KI konnte gerade keinen Klang liefern.' });
+  }
+  res.set('Cache-Control', 'no-store');
+  res.json({ ...result, generatedBy: 'ai' });
+});
+
 // Health check endpoint
 app.get('/api/health', (req, res) => {
   res.json({ 
@@ -394,7 +433,8 @@ app.get('/api/health', (req, res) => {
     timestamp: new Date().toISOString(),
     uptime: process.uptime(),
     aiEnabled: !!ANTHROPIC_API_KEY,
-    jjAi: jjAiReady()
+    jjAi: jjAiReady(),
+    jj80Ai: jj80AiReady()
   });
 });
 

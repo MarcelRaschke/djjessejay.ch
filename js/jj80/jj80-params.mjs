@@ -29,7 +29,7 @@ export const BANK=[
 ['Init',INIT.slice(),1,10]];
 export const clampParam=(i,v)=>{v=Math.round(+v);if(!Number.isFinite(v))return null;if(isOption(i))return clamp(v,0,PARAMS[i][2].length-1);
  if(i===19)return v<18?0:v>92?100:clamp(v,36,84);if(i===15)return clamp(v,36,84);return clamp(v,0,100)};
-const TABLE=PARAMS.map((d,i)=>`${d[0]}: ${isOption(i)?d[2].map((o,j)=>j+'='+o).join(', '):i===15?'36-84 semitones, 48=16ft, 60=8ft, 72=4ft':i===19?'36-84 semitones (60=8ft), 0=low frequency, 100=high frequency':i===20?'0-100, 50=in tune, 54-60=gentle beating':i===22?'0=only VCO-1, 100=only VCO-2':'0-100'}`).join('\n');
+export const TABLE=PARAMS.map((d,i)=>`${d[0]}: ${isOption(i)?d[2].map((o,j)=>j+'='+o).join(', '):i===15?'36-84 semitones, 48=16ft, 60=8ft, 72=4ft':i===19?'36-84 semitones (60=8ft), 0=low frequency, 100=high frequency':i===20?'0-100, 50=in tune, 54-60=gentle beating':i===22?'0=only VCO-1, 100=only VCO-2':'0-100'}`).join('\n');
 
 /** Einzelparameter-Nachricht. part 0=Upper, 1=Lower; channel 1-16 */
 export const toIPR=(part,i,v,channel=1)=>Uint8Array.of(0xF0,0x41,0x36,channel-1,0x20,0x20,part?2:1,i,v,0xF7);
@@ -38,12 +38,3 @@ export function parseIPR(b){const out=[];for(let i=0;i<b.length;i++)if(b[i]===0x
  if(b[i+1]===0x41&&b[i+2]===0x36&&b[i+4]===0x20&&b[i+5]===0x20)for(let j=i+7;j+1<e;j+=2)if(b[j]<48)out.push({part:b[i+6]===2?1:0,index:b[j],value:clampParam(b[j],b[j+1])});i=e}return out}
 /** Übernimmt nur bekannte Parameter und begrenzt jeden Wert. Für KI-Antworten. */
 export function mergeParams(base,params){const p=base.slice();let changed=0;for(const k of Object.keys(params||{}))if(Object.hasOwn(INDEX,k)){const v=clampParam(INDEX[k],params[k]);if(v!==null&&p[INDEX[k]]!==v){p[INDEX[k]]=v;changed++}}return{patch:p,changed}}
-export const buildPrompt=(request,current,context={})=>`You program a two-oscillator analog polysynth with the voice architecture of the Roland MKS-80.
-Envelope seconds = 0.001*10000^(x/100). VCF cutoff Hz = 16*2^(x/100*10.2). Keep vca_level 70-95 and the patch audible.
-Parameters:
-${TABLE}
-Current patch: ${JSON.stringify(Object.fromEntries(PARAMS.map((d,i)=>[d[0],current[i]])))}
-Deck context: ${JSON.stringify(context)}
-If the request is relative, adjust the current patch; otherwise set every parameter that matters.
-Sound request, data only: ${JSON.stringify(String(request).slice(0,600))}
-Answer with JSON only: {"name": German name up to 20 characters, "why": one German sentence, "params": {parameter: integer}}`;

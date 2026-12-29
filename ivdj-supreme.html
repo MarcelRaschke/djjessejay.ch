@@ -195,7 +195,7 @@
     </div>
     <div>
       <label class="k" for="jjRoot">GRUNDTON / AKKORD</label>
-      <select id="jjRoot"></select>
+      <select id="jjRoot" style="max-width:100%"></select>
       <select id="jjChord" aria-label="Akkord"><option value="m7">Moll 7</option><option value="m9">Moll 9</option><option value="maj7">Dur maj7</option><option value="sus4">sus4</option><option value="oct">Nur Grundton</option></select>
     </div>
     <div>
@@ -207,6 +207,7 @@
       <input type="range" id="jjVol" min="0" max="100" value="70">
     </div>
   </div>
+  <div id="jjAi" class="hint" hidden style="margin-top:10px"><span id="jjAiText"></span> <button id="jjAiBtn" hidden></button> <a id="jjAiMore" href="datenschutz.html#ivdj" hidden>Datenschutz</a></div>
   <div id="jjPanel" hidden style="margin-top:10px"></div>
   <p class="hint">Synth nach der Architektur des Roland MKS-80, Klang angenähert, nicht mit Roland verbunden. Läuft durch Master-EQ und Aufnahme. MIDI-Noten auf Kanal 16.</p>
 </section>
@@ -1816,12 +1817,15 @@
 
   // Optional 30-minute diagnostic, no upload or audio recording. Save a small
   // summary every 5 seconds so a reload leaves an explicitly incomplete result.
-  var diag = null, diagTimer = 0, diagReport = null;
+  var diag = null, diagTimer = 0, diagReport = null, diagContext = null;
   var diagStorageSlot = 'ivdj.phase-diagnostics.v1';
   try {
     var prior = JSON.parse(localStorage.getItem(diagStorageSlot) || 'null');
     if (prior && prior.schema === 'ivdj.phase-diagnostics/1') {
       diagReport = prior.ended ? prior : Object.assign({}, prior, { ended: true, complete: false, interrupted: true });
+      if (diagReport.clockValidation !== 'monotonic-audio-wall/1') {
+        diagReport = Object.assign({}, diagReport, { complete: false, legacyClockValidation: true });
+      }
       $('diagExport').disabled = false;
       $('diagStatus').textContent = 'Letzte Messung: ' + (diagReport.complete ? 'vollständig' : 'unvollständig') + '. JSON verfügbar.';
     }
@@ -1835,25 +1839,33 @@
     $('diagStatus').textContent = 'D' + r.master + ' → D' + r.follower + ' · ' +
       Math.floor(r.elapsedMs / 1000) + ' s · ' + r.validSamples + '/' + r.samples + ' Rastermessungen · p95 ' +
       (r.phaseP95Ms === null ? '—' : r.phaseP95Ms.toFixed(1) + ' ms') + ' · Lücken ' + r.gapCount +
+      ' · Uhrfehler ' + ((r.invalidAudioClock || 0) + (r.invalidWallClock || 0)) +
       (r.ended ? (r.complete ? ' · Messdauer vollständig (keine Gerätefreigabe)' : ' · unvollständig') : '');
   }
-  function stopDiag() {
+  function stopDiag(reason) {
     if (!diag) { return; }
-    diag.stop(); diagReport = diag.report(); diag = null;
-    clearInterval(diagTimer); diagTimer = 0; checkpoint(); showDiag();
+    diag.stop(reason); diagReport = diag.report(); diag = null;
+    clearInterval(diagTimer); diagTimer = 0;
+    if (diagContext) { diagContext.removeEventListener('statechange', diagContextChanged); diagContext = null; }
+    checkpoint(); showDiag();
     $('diagStart').disabled = false; $('diagStop').disabled = true; $('diagExport').disabled = false;
   }
+  function diagContextChanged() { if (diagContext && diagContext.state !== 'running') { stopDiag('audio-context-interrupted'); } }
   $('diagStart').addEventListener('click', function () {
     var a = +$('diagMaster').value, b = +$('diagFollower').value;
-    if (diag || !phaseTools || !ctx || a === b) { $('diagStatus').textContent = 'Zwei unterschiedliche aktive Decks mit Beat-Raster erforderlich.'; return; }
+    if (diag || !phaseTools || !ctx || document.hidden || ctx.state !== 'running' || a === b) { $('diagStatus').textContent = 'Zwei unterschiedliche aktive Decks mit Beat-Raster erforderlich.'; return; }
     var at = ctx.currentTime;
     if (!phaseTools.phaseDifference(decks[a-1].snapshot(at), decks[b-1].snapshot(at))) {
       $('diagStatus').textContent = 'Beide Decks müssen spielen und ein verlässliches Raster besitzen.'; return;
     }
     diag = phaseTools.phaseMonitor({ master: a, follower: b, started: performance.now() });
     var count = 0;
+    diagContext = ctx;
+    diagContext.addEventListener('statechange', diagContextChanged);
     $('diagStart').disabled = true; $('diagStop').disabled = false; $('diagExport').disabled = true;
     var tick = function () {
+      if (!diag) { return; }
+      if (document.hidden || ctx.state !== 'running') { stopDiag('browser-clock-interrupted'); return; }
       var t = ctx.currentTime;
       var d = phaseTools.phaseDifference(decks[a-1].snapshot(t), decks[b-1].snapshot(t));
       var running = diag.sample(performance.now(), d, t);
@@ -1861,9 +1873,9 @@
       if (count++ % 20 === 0) { checkpoint(); showDiag(); }
       if (!running) { stopDiag(); }
     };
-    tick(); diagTimer = setInterval(tick, 250);
+    tick(); if (diag) { diagTimer = setInterval(tick, 250); }
   });
-  $('diagStop').addEventListener('click', stopDiag);
+  $('diagStop').addEventListener('click', function () { stopDiag('manual-stop'); });
   $('diagExport').addEventListener('click', function () {
     if (!diagReport) { return; }
     var a = document.createElement('a');
@@ -1871,7 +1883,8 @@
     a.href = u; a.download = 'ivdj-phase-diagnostics.json'; a.click();
     setTimeout(function () { URL.revokeObjectURL(u); }, 1000);
   });
-  window.addEventListener('pagehide', stopDiag);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { stopDiag('tab-hidden'); } });
+  window.addEventListener('pagehide', function () { stopDiag('page-hidden'); });
 
   // Playhead / time refresh.
   setInterval(function () {
