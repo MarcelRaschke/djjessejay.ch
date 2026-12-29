@@ -886,6 +886,11 @@
           "date": "2026-12-29",
           "method": "Station listing context only",
           "independentlyArchived": false
+        },
+        "artistConfirmation": {
+          "date": "2026-12-30",
+          "scope": "First-party statement only; not independent approval",
+          "method": "Explicit artist confirmation in project conversation"
         }
       }
     },
@@ -1081,7 +1086,12 @@
               "independentlyArchived": false
             }
           }
-        ]
+        ],
+        "artistConfirmation": {
+          "date": "2026-12-30",
+          "scope": "First-party statement only; not independent approval",
+          "method": "Explicit artist confirmation in project conversation"
+        }
       }
     },
     {
@@ -1137,7 +1147,12 @@
               "independentlyArchived": false
             }
           }
-        ]
+        ],
+        "artistConfirmation": {
+          "date": "2026-12-30",
+          "scope": "First-party statement only; not independent approval",
+          "method": "Explicit artist confirmation in project conversation"
+        }
       }
     },
     {
@@ -1194,7 +1209,12 @@
               "independentlyArchived": false
             }
           }
-        ]
+        ],
+        "artistConfirmation": {
+          "date": "2026-12-30",
+          "scope": "First-party statement only; not independent approval",
+          "method": "Explicit artist confirmation in project conversation"
+        }
       }
     }
   ],
