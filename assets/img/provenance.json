@@ -1,0 +1,21 @@
+{
+  "digitalSourceType": "trainedAlgorithmicMedia",
+  "sources": [
+    {
+      "file": "img/source/hero-chrome.jpg",
+      "sha256": "5c62a67d7accbf9b0382c1787c91d1e69698b99037c5e0a4cc5c6d76960055c3",
+      "c2paPresent": false
+    },
+    {
+      "file": "img/source/studio-motif.png",
+      "sha256": "f4797c147067f162cf70a4a21ddc217c50dd30369e35873ab27f9ca840c5f0d7",
+      "c2paPresent": true
+    },
+    {
+      "file": "img/source/zurich-signal.png",
+      "sha256": "4ec65e476c0a37c04d0ca130536cd98301d8fd014181827b2777b0403bc1958f",
+      "c2paPresent": true
+    }
+  ],
+  "note": "hero-chrome.jpg wurde ohne C2PA-Daten geliefert und ist vorsorglich als KI-generiert gekennzeichnet."
+}
