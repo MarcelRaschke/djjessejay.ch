@@ -25,6 +25,16 @@ const EVENT_TYPES = new Set([
   "mix_download", "presskit_download", "booking_submit", "contact_submit", "turnstile_fail",
 ]);
 
+// Permanent moves of public files, answered at the edge before cache and origin,
+// so that links to an old name keep working after a rename. Keys and targets are
+// pathnames as the URL parser yields them: non-ASCII characters percent-encoded.
+const PERMANENT_REDIRECTS = new Map([
+  // Main seal renamed in PR #385: assets/j-main-seal.svg -> assets/JՐ-main.svg.
+  ["/assets/j-main-seal.svg", "/assets/J%D5%90-main.svg"],
+]);
+// One day: long enough to spare the Worker, short enough to correct a wrong target.
+const REDIRECT_MAX_AGE_S = 86400;
+
 const STRIP_RESPONSE_HEADERS = new Set([
   "access-control-allow-origin",
   "content-security-policy",
@@ -394,6 +404,18 @@ export default {
 
     if (request.method !== "GET" && request.method !== "HEAD") {
       return new Response("Method Not Allowed", { status: 405, headers: { ...OWN_HEADERS, allow: "GET, HEAD", "cache-control": "no-store" } });
+    }
+
+    const moved = PERMANENT_REDIRECTS.get(url.pathname);
+    if (moved) {
+      return new Response(null, {
+        status: 301,
+        headers: {
+          ...OWN_HEADERS,
+          location: `https://${CANONICAL_HOST}${moved}${url.search}`,
+          "cache-control": `public, max-age=${REDIRECT_MAX_AGE_S}`,
+        },
+      });
     }
 
     const cacheable = request.method === "GET" && url.search === "" && !request.headers.has("range");
