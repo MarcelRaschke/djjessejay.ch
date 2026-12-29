@@ -4,7 +4,7 @@ version = "0.1.0"
 requires-python = ">=3.12,<3.15"
 dependencies = [
     "mistralai>=2.9.4",
-    "mistralai-workflows[mistralai]>=3.16.0",
+    "mistralai-workflows[mistralai]>=3.20.2,<4",
     "pydantic>=2.11",
 ]
 
