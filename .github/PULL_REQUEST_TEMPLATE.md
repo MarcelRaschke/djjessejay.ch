@@ -63,16 +63,31 @@ Details:
 
 ## Evidence
 
-List sources, archive paths or screenshots used by this PR.
+List sources, archive paths or screenshots used by this PR. Use commit-bound evidence and redact private or sensitive data. For a substantial change link the Work of Concept and Work of Proof (including negative controls and limits).
+
+- Base branch and full SHA:
+- Candidate branch and full SHA:
+- Linked issue and explicit acceptance criteria:
+- CI run IDs, tested commit(s), actual artifact ID(s), digest(s) and read-back result (where applicable):
 
 ## Validation
 
-- [ ] `npm test`
-- [ ] `./scripts/check-mcp-boundary.sh`
-- [ ] `npm audit --audit-level=high`
-- [ ] `python3 -m json.tool website/provenance.json`
-- [ ] `ruby -e "require 'yaml'; YAML.load_file('archive/schema.yml')"`
-- [ ] Manual review
+Use [AGENTS.md](../AGENTS.md#validation-and-release-gates) as the authoritative command list. For each group record PASS, FAIL, NOT RUN or NOT APPLICABLE with reasons and evidence; leave unperformed checks unselected. Local results are not a substitute for CI.
+
+- [ ] Node/backend/UI: `npm run lint`, `npm test`, `npm run validate:skills`, targeted tests
+- [ ] Archive: `npm run archive:check`, `npm run test:archive`
+- [ ] Provenance: `npm run test:provenance-v9`, `python3 -m unittest discover -s test -p 'test_*provenance.py'`
+- [ ] Agent/MCP: `npm run check:agent-boundary`, `npm run check:agent-security`
+- [ ] Module boundaries: `npm run check:manni-boundary`, `npm run check:fauli-boundary`
+- [ ] Supply chain: `npm audit --audit-level=high`; CI audit and documented exceptions separately
+- [ ] Provenance semantics: `ruby scripts/validate-provenance.rb` (also validates YAML)
+- [ ] Current-head CI and relevant artifact read-back
+- [ ] Required DCO/signature checks confirmed (not inferred from review)
+- [ ] Independent human CODEOWNERS review and conversation resolution
+
+## Deployment / Release Acceptance
+
+Record separate statuses for merge, deployed artifact/origin, public edge, release attestation and authorization; mark NOT APPLICABLE only for acceptance steps outside the change's actual scope rather than claiming production success. A passing PR release-policy report does not authorize a release.
 
 ## Rollback Plan
 
