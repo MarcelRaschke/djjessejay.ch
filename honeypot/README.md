@@ -107,9 +107,9 @@ logs/history. Missing or incorrect tokens return 401. Authentication behavior is
 otherwise preserved. Responses include `Cache-Control: no-store`.
 
 ```bash
-curl -H 'x-honeypot-token: YOUR_TOKEN' \
+curl -H "x-honeypot-token: $HONEYPOT_MONITOR_TOKEN" \
   'http://localhost:3000/api/honeypot/hits?minutes=60'
-curl -H 'x-honeypot-token: YOUR_TOKEN' \
+curl -H "x-honeypot-token: $HONEYPOT_MONITOR_TOKEN" \
   'http://localhost:3000/api/honeypot/export?minutes=1440' -o hits.csv
 ```
 
