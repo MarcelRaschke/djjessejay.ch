@@ -105,7 +105,7 @@ dead" from "Worker alive, site not served".
    not merely the old config back.
    The earlier "NXDOMAIN cannot be claimed" reasoning no longer applies: a
    `cy8er` record now exists, and this file requires that it be documented and
-   kept accurate.
+   kept accurate. (Last re-verified 2026-12-30; see the host section below.)
 
 ## Domain Overview
 
@@ -468,6 +468,7 @@ Re-verified with a browser user agent on 2026-12-23:
 - Impact: none any more. The orchestrator was **retired on 2026-12-23** — see "Still open" above. `TUNNEL_MERGE_HOST`, the queue bindings and the cron are removed, `/merge-job` answers `410 Gone`, and the deploy job was removed from its workflow. Before retirement the risk was that accepted jobs would fail in the queue consumer and dead-letter after 3 retries; nothing accepts jobs now.
 - A registered record cannot be taken over by a third party, but resolving to a dead origin is still a serving failure rather than a protection. The Worker side is retired; the record itself is the remaining loose end. Either point it at a documented merge server, or delete the record so the zone stops advertising a host this project does not serve.
 - Re-verified 2026-12-23: resolution to `188.114.96.0` / `188.114.97.0` and the `530` interstitial both still hold on `/`. The origin tunnel has not been restored.
+- Re-verified 2026-12-30: unchanged. `/`, `/health` and `/merge-job` all answer `530` with the Cloudflare interstitial, and DNS still resolves to `188.114.96.0` / `188.114.97.0`. A bare `curl` default user agent receives a `403` challenge (`cf-mitigated: challenge`) instead of the `530` — the same bot-management behaviour documented under *Verification environment*, not a state change; the `530` behind a browser user agent remains the authoritative observation.
 
 ### djjj-4z6.pages.dev
 
