@@ -105,7 +105,10 @@ dead" from "Worker alive, site not served".
    not merely the old config back.
    The earlier "NXDOMAIN cannot be claimed" reasoning no longer applies: a
    `cy8er` record now exists, and this file requires that it be documented and
-   kept accurate.
+   kept accurate. Re-verified 2026-12-30 with a browser user agent: resolution
+   and the `530` interstitial on `/` and `/health` are unchanged. A bare `curl`
+   user agent now receives a `403` "Just a moment" challenge on both paths
+   instead, so the bot-management caveat applies to this host too.
 
 ## Domain Overview
 
@@ -458,6 +461,14 @@ Re-verified with a browser user agent on 2026-12-23:
 | `https://djjessejay-ch.paulimausizu.chatgpt.site/` | `200`, 49,654 bytes |
 | `https://2b0ff70ea2347c1e25d4c32c661d6356.r2.cloudflarestorage.com/` | `502` from the proxy — not an observation of R2 |
 
+Re-verified with a browser user agent on 2026-12-30 (hermes pass only):
+
+| Probe | Observed |
+| --- | --- |
+| `https://hermes.cy8er.djjessejay.ch/` | `530`, Cloudflare "Origin DNS error" interstitial, unchanged |
+| `https://hermes.cy8er.djjessejay.ch/health` | `530`, Cloudflare "Origin DNS error" interstitial, unchanged |
+| `https://cy8er.djjessejay.ch/` | `502` with a 12-byte `bad gateway` body and no `cf-ray` — the proxy response, not an observation; the name still has no A record |
+
 ### hermes.cy8er.djjessejay.ch
 
 **Status**: Configured, but has no reachable origin — `530 Origin DNS error` (verified 2026-12-22).
@@ -468,6 +479,7 @@ Re-verified with a browser user agent on 2026-12-23:
 - Impact: none any more. The orchestrator was **retired on 2026-12-23** — see "Still open" above. `TUNNEL_MERGE_HOST`, the queue bindings and the cron are removed, `/merge-job` answers `410 Gone`, and the deploy job was removed from its workflow. Before retirement the risk was that accepted jobs would fail in the queue consumer and dead-letter after 3 retries; nothing accepts jobs now.
 - A registered record cannot be taken over by a third party, but resolving to a dead origin is still a serving failure rather than a protection. The Worker side is retired; the record itself is the remaining loose end. Either point it at a documented merge server, or delete the record so the zone stops advertising a host this project does not serve.
 - Re-verified 2026-12-23: resolution to `188.114.96.0` / `188.114.97.0` and the `530` interstitial both still hold on `/`. The origin tunnel has not been restored.
+- Re-verified 2026-12-30: resolution and the `530` interstitial still hold on `/` and on `/health` with a browser user agent. The origin tunnel has not been restored. A bare `curl` user agent now receives a `403` "Just a moment" challenge on both paths — bot management now covers this host — so browser-agent probes remain mandatory here. `cy8er.djjessejay.ch` still has no A record; the bare-`curl` `502` against it carried no `cf-ray` and a 12-byte `bad gateway` body, which is the proxy response, not a zone observation.
 
 ### djjj-4z6.pages.dev
 
