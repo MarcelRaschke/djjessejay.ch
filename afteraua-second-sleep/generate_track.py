@@ -18,14 +18,17 @@ t = np.arange(N) / SR
 L = np.zeros(N)
 R = np.zeros(N)
 
+
 def sec(start_s, dur_s):
     a, b = int(start_s * SR), min(int((start_s + dur_s) * SR), N)
     return a, b
 
+
 def kick(sig, start_s, gain=0.9):
     """Sine-Drop 150→45 Hz, Decay 0.25 s"""
     a, b = sec(start_s, 0.25)
-    if b <= a: return
+    if b <= a:
+        return
     n = b - a
     tt = np.arange(n) / SR
     f = 45 + 105 * np.exp(-tt * 30)
@@ -33,9 +36,11 @@ def kick(sig, start_s, gain=0.9):
     w = gain * env * np.sin(2 * np.pi * np.cumsum(f) / SR)
     sig[a:b] += w
 
+
 def hat(sig, start_s, gain=0.15, dur=0.04):
     a, b = sec(start_s, dur)
-    if b <= a: return
+    if b <= a:
+        return
     n = b - a
     tt = np.arange(n) / SR
     noise = np.random.default_rng(7).standard_normal(n)
@@ -45,18 +50,23 @@ def hat(sig, start_s, gain=0.15, dur=0.04):
     env = np.exp(-tt * 90)
     sig[a:b] += gain * env * hp / (np.abs(hp).max() + 1e-9)
 
+
 def bass(sig, start_s, freq, dur_s, gain=0.35):
     a, b = sec(start_s, dur_s)
-    if b <= a: return
+    if b <= a:
+        return
     tt = np.arange(b - a) / SR
     env = np.minimum(tt / 0.01, 1) * np.exp(-tt * 2.2)
-    w = gain * env * (np.sin(2 * np.pi * freq * tt) + 0.3 * np.sin(4 * np.pi * freq * tt))
+    w = gain * env * (np.sin(2 * np.pi * freq * tt) +
+                      0.3 * np.sin(4 * np.pi * freq * tt))
     sig[a:b] += w
+
 
 def pad(sigL, sigR, start_s, dur_s, chord, gain=0.10, pan=0.0):
     """Frequenzen in Hz, weiche Attack/Release"""
     a, b = sec(start_s, dur_s)
-    if b <= a: return
+    if b <= a:
+        return
     tt = np.arange(b - a) / SR
     attack = np.minimum(tt / (dur_s * 0.4), 1)
     release = np.minimum((dur_s - tt) / (dur_s * 0.4), 1)
@@ -69,7 +79,10 @@ def pad(sigL, sigR, start_s, dur_s, chord, gain=0.10, pan=0.0):
     sigL[a:b] += w * env * (1 - max(pan, 0))
     sigR[a:b] += w * env * (1 - max(-pan, 0))
 
-NOTE = lambda semi: 440.0 * 2 ** (semi / 12)
+
+def NOTE(semi): return 440.0 * 2 ** (semi / 12)
+
+
 Am = [NOTE(-3), NOTE(0), NOTE(4)]          # a, c, e
 Fmaj = [NOTE(-7), NOTE(-3), NOTE(0)]       # f, a, c
 Cmaj = [NOTE(-9), NOTE(-5), NOTE(-1)]      # c, e, g
@@ -90,7 +103,8 @@ for k, off in enumerate([0, BEAT * 1.5, BEAT * 3]):
     tt = np.arange(b - a) / SR
     env = np.exp(-tt * 5) * 0.12
     w = env * np.sin(2 * np.pi * NOTE(12) * tt)
-    L[a:b] += w; R[a:b] += w * 0.8
+    L[a:b] += w
+    R[a:b] += w * 0.8
 
 # ============ AKT 2 — Die Gegenbewegung (72 Takte) ============
 start = T1 * BAR
@@ -112,7 +126,8 @@ for i in range(72):
     # Spannungspads ab Takt 16
     if i >= 16:
         chord = [Am, Fmaj, Cmaj, Gmaj][i % 4]
-        pad(L, R, pos, BAR * 1.02, chord, gain=0.06, pan=(-0.3 if i % 2 else 0.3))
+        pad(L, R, pos, BAR * 1.02, chord, gain=0.06,
+            pan=(-0.3 if i % 2 else 0.3))
     # Peak-Abschnitt (Takt 24–40): zusätzliche Oktav-Bass
     if 24 <= i < 40:
         for beat in range(4):
@@ -137,7 +152,8 @@ for i in range(24):
             hat(L, pos + (beat + 0.5) * BEAT, gain=0.06)
         bass(L, pos, chord[0] / 2, BAR * 0.9, gain=0.18)
         bass(R, pos, chord[0] / 2, BAR * 0.9, gain=0.18)
-    pad(L, R, pos, BAR * 1.08, chord, gain=0.13, pan=(0.25 if i % 2 else -0.25))
+    pad(L, R, pos, BAR * 1.08, chord, gain=0.13,
+        pan=(0.25 if i % 2 else -0.25))
 # Schluss-Chime: Motiv kehrt gereinigt zurueck
 end_pos = start + 20 * BAR
 for k, off in enumerate([0, BEAT * 2, BEAT * 4]):
@@ -149,18 +165,23 @@ for k, off in enumerate([0, BEAT * 2, BEAT * 4]):
     R[a:b] += w * (0.7 if k % 2 == 0 else 1.0)
 
 # ============ Master ============
+
+
 def softclip(x):
     return np.tanh(x * 1.2) * 0.85
 
+
 # fade in/out
-fi = int(0.05 * SR); fo = int(2.0 * SR)
+fi = int(0.05 * SR)
+fo = int(2.0 * SR)
 for sig in (L, R):
     sig[:fi] *= np.linspace(0, 1, fi)
     sig[-fo:] *= np.linspace(1, 0, fo)
 
 L, R = softclip(L), softclip(R)
 peak = max(np.abs(L).max(), np.abs(R).max())
-if peak > 0: L, R = L / peak * 0.95, R / peak * 0.95
+if peak > 0:
+    L, R = L / peak * 0.95, R / peak * 0.95
 
 mono = ((L + R) * 0.5 * 32767).astype(np.int16)
 
