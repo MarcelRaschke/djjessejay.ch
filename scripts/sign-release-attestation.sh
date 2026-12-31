@@ -39,6 +39,13 @@ cosign attest-blob "$artifact" \
   --bundle "$BUNDLE"
 echo "::endgroup::"
 
+echo "::group::Publish GitHub Artifact Attestation for reconstructed tag object"
+gh attestation attest "$artifact" \
+  --repo "$REPO" \
+  --predicate-type "$PREDICATE_TYPE" \
+  --predicate "$workdir/predicate.json"
+echo "::endgroup::"
+
 echo "::group::Pin signer identity for the provenance gate"
 python3 - "$BUNDLE" > "$workdir/leaf.der" <<'PY'
 import base64, json, sys
