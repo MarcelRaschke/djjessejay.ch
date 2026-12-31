@@ -1,5 +1,8 @@
 # CLAUDE.md — AI Assistant Guide for djjessejay.ch
 
+Repository-wide instructions for coding agents are in [`AGENTS.md`](AGENTS.md).
+This file provides additional project context for Claude Code.
+
 ## Project Overview
 
 This is the personal website of **DJ Jesse Jay** (Michael Fellner), a professional DJ from Zürich, Switzerland active since 1997. He is known for his radio show "Blue Dimension" (formerly "Galaxy Space Night") on Radio LoRa, playing progressive, house, techno, and deep house music.
