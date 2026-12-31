@@ -24,6 +24,15 @@ database_name = "event-datamining"
 database_id = "82704ee7-fcba-4564-98eb-9d8f9edc0609"
 migrations_dir = "migrations"
 
+# /api/* und /kontakt beantwortet der Worker djjj-origin-api über diese Bindung.
+# `wrangler deploy` übernimmt nur Bindungen aus dieser Datei: fehlt der Block,
+# entfernt der nächste Deploy die Bindung, /kontakt antwortet mit 404 und /api/*
+# fällt auf den Access-Weg unten zurück.
+# Der Quellcode von djjj-origin-api liegt nicht in diesem Repository (docs/JJ80.md).
+[[services]]
+binding = "API_SERVICE"
+service = "djjj-origin-api"
+
 # 03:17 UTC: Tagesaggregat für gestern, Löschfristen (Rohdaten 400 Tage).
 [triggers]
 crons = ["17 3 * * *"]

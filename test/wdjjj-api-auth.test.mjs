@@ -106,3 +106,72 @@ test('API_ORIGIN_PORT cannot redirect the token to another host', async () => {
   assert.equal(u.port, '');
   assert.equal(u.search, '?x=1');
 });
+
+// Service binding API_SERVICE -> Worker djjj-origin-api.
+function serviceStub(reply = () => Response.json({ status: 'healthy' })) {
+  const calls = [];
+  return { calls, fetch: async (req) => { calls.push({ url: req.url, method: req.method, headers: req.headers, body: await req.text() }); return reply(); } };
+}
+
+test('with the service binding the API never leaves over the public origin', async () => {
+  seen = [];
+  const API_SERVICE = serviceStub();
+  const headers = { accept: 'application/json', 'cf-connecting-ip': '192.0.2.1', cookie: 'sid=1', authorization: 'Bearer x', 'cf-access-client-id': 'evil', 'cf-access-jwt-assertion': 'forged', 'x-forwarded-for': '198.51.100.9' };
+  const res = await worker.fetch(new Request('https://djjessejay.ch/api/health?x=1', { headers }), { ...ENV, API_SERVICE }, {});
+  assert.equal(res.status, 200);
+  assert.equal(seen.length, 0);
+  assert.equal(API_SERVICE.calls.length, 1);
+  const call = API_SERVICE.calls[0];
+  assert.equal(call.url, 'https://api.internal/api/health?x=1');
+  assert.equal(call.headers.get('accept'), 'application/json');
+  assert.equal(call.headers.get('cf-connecting-ip'), '192.0.2.1');
+  for (const name of ['cookie', 'authorization', 'cf-access-client-id', 'cf-access-client-secret', 'cf-access-jwt-assertion', 'x-forwarded-for']) assert.equal(call.headers.get(name), null, name);
+  assert.equal(res.headers.get('cache-control'), 'no-store');
+  assert.equal(res.headers.get('x-proxy'), 'wdjjj');
+  assert.match(res.headers.get('content-security-policy'), /default-src 'self'/);
+});
+
+test('POST bodies reach the API Worker, other methods are refused before it', async () => {
+  const API_SERVICE = serviceStub();
+  const init = { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"a":1}' };
+  assert.equal((await worker.fetch(new Request('https://djjessejay.ch/api/contact', init), { API_SERVICE }, {})).status, 200);
+  assert.equal(API_SERVICE.calls[0].method, 'POST');
+  assert.equal(API_SERVICE.calls[0].body, '{"a":1}');
+  for (const method of ['DELETE', 'PUT', 'PATCH', 'OPTIONS']) {
+    const res = await worker.fetch(new Request('https://djjessejay.ch/api/health', { method }), { API_SERVICE }, {});
+    assert.equal(res.status, 405, method);
+    assert.equal(res.headers.get('allow'), 'GET, HEAD, POST');
+  }
+  assert.equal(API_SERVICE.calls.length, 1);
+});
+
+test('/kontakt serves the contact page of the API Worker, read-only', async () => {
+  const API_SERVICE = serviceStub(() => new Response('<!doctype html>', { headers: { 'content-type': 'text/html' } }));
+  for (const path of ['/kontakt', '/kontakt/', '/kontakt?x=1']) {
+    const res = await worker.fetch(new Request(`https://djjessejay.ch${path}`), { API_SERVICE }, {});
+    assert.equal(res.status, 200, path);
+    assert.equal(res.headers.get('cache-control'), 'no-store', path);
+    assert.equal(API_SERVICE.calls.at(-1).url, 'https://api.internal/api/contact', path);
+  }
+  const post = await worker.fetch(new Request('https://djjessejay.ch/kontakt', { method: 'POST', body: 'x' }), { API_SERVICE }, {});
+  assert.equal(post.status, 405);
+  assert.equal(post.headers.get('allow'), 'GET, HEAD');
+  assert.equal(API_SERVICE.calls.length, 3);
+});
+
+test('a failing API Worker answers 503 without details, foreign hosts get 404', async () => {
+  const API_SERVICE = serviceStub(() => { throw new Error('secret detail'); });
+  const res = await worker.fetch(new Request('https://djjessejay.ch/api/health'), { API_SERVICE }, {});
+  assert.equal(res.status, 503);
+  assert.deepEqual(await res.json(), { status: 'unavailable' });
+  const before = API_SERVICE.calls.length;
+  assert.equal((await worker.fetch(new Request('https://other.djjessejay.ch/api/health'), { API_SERVICE }, {})).status, 404);
+  assert.equal(API_SERVICE.calls.length, before);
+});
+
+test('wrangler.toml declares the service binding the Worker relies on', () => {
+  // A deploy keeps only the bindings of this file. Without the block the next
+  // deploy silently removes /kontakt and the regular API path.
+  const config = readFileSync(join(root, 'infra/cloudflare/wrangler.toml'), 'utf8');
+  assert.match(config, /^\[\[services\]\]\nbinding = "API_SERVICE"\nservice = "djjj-origin-api"$/m);
+});
