@@ -9,7 +9,9 @@ on:
         default: 'v7.0.0'
 
 permissions:
+  attestations: write
   contents: write
+  id-token: write
 
 concurrency:
   group: provenance-sign-${{ inputs.tag }}
@@ -37,6 +39,7 @@ jobs:
       - name: Commit attestation bundle
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
