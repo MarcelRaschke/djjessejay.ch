@@ -73,6 +73,17 @@
   .sc-embed iframe {
     width: 100%; height: 300px; border: 0; border-radius: 8px;
   }
+  .demo-track {
+    max-width: 900px; margin: 0 auto 2rem; padding: 1.2rem 1.5rem;
+    background: var(--card); border: 1px solid var(--line); border-radius: 8px;
+  }
+  .demo-track h3 {
+    font-size: 0.85rem; font-weight: 400; letter-spacing: 0.08em;
+    color: var(--accent); margin-bottom: 0.6rem;
+  }
+  .demo-track p { color: var(--dim); font-size: 0.78rem; margin-bottom: 0.6rem; }
+  .demo-track audio { width: 100%; height: 36px; }
+
   .sc-embed .placeholder {
     background: var(--card); border: 1px dashed var(--line);
     border-radius: 8px; padding: 1.5rem; color: var(--dim); font-size: 0.85rem;
@@ -101,6 +112,14 @@
   <div class="placeholder">
     SoundCloud-Playlist noch nicht verknüpft — trage deine Playlist-URL im Script ein
   </div>
+</div>
+
+<div class="demo-track">
+  <h3>▶ GENERATIVE PREVIEW · „SECOND SLEEP“ (3:56 · 122 BPM)</h3>
+  <p>Komplett synthetisiert (reine Tonerzeugung, keine Samples) —
+     Miniatur der Set-Dramaturgie: Akt 1 Ambient → Akt 2 Techno-Peak
+     mit Break → Akt 3 Morgen. Generiert von <code>generate_track.py</code>.</p>
+  <audio controls preload="metadata" src="preview-track.wav"></audio>
 </div>
 
 <main class="curve-wrap">
