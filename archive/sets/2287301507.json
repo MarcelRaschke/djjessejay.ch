@@ -1,0 +1,46 @@
+{
+  "id": "set:sc-2287301507",
+  "type": "Set",
+  "title": "2026_03_14 Onkel Gollum 6.5",
+  "artist": "artist:dj-jesse-jay",
+  "series": "Onkel Gollum",
+  "platform": "soundcloud",
+  "guid": "tag:soundcloud,2010:tracks/2287301507",
+  "platform_track_id": "2287301507",
+  "canonical_url": "https://soundcloud.com/jessejay/2026_03_14-onkel-gollum-6-5",
+  "media_url": "https://feeds.soundcloud.com/stream/2287301507-jessejay-2026_03_14-onkel-gollum-6-5.mp3",
+  "published_at": "2026-03-20",
+  "published_at_precision": "day",
+  "airdate": "2026-03-14",
+  "airdate_precision": "day",
+  "duration": "01:59:59",
+  "duration_seconds": 7199,
+  "byte_length": 287996416,
+  "valid_time": {
+    "start": "2026-03-14",
+    "end": null,
+    "precision": "day"
+  },
+  "observed_time": "2026-12-22",
+  "last_seen_at": "2026-12-22",
+  "sourceClass": "P5",
+  "sources": [
+    "soundcloud:jessejay"
+  ],
+  "status": "unreviewed",
+  "confidence": 0.0,
+  "review_state": "human_review_required",
+  "archive_type": "longform_dj_set",
+  "cue_grid_verified": false,
+  "tracklist_verified": false,
+  "artwork_verified": false,
+  "copyright_status": "unknown",
+  "ai_generated_material": "unknown",
+  "description": "14.03.2026, Onkel Gollum 6.5 Party @ Club Schlaflos Aarau",
+  "derived": {
+    "slug": "2026-03-14-onkel-gollum-6-5",
+    "series_evidence": "title",
+    "airdate_evidence": "title",
+    "bitrate_kbps": 320.0
+  }
+}

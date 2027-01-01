@@ -6,6 +6,7 @@ import io
 import json
 from pathlib import Path
 import shutil
+import subprocess
 import tarfile
 import tempfile
 import threading
@@ -47,10 +48,13 @@ class PublicProvenanceTests(unittest.TestCase):
             + b"',t:'MTc5NzU3MzUwMg==',u:'" + b'b' * 32
             + b"',ut:'" + b'_' * 194 + b"'" + CHECK.TAIL + ray + CHECK.END
         )
-        for path in ('', 'index.html', CHECK.FILES[4]):
+        for path in ('', 'index.html', CHECK.FILES[4], CHECK.FILES[6]):
             original = (self.site / (path or 'index.html')).read_bytes()
             anchor = (b'<body>' if path == CHECK.FILES[4]
                       else b'<link rel="canonical"')
+            if path == CHECK.FILES[6]:
+                anchor = (b'<link rel="icon" href="favicon.svg" '
+                          b'type="image/svg+xml">')
             page = original.replace(anchor, CHECK.SEARCH + anchor, 1)
             page = page.replace(b'</body>', script + b'</body>', 1)
             self.assertEqual(len(page) - len(original), 1127)
@@ -62,6 +66,8 @@ class PublicProvenanceTests(unittest.TestCase):
                 page.replace(CHECK.SEARCH, CHECK.SEARCH * 2),
                 page.replace(b'agent:method', b'agent:other'),
                 page.replace(b'</body>', b'<script>x()</script></body>'),
+                page.replace(b'4-DECK BROWSER WORKSTATION', b'Changed title')
+                if path == CHECK.FILES[6] else
                 page.replace(b'DJ Jesse Jay', b'Changed claim'),
             ):
                 self.assertNotEqual(CHECK.edge_payload(path, bad), original)
@@ -88,6 +94,51 @@ class PublicProvenanceTests(unittest.TestCase):
         (self.site / CHECK.FILES[4]).unlink()
         with self.assertRaises(FileNotFoundError):
             CHECK.check_site(self.site)
+
+    def test_missing_ivdj_rejected(self):
+        (self.site / CHECK.FILES[6]).unlink()
+        with self.assertRaises(FileNotFoundError):
+            CHECK.check_site(self.site)
+
+    def test_bdsn_requires_actual_source_commit_and_exact_bytes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp)
+            (source / 'public').mkdir()
+            (source / 'public/index.html').write_text('<html>fixture</html>')
+            subprocess.run(['git', 'init', '-q', str(source)], check=True)
+            subprocess.run(['git', '-C', str(source), 'add', '.'], check=True)
+            subprocess.run(['git', '-C', str(source), '-c', 'user.name=Test',
+                            '-c', 'user.email=test@example.invalid',
+                            'commit', '-qm', 'fixture'], check=True)
+            commit = subprocess.check_output(
+                ['git', '-C', str(source), 'rev-parse', 'HEAD'], text=True,
+            ).strip()
+            (self.site / 'BDSN').mkdir()
+            shutil.copyfile(source / 'public/index.html',
+                            self.site / CHECK.BDSN_FILES[0])
+            marker = self.site / CHECK.BDSN_FILES[1]
+            marker.write_text(commit + '\n')
+            with self.assertRaisesRegex(ValueError, 'without bound'):
+                CHECK.check_site(self.site, True)
+            result = CHECK.check_site(self.site, True, commit, source)
+            self.assertEqual(result['bdsnRelease'], commit)
+            self.assertEqual({x['path'] for x in result['files']},
+                             set((*CHECK.FILES, *CHECK.BDSN_FILES)))
+            self.assertEqual(
+                CHECK.check_site(self.site, False, commit, source), result,
+            )
+            with self.assertRaisesRegex(ValueError, 'checkout commit'):
+                CHECK.check_site(self.site, True, 'f' * 40, source)
+            marker.write_text('f' * 40 + '\n')
+            with self.assertRaisesRegex(ValueError, 'version marker'):
+                CHECK.check_site(self.site, True, commit, source)
+            marker.write_text(commit + '\n')
+            (self.site / CHECK.BDSN_FILES[0]).write_text('tampered')
+            with self.assertRaisesRegex(ValueError, 'staged/source drift'):
+                CHECK.check_site(self.site, True, commit, source)
+            (source / 'public/index.html').write_text('tampered')
+            with self.assertRaisesRegex(ValueError, 'staged/source drift'):
+                CHECK.check_site(self.site, True, commit, source)
 
     def test_altered_badge_rejected(self):
         (self.site / CHECK.FILES[5]).write_text('COMPLETE')
@@ -174,6 +225,42 @@ class PublicProvenanceTests(unittest.TestCase):
     def test_unexpected_tar_member_rejected(self):
         with self.assertRaisesRegex(ValueError, 'unexpected Pages tar'):
             UPLOAD.verify(self.package(extra=True), self.site)
+
+
+class DownloadZipTests(unittest.TestCase):
+    MISSING = subprocess.CompletedProcess(
+        [], 1, b'{"message":"Not Found"}', b'gh: Not Found (HTTP 404)\n',
+    )
+    READY = subprocess.CompletedProcess([], 0, b'zip-bytes', b'')
+
+    def download(self, results):
+        with patch.object(
+            UPLOAD.subprocess, 'run', side_effect=results,
+        ) as run, patch.object(
+            UPLOAD.time, 'sleep',
+        ) as sleep, contextlib.redirect_stdout(io.StringIO()):
+            try:
+                return UPLOAD.download_zip('owner/repo', 7, attempts=3)
+            finally:
+                self.calls = run.call_count
+                self.sleeps = sleep.call_count
+
+    def test_retries_until_zip_is_available(self):
+        data = self.download([self.MISSING, self.MISSING, self.READY])
+        self.assertEqual(data, b'zip-bytes')
+        self.assertEqual((self.calls, self.sleeps), (3, 2))
+
+    def test_persistent_404_fails(self):
+        with self.assertRaisesRegex(ValueError, 'ZIP unavailable'):
+            self.download([self.MISSING] * 3)
+        self.assertEqual((self.calls, self.sleeps), (3, 2))
+
+    def test_other_errors_are_not_retried(self):
+        for message in (b'gh: Forbidden (HTTP 403)', b'connection reset'):
+            failed = subprocess.CompletedProcess([], 1, b'', message)
+            with self.assertRaises(subprocess.CalledProcessError):
+                self.download([failed, self.READY])
+            self.assertEqual((self.calls, self.sleeps), (1, 0))
 
 
 if __name__ == '__main__':

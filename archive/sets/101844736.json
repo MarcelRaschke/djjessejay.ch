@@ -1,0 +1,46 @@
+{
+  "id": "set:sc-101844736",
+  "type": "Set",
+  "title": "Remember The Time! Live Recording, FamilyAffair Classixx (CSD)",
+  "artist": "artist:dj-jesse-jay",
+  "series": null,
+  "platform": "soundcloud",
+  "guid": "tag:soundcloud,2010:tracks/101844736",
+  "platform_track_id": "101844736",
+  "canonical_url": "https://soundcloud.com/jessejay/remember-the-time-live",
+  "media_url": "https://feeds.soundcloud.com/stream/101844736-jessejay-remember-the-time-live.mp3",
+  "published_at": "2013-07-20",
+  "published_at_precision": "day",
+  "airdate": null,
+  "airdate_precision": "unknown",
+  "duration": "01:24:56",
+  "duration_seconds": 5096,
+  "byte_length": 101843332,
+  "valid_time": {
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+  },
+  "observed_time": "2026-12-22",
+  "last_seen_at": "2026-12-22",
+  "sourceClass": "P5",
+  "sources": [
+    "soundcloud:jessejay"
+  ],
+  "status": "unreviewed",
+  "confidence": 0.0,
+  "review_state": "human_review_required",
+  "archive_type": "longform_dj_set",
+  "cue_grid_verified": false,
+  "tracklist_verified": false,
+  "artwork_verified": false,
+  "copyright_status": "unknown",
+  "ai_generated_material": "unknown",
+  "description": "Remember The Time! Live Recording, FamilyAffair Classixx (CSD) by DJ Jesse Jay",
+  "derived": {
+    "slug": "remember-the-time-live-recording-familyaffair-classixx-csd",
+    "series_evidence": null,
+    "airdate_evidence": null,
+    "bitrate_kbps": 159.9
+  }
+}

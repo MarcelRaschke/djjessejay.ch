@@ -1,0 +1,46 @@
+{
+  "id": "set:sc-287214735",
+  "type": "Set",
+  "title": "DR0000_0095.mp3",
+  "artist": "artist:dj-jesse-jay",
+  "series": null,
+  "platform": "soundcloud",
+  "guid": "tag:soundcloud,2010:tracks/287214735",
+  "platform_track_id": "287214735",
+  "canonical_url": "https://soundcloud.com/jessejay/dr0000_0095mp3",
+  "media_url": "https://feeds.soundcloud.com/stream/287214735-jessejay-dr0000_0095mp3.mp3",
+  "published_at": "2018-03-24",
+  "published_at_precision": "day",
+  "airdate": null,
+  "airdate_precision": "unknown",
+  "duration": "05:58:12",
+  "duration_seconds": 21492,
+  "byte_length": 859615820,
+  "valid_time": {
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+  },
+  "observed_time": "2026-12-22",
+  "last_seen_at": "2026-12-22",
+  "sourceClass": "P5",
+  "sources": [
+    "soundcloud:jessejay"
+  ],
+  "status": "unreviewed",
+  "confidence": 0.0,
+  "review_state": "human_review_required",
+  "archive_type": "longform_dj_set",
+  "cue_grid_verified": false,
+  "tracklist_verified": false,
+  "artwork_verified": false,
+  "copyright_status": "unknown",
+  "ai_generated_material": "unknown",
+  "description": "DR0000_0095.mp3 by DJ Jesse Jay",
+  "derived": {
+    "slug": "dr0000-0095-mp3",
+    "series_evidence": null,
+    "airdate_evidence": null,
+    "bitrate_kbps": 320.0
+  }
+}

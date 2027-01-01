@@ -92,6 +92,10 @@ jobs:
         env:
           AUDIT_EXCEPTIONS_DOC: docs/SECURITY_EXCEPTIONS.md
 
+      - name: npm audit high+ (control-center/foss/api production dependencies)
+        working-directory: control-center/foss/api
+        run: npm audit --audit-level=high --omit=dev
+
   secret-scan:
     name: Secret scan
     runs-on: ubuntu-latest

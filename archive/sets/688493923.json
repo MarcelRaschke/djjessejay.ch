@@ -1,0 +1,46 @@
+{
+  "id": "set:sc-688493923",
+  "type": "Set",
+  "title": "Secret Garden 28.09.19",
+  "artist": "artist:dj-jesse-jay",
+  "series": null,
+  "platform": "soundcloud",
+  "guid": "tag:soundcloud,2010:tracks/688493923",
+  "platform_track_id": "688493923",
+  "canonical_url": "https://soundcloud.com/jessejay/secret-garden-280919",
+  "media_url": "https://feeds.soundcloud.com/stream/688493923-jessejay-secret-garden-280919.mp3",
+  "published_at": "2019-09-29",
+  "published_at_precision": "day",
+  "airdate": "2019-09-28",
+  "airdate_precision": "day",
+  "duration": "01:30:50",
+  "duration_seconds": 5450,
+  "byte_length": 87199241,
+  "valid_time": {
+    "start": "2019-09-28",
+    "end": null,
+    "precision": "day"
+  },
+  "observed_time": "2026-12-22",
+  "last_seen_at": "2026-12-22",
+  "sourceClass": "P5",
+  "sources": [
+    "soundcloud:jessejay"
+  ],
+  "status": "unreviewed",
+  "confidence": 0.0,
+  "review_state": "human_review_required",
+  "archive_type": "longform_dj_set",
+  "cue_grid_verified": false,
+  "tracklist_verified": false,
+  "artwork_verified": false,
+  "copyright_status": "unknown",
+  "ai_generated_material": "unknown",
+  "description": "Die Ex-Laby-DJs halten wieder Einzug in der Alte Kaserne. Unter dem Titel Secret Garden besuchen DJs des ehemaligen Labyrinth die Alte Kaserne im Herzen des Zürcher Kreis 4. Thomi B., Jesse Jay, Willi P und Tokee werden in dieser Nacht Deep, Techno, Progressive und Psy Trance servieren. Unterstützung erhalten sie zudem von den Resident DJs der Alten Kaserne Bobby Bella und Ambient P. --------------------------------------------- Ex-Labyrinth Club DJs: :: THOMI B :: JESSE JAY :: WILLI P :: TOKEE Alte Kaserne Resident DJs: :: BOBBY BELLA :: AMBIENT P.",
+  "derived": {
+    "slug": "secret-garden-28-09-19",
+    "series_evidence": null,
+    "airdate_evidence": "title",
+    "bitrate_kbps": 128.0
+  }
+}

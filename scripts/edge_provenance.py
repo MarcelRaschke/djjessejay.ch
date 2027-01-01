@@ -17,12 +17,17 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 import zipfile
 
 
-HTML = ('index.html', 'presskit/ARCHIVE_CITATION_APPENDIX.html')
+HTML = ('index.html', 'presskit/ARCHIVE_CITATION_APPENDIX.html',
+        'ivdj-supreme.html')
 FILES = (
     HTML[0], 'website/archive-status.json', 'website/provenance.json',
     'website/schema.org.jsonld', HTML[1], 'assets/provenance-status.svg',
+    HTML[2],
 )
 MARKER = 'website/deploy-provenance.json'
+BDSN_HTML = 'BDSN/index.html'
+BDSN_MARKER = 'BDSN/bdsn-version.txt'
+BDSN_FILES = (BDSN_HTML, BDSN_MARKER)
 ORIGIN = 'https://marcelraschke.github.io/djjessejay.ch'
 EDGE = 'https://djjessejay.ch'
 TRUSTED_KEY = Path(__file__).resolve().parents[1] / (
@@ -119,16 +124,28 @@ def artifact_files(blob, digest, commit):
                 continue
             need(member.isfile() and name not in seen, 'invalid TAR member')
             seen.add(name)
-            if name in (*FILES, MARKER):
+            if name in (*FILES, *BDSN_FILES, MARKER):
                 need(member.size <= MAX_FILE, 'provenance file too large')
                 selected[name] = archive.extractfile(member).read()
-    need(set(selected) == set((*FILES, MARKER)), 'artifact membership')
+    need(set((*FILES, MARKER)) <= set(selected), 'artifact membership')
     manifest = parse(selected[MARKER])
     need(manifest.get('schemaVersion') == 1 and
          manifest.get('sourceCommit') == commit, 'manifest commit mismatch')
     entries = manifest['files']
-    need(len(entries) == len(FILES) and
-         {e['path'] for e in entries} == set(FILES), 'manifest inventory')
+    paths = FILES
+    if (any(name.startswith('BDSN/') for name in seen) or
+            'bdsnRelease' in manifest):
+        release = manifest.get('bdsnRelease', '')
+        need(isinstance(release, str) and
+             re.fullmatch('[a-f0-9]{40}', release) is not None,
+             'missing or invalid BDSN release')
+        paths = (*FILES, *BDSN_FILES)
+        need(set(BDSN_FILES) <= set(selected), 'BDSN artifact membership')
+        need(selected[BDSN_MARKER] == (release + '\n').encode(),
+             'BDSN release marker mismatch')
+    need(set(selected) == set((*paths, MARKER)), 'artifact membership')
+    need(len(entries) == len(paths) and
+         {e['path'] for e in entries} == set(paths), 'manifest inventory')
     for row in entries:
         data = selected[row['path']]
         need(row['size'] == len(data) and row['sha256'] == sha(data),
@@ -137,12 +154,21 @@ def artifact_files(blob, digest, commit):
 
 
 def offsets(path, data):
-    anchor = b'<link rel="canonical"' if path == HTML[0] else b'<body>'
-    need(path in HTML and data.count(anchor) == 1 and
+    anchors = {
+        HTML[0]: b'<link rel="canonical"',
+        HTML[1]: b'<body>',
+        HTML[2]: b'<link rel="icon" href="favicon.svg" type="image/svg+xml">',
+        BDSN_HTML: b'<link rel="stylesheet" href="assets/site.css">',
+    }
+    need(path in anchors, 'unsupported HTML path: ' + path)
+    anchor = anchors[path]
+    need(path in (*HTML, BDSN_HTML) and data.count(anchor) == 1 and
          data.count(b'</body>') == 1, 'HTML anchors: ' + path)
     sfa = data.index(anchor)
     jsd = data.index(b'</body>')
-    if path == HTML[0]:
+    if path in (HTML[0], HTML[2], BDSN_HTML):
+        need(data.count(b'<head>') == data.count(b'</head>') == 1,
+             'head anchors: ' + path)
         need(data.index(b'<head>') < sfa < data.index(b'</head>'),
              'SFA outside head')
     else:
@@ -154,19 +180,24 @@ def candidate(files, commit, run_id, artifact_id, digest):
     need(type(run_id) is int and run_id > 0 and
          type(artifact_id) is int and artifact_id > 0, 'invalid GitHub IDs')
     rules = []
-    for path in HTML:
+    html_paths = (*HTML, BDSN_HTML) if BDSN_HTML in files else HTML
+    for path in html_paths:
         sfa, jsd = offsets(path, files[path])
         rules.append({
             'path': path, 'sha256': sha(files[path]),
             'size': len(files[path]), 'sfa_offset': sfa, 'jsd_offset': jsd,
         })
-    return {
+    policy = {
         'schema': 'djjj.edge-policy/1', 'scope': 'PUBLIC_EDGE_INTEGRITY',
         'sourceCommit': commit, 'runId': run_id, 'artifactId': artifact_id,
         'artifactSha256': digest, 'manifestSha256': sha(files[MARKER]),
         'sfaSha256': sha(SFA), 'jsdTemplateSha256': sha(JSD_TEMPLATE),
         'files': rules,
     }
+    if BDSN_HTML in files:
+        policy['bdsnRelease'] = parse(files[MARKER])['bdsnRelease']
+        policy['bdsnMarkerSha256'] = sha(files[BDSN_MARKER])
+    return policy
 
 
 def verify_signature(raw, signature, public_key=TRUSTED_KEY,
@@ -213,8 +244,11 @@ def reconstruct(path, original, data, headers):
         date = parsedate_to_datetime(headers.get('date', ''))
         need(date.tzinfo is not None, 'invalid HTTP date')
         stamp = int(date.astimezone(timezone.utc).timestamp())
-        need(base64.b64decode(match['stamp'], validate=True) ==
-             str(stamp).encode(), 'JSD timestamp mismatch')
+        # Live responses carry a stamp equal to Date or exactly one second
+        # older. Never accept a later stamp or a larger gap.
+        need(base64.b64decode(match['stamp'], validate=True) in
+             (str(stamp).encode(), str(stamp - 1).encode()),
+             'JSD timestamp mismatch')
         data = data[:jsd] + data[match.end():]
     need(data == original, 'public bytes differ: ' + path)
     return 'PASS_ALLOWLISTED', data
@@ -252,21 +286,39 @@ def check(files, policy, signed, fetcher=fetch):
         data, _ = fetcher(base + '/' + MARKER)
         if data != files[MARKER]:
             raise RetryableError('deployment manifest not propagated: ' + base)
-    for path in FILES:
+    has_bdsn = BDSN_HTML in files
+    paths = (*FILES, BDSN_MARKER, BDSN_HTML) if has_bdsn else FILES
+    html_paths = (*HTML, BDSN_HTML) if has_bdsn else HTML
+    if has_bdsn:
+        for base in (ORIGIN, EDGE):
+            data, headers = fetcher(base + '/' + BDSN_MARKER)
+            if (data != files[BDSN_MARKER] or
+                    headers.get('x-wdjjj-stale') == '1'):
+                raise RetryableError('BDSN release not propagated: ' + base)
+        alias, headers = fetcher(ORIGIN + '/BDSN/')
+        need(alias == files[BDSN_HTML] and
+             headers.get('content-type', '').split(';')[0] == 'text/html',
+             'origin BDSN directory bytes differ')
+    for path in paths:
         origin, headers = fetcher(ORIGIN + '/' + path)
         need(origin == files[path], 'origin bytes differ: ' + path)
-        if path in HTML:
+        if path in html_paths:
             need(headers.get('content-type', '').split(';')[0] == 'text/html',
                  'unexpected origin content type: ' + path)
         urls = [EDGE + '/' + path]
         if path == HTML[0]:
             urls.append(EDGE + '/')
-        if path in HTML:
+        if path == BDSN_HTML:
+            urls.append(EDGE + '/BDSN/')
+        if path in html_paths:
             query = policy['sourceCommit'] + '-' + str(policy['artifactId'])
             urls.append(EDGE + '/' + path + '?rca=' + query)
         for url in urls:
             data, headers = fetcher(url)
-            if path in HTML:
+            if path in BDSN_FILES:
+                need(headers.get('x-wdjjj-stale') != '1',
+                     'stale BDSN upstream response: ' + url)
+            if path in html_paths:
                 need(headers.get('content-type', '').split(';')[0] ==
                      'text/html', 'unexpected edge content type: ' + path)
                 result, restored = reconstruct(path, origin, data, headers)
@@ -294,7 +346,8 @@ def check(files, policy, signed, fetcher=fetch):
             'policySha256': sha(canonical(policy)),
             'manifestSha256': policy['manifestSha256'],
             'verifiedAt': datetime.now(timezone.utc).isoformat(),
-            'checks': records}
+            'checks': records,
+            **({'bdsnRelease': policy['bdsnRelease']} if has_bdsn else {})}
 
 
 def main():

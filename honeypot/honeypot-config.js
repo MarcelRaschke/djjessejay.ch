@@ -66,6 +66,10 @@ module.exports = {
   // dot-directory, or the log becomes downloadable.
   logFile: process.env.HONEYPOT_LOG_FILE || path.join(__dirname, '.logs', 'honeypot.jsonl'),
 
+  // Explicit immediate peers that overwrite CF-Connecting-IP; empty trusts none.
+  trustedProxies: process.env.HONEYPOT_TRUSTED_PROXIES || '',
+  limits: { hitsPerMinute: 300, hitsPerIPPerMinute: 60 },
+
   alerts: {
     enableAlerts: process.env.HONEYPOT_ALERTS === 'true',
     emailTo: process.env.HONEYPOT_ALERT_EMAIL || '',

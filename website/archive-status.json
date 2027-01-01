@@ -62,7 +62,8 @@
         "soundcloud:jessejay"
       ],
       "sourceResolution": "resolved",
-      "archiveStatus": "MISSING"
+      "archiveStatus": "MISSING",
+      "artistConfirmedAt": "2026-12-18"
     },
     {
       "id": "claim:location",
@@ -73,7 +74,8 @@
         "soundcloud:jessejay"
       ],
       "sourceResolution": "resolved",
-      "archiveStatus": "MISSING"
+      "archiveStatus": "MISSING",
+      "artistConfirmedAt": "2026-12-18"
     },
     {
       "id": "claim:active-since",
@@ -85,7 +87,8 @@
         "repo:canonical-profile"
       ],
       "sourceResolution": "resolved",
-      "archiveStatus": "MISSING"
+      "archiveStatus": "MISSING",
+      "artistConfirmedAt": "2026-12-18"
     },
     {
       "id": "claim:radio-association",
@@ -98,7 +101,8 @@
         "repo:canonical-profile"
       ],
       "sourceResolution": "partial",
-      "archiveStatus": "MISSING"
+      "archiveStatus": "MISSING",
+      "artistConfirmedAt": "2026-12-18"
     },
     {
       "id": "claim:galaxy-space-night",
@@ -111,7 +115,8 @@
         "lora:bd"
       ],
       "sourceResolution": "partial",
-      "archiveStatus": "PARTIAL"
+      "archiveStatus": "PARTIAL",
+      "artistConfirmedAt": "2026-12-18"
     },
     {
       "id": "claim:blue-dimension",
@@ -124,7 +129,8 @@
         "lora:bd"
       ],
       "sourceResolution": "partial",
-      "archiveStatus": "PARTIAL"
+      "archiveStatus": "PARTIAL",
+      "artistConfirmedAt": "2026-12-18"
     },
     {
       "id": "claim:radio-since-2001",
@@ -136,7 +142,8 @@
         "repo:canonical-profile"
       ],
       "sourceResolution": "partial",
-      "archiveStatus": "MISSING"
+      "archiveStatus": "MISSING",
+      "artistConfirmedAt": "2026-12-18"
     },
     {
       "id": "claim:current-radio-schedule",
@@ -144,10 +151,12 @@
       "review_state": "human_review_required",
       "sources": [
         "lora:2026-12-11",
-        "lora:2026-12-18"
+        "lora:2026-12-18",
+        "lora:2026-12-25"
       ],
       "sourceResolution": "resolved",
-      "archiveStatus": "MISSING"
+      "archiveStatus": "MISSING",
+      "artistConfirmedAt": "2026-12-30"
     },
     {
       "id": "claim:identity-positioning",
@@ -159,7 +168,8 @@
         "repo:website/provenance.json"
       ],
       "sourceResolution": "resolved",
-      "archiveStatus": "MISSING"
+      "archiveStatus": "MISSING",
+      "artistConfirmedAt": "2026-12-18"
     },
     {
       "id": "claim:identity-line",
@@ -171,7 +181,8 @@
         "repo:website/provenance.json"
       ],
       "sourceResolution": "resolved",
-      "archiveStatus": "MISSING"
+      "archiveStatus": "MISSING",
+      "artistConfirmedAt": "2026-12-18"
     },
     {
       "id": "claim:extended-identity-line",
@@ -183,7 +194,8 @@
         "repo:website/provenance.json"
       ],
       "sourceResolution": "resolved",
-      "archiveStatus": "MISSING"
+      "archiveStatus": "MISSING",
+      "artistConfirmedAt": "2026-12-18"
     },
     {
       "id": "claim:blue-dimension-playlist-2025",
@@ -194,7 +206,8 @@
         "lora:2025-08-22"
       ],
       "sourceResolution": "resolved",
-      "archiveStatus": "MISSING"
+      "archiveStatus": "MISSING",
+      "artistConfirmedAt": "2026-12-30"
     },
     {
       "id": "claim:schlaflos-live-recording-2018",
@@ -204,7 +217,8 @@
         "source:schlaflos-live-recording-2018"
       ],
       "sourceResolution": "resolved",
-      "archiveStatus": "MISSING"
+      "archiveStatus": "MISSING",
+      "artistConfirmedAt": "2026-12-30"
     },
     {
       "id": "claim:blue-dimension-space-night-2026",
@@ -215,7 +229,8 @@
         "lora:2026-03-27"
       ],
       "sourceResolution": "resolved",
-      "archiveStatus": "MISSING"
+      "archiveStatus": "MISSING",
+      "artistConfirmedAt": "2026-12-30"
     }
   ],
   "blockers": [
@@ -225,5 +240,11 @@
   ],
   "limitations": [
     "Receipts cover historical station listings, not artist participation, audio, December episodes or a continuous schedule."
-  ]
+  ],
+  "reviewSummary": {
+    "artistConfirmed": 14,
+    "humanReviewRequired": 14,
+    "reviewed": 0
+  },
+  "ledgerGeneratedAt": "2026-12-30"
 }

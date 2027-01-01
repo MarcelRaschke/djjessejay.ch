@@ -37,6 +37,32 @@ def verify(data, site):
     return len(actual)
 
 
+def download_zip(repo, artifact_id, attempts=10, delay=3):
+    """Download the artifact ZIP; retry only while GitHub answers 404.
+
+    The ZIP endpoint can lag behind the metadata of the same artifact. Any
+    other failure is final, and the caller still checks size and digest.
+    """
+    # Use gh for the authenticated redirect to blob storage. It does not
+    # forward the API bearer token to the signed download host.
+    command = [
+        'gh', 'api', f'repos/{repo}/actions/artifacts/{artifact_id}/zip',
+    ]
+    for attempt in range(1, attempts + 1):
+        result = subprocess.run(command, capture_output=True)
+        if result.returncode == 0:
+            return result.stdout
+        error = result.stderr.decode(errors='replace').strip()
+        print(f'artifact ZIP attempt {attempt}/{attempts}: {error}')
+        if '(HTTP 404)' not in error:
+            raise subprocess.CalledProcessError(
+                result.returncode, command, stderr=result.stderr,
+            )
+        if attempt < attempts:
+            time.sleep(delay)
+    raise ValueError('current-run Pages artifact ZIP unavailable')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('site', type=Path)
@@ -56,32 +82,6 @@ def main():
         with urlopen(Request(base + path, headers=headers), timeout=30) as r:
             return json.load(r)
 
-    # REST listing may lag finalization; do not accept a different run's ZIP.
-    for attempt in range(20):
-        try:
-            meta = api(f'/actions/artifacts/{artifact_id}')
-        except HTTPError as error:
-            if error.code != 404:
-                raise
-        else:
-            if (not meta['expired']
-                    and meta['workflow_run']['id'] == int(run)):
-                break
-        time.sleep(3)
-    else:
-        raise ValueError('current-run Pages artifact unavailable')
-    if meta['name'] != 'github-pages':
-        raise ValueError('unexpected artifact name')
-    # Use gh for the authenticated redirect to blob storage. It does not
-    # forward the API bearer token to the signed download host.
-    data = subprocess.check_output([
-        'gh', 'api', f'repos/{repo}/actions/artifacts/{artifact_id}/zip',
-    ])
-    digest = hashlib.sha256(data).hexdigest()
-    if len(data) != meta['size_in_bytes']:
-        raise ValueError('artifact download size mismatch')
-    if meta.get('digest') != 'sha256:' + digest:
-        raise ValueError('artifact download digest mismatch or absent')
     checkout = subprocess.check_output(
         ['git', 'rev-parse', 'HEAD'], text=True,
     ).strip()
@@ -97,10 +97,39 @@ def main():
         ).split()
         if len(parents) != 2 or parents[1] != expected_head:
             raise ValueError('PR merge commit parent mismatch')
-    run_meta = api(f'/actions/runs/{run}')
-    if (run_meta['head_sha'] != expected_head
-            or meta['workflow_run']['head_sha'] != expected_head):
-        raise ValueError('artifact source commit mismatch')
+
+    # REST listing may lag finalization: the artifact's run association can
+    # settle before its own and the run's head_sha are consistent with it, so
+    # retry the whole bundle together rather than only the existence check.
+    meta = None
+    failure = 'current-run Pages artifact unavailable'
+    for attempt in range(20):
+        try:
+            candidate = api(f'/actions/artifacts/{artifact_id}')
+        except HTTPError as error:
+            if error.code != 404:
+                raise
+        else:
+            if (not candidate['expired']
+                    and candidate['workflow_run']['id'] == int(run)):
+                run_meta = api(f'/actions/runs/{run}')
+                run_head = candidate['workflow_run']['head_sha']
+                if (run_meta['head_sha'] == expected_head
+                        and run_head == expected_head):
+                    meta = candidate
+                    break
+                failure = 'artifact source commit mismatch'
+        time.sleep(3)
+    else:
+        raise ValueError(failure)
+    if meta['name'] != 'github-pages':
+        raise ValueError('unexpected artifact name')
+    data = download_zip(repo, artifact_id)
+    digest = hashlib.sha256(data).hexdigest()
+    if len(data) != meta['size_in_bytes']:
+        raise ValueError('artifact download size mismatch')
+    if meta.get('digest') != 'sha256:' + digest:
+        raise ValueError('artifact download digest mismatch or absent')
     marker = json.loads(
         (args.site / 'website/deploy-provenance.json').read_text()
     )

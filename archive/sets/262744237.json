@@ -1,0 +1,46 @@
+{
+  "id": "set:sc-262744237",
+  "type": "Set",
+  "title": "Galaxy Space Night - deep, sweetdark 'n sexy",
+  "artist": "artist:dj-jesse-jay",
+  "series": "Galaxy Space Night",
+  "platform": "soundcloud",
+  "guid": "tag:soundcloud,2010:tracks/262744237",
+  "platform_track_id": "262744237",
+  "canonical_url": "https://soundcloud.com/jessejay/galaxy-space-night-deep-dark-n-sexy",
+  "media_url": "https://feeds.soundcloud.com/stream/262744237-jessejay-galaxy-space-night-deep-dark-n-sexy.mp3",
+  "published_at": "2016-05-06",
+  "published_at_precision": "day",
+  "airdate": "2016-05-06",
+  "airdate_precision": "day",
+  "duration": "05:59:41",
+  "duration_seconds": 21581,
+  "byte_length": 863188057,
+  "valid_time": {
+    "start": "2016-05-06",
+    "end": null,
+    "precision": "day"
+  },
+  "observed_time": "2026-12-22",
+  "last_seen_at": "2026-12-22",
+  "sourceClass": "P5",
+  "sources": [
+    "soundcloud:jessejay"
+  ],
+  "status": "unreviewed",
+  "confidence": 0.0,
+  "review_state": "human_review_required",
+  "archive_type": "longform_dj_set",
+  "cue_grid_verified": false,
+  "tracklist_verified": false,
+  "artwork_verified": false,
+  "copyright_status": "unknown",
+  "ai_generated_material": "unknown",
+  "description": "GALAXY SPACE NIGHT uf 97,5Mhz! 06.05.2016 Im Münztäschli mit debi mini gsammlete Perle vo akustisch begnadete Musigfühler, Tönlimischer, Trommelfelltherapeute und ihrne neuste Releases in Form von hör, fühl und tanzbarer Seelenmedizin. Produziert und abgmischt vo Elektro(akro) pathe wie DR.DJ Jonas Saalbach, ANNA, Gabriel Ananda, Third Son, Teenage Mutants, Robert Babicz, Tadeo, Tim Engelhardt, Nick Warren, Paul Ursin, Emanuel Satie, David Keno, Marc Poppcke, Nico Stojan, Darren Emerson, Britta Arnold, Joachim Pastor, N`to Mondkrater, Stefano Richetta, Oliver Koletzki, Way Out West, Alex Niggemann, Audion, Dubfire, Bas Roos, Booka Shade...undundund... Selektiert, gmixt und otologisch verabreicht uf 97,5Mhz vom Elektro(akro)pathe-Assistent und Perlemischer. Ab Miternacht sex Stunden, wie gwohnt non-stop bis um Sex morn am morge;-) meh Infos, Frequenze, UKW JKabel, BAB+, Webplayer und Archiv uf: http://lora.ch/sendungen/alle-sendungen?list=Galaxy+Space+Night www.galaxyspacenight.ch",
+  "derived": {
+    "slug": "galaxy-space-night-deep-sweetdark-n-sexy",
+    "series_evidence": "title",
+    "airdate_evidence": "description",
+    "bitrate_kbps": 320.0
+  }
+}

@@ -7,9 +7,13 @@ import io
 import json
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import zipfile
 from urllib.parse import urlsplit
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import v9_reviews as reviews  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 PAYLOAD = [
@@ -77,10 +81,7 @@ def validate():
             {"start", "end", "precision"} <= c["valid_time"].keys(),
             "missing valid time",
         )
-        require(
-            c["review_state"] == "human_review_required",
-            "unreviewed preparation must retain review hold",
-        )
+        reviews.check_review(c, sources, ledger["generatedAt"])
         # Keep the ledger compatible with its existing SQLite consumer.
         require(
             c["value"] is None or isinstance(c["value"], (str, int, float)),
@@ -98,8 +99,14 @@ def validate():
             )
     require(status["claimCount"] == len(claims), "status count mismatch")
     require(
-        status["readiness"] == "NOT_READY",
+        status["readiness"] == "NOT_READY"
+        and ledger["releaseTarget"]["status"] == "NOT_READY",
         "draft must not claim readiness",
+    )
+    require(
+        status["reviewSummary"] == reviews.review_summary(claims)
+        and status["ledgerGeneratedAt"] == ledger["generatedAt"],
+        "archive review summary drift",
     )
     # Offline pin of the four reviewed raw LoRa replays. Never infer
     # claim-level verification from a programme listing.
@@ -124,6 +131,7 @@ def validate():
         {
             "id": c["id"], "status": c["status"],
             "review_state": c["review_state"], "sources": c["sources"],
+            "artistConfirmedAt": c.get("artistConfirmation", {}).get("date"),
             "sourceResolution": c["sourceResolution"],
             "archiveStatus": "PARTIAL" if any(
                 sources[sid]["archiveReceipts"] for sid in c["sources"]
@@ -156,6 +164,10 @@ def validate():
         graph["notIndependentEvidence"] is True,
         "derived graph evidence boundary missing",
     )
+    cypher = (ROOT / "graph/neo4j/v9-assertions.cypher").read_text(
+        encoding="utf-8",
+    )
+    require(cypher == render_cypher(graph), "Cypher snapshot drift")
     for path in [
         "presskit/ARCHIVE_CITATION_APPENDIX.md",
         "presskit/ARCHIVE_CITATION_APPENDIX.html",
@@ -167,8 +179,35 @@ def validate():
         )
         require("NOT READY" in text, "appendix readiness hold missing")
     # Neo4j execution is a separate gate, not claimed by this validator.
-    validate_public(ledger)
+    validate_public(ledger, expected)
     return ledger
+
+
+def render_cypher(graph):
+    """Match the offline export. CI also imports it twice into Neo4j."""
+    def quote(value):
+        return value.replace("\\", "\\\\").replace("'", "\\'")
+
+    lines = [
+        "// Derived assertion graph; run in an empty review database. "
+        "No factual artist relationships inferred.",
+    ]
+    for node in graph["nodes"]:
+        data = json.dumps(
+            node["properties"], ensure_ascii=False, separators=(",", ":"),
+        )
+        lines.append(
+            f"MERGE (n:Provenance{node['label']} "
+            f"{{id: '{quote(node['id'])}'}}) SET n.record_json = "
+            f"'{quote(data)}';"
+        )
+    for edge in graph["edges"]:
+        lines.append(
+            f"MATCH (c:ProvenanceClaim {{id: '{quote(edge['from'])}'}}), "
+            f"(s:ProvenanceSource {{id: '{quote(edge['to'])}'}}) "
+            "MERGE (c)-[:CITES]->(s);"
+        )
+    return "\n".join(lines) + "\n"
 
 
 class PublicAppendix(HTMLParser):
@@ -210,33 +249,39 @@ class PublicAppendix(HTMLParser):
             self.row = None
 
 
-def validate_public(ledger):
+def validate_public(ledger, expected):
     path = ROOT / "presskit/ARCHIVE_CITATION_APPENDIX.html"
     parser = PublicAppendix()
     parser.feed(path.read_text(encoding="utf-8"))
     rows = {r[0]: r for r in parser.rows}
     require(
-        set(rows) == {c["id"] for c in ledger["claims"]},
+        len(rows) == len(parser.rows) == len(ledger["claims"])
+        and set(rows) == {c["id"] for c in ledger["claims"]},
         "public appendix claim inventory mismatch",
     )
     markdown = (ROOT / "presskit/ARCHIVE_CITATION_APPENDIX.md").read_text(
         encoding="utf-8",
     )
-    for claim in ledger["claims"]:
+    md_rows = [
+        line for line in markdown.splitlines() if line.startswith("| claim:")
+    ]
+    require(len(md_rows) == len(rows), "Markdown appendix inventory drift")
+    sources = {s["id"]: s for s in ledger["sources"]}
+    for claim, entry in zip(ledger["claims"], expected):
         label = claim["status"] + " / " + claim["sourceClass"]
         row = rows[claim["id"]]
-        require(row[1] == label, "public appendix status/class drift")
+        review = reviews.review_label(claim, entry["archiveStatus"])
         require(
-            "human review required" in row[3],
-            "public appendix review hold missing",
+            row == [claim["id"], label, "; ".join(claim["sources"]), review],
+            "public appendix row drift: " + claim["id"],
+        )
+        links = "; ".join(
+            f"[{sid}]({sources[sid]['url']})" if sources[sid]["url"] else sid
+            for sid in claim["sources"]
         )
         require(
-            "| " + claim["id"] + " | " + label + " |" in markdown,
-            "Markdown appendix status/class drift",
-        )
-        require(
-            all(s in row[2] for s in claim["sources"]),
-            "public appendix source mapping drift",
+            f"| {claim['id']} | {label} | {links} | {review} |" in md_rows,
+            "Markdown appendix row drift: " + claim["id"],
         )
     for source in ledger["sources"]:
         if source["url"]:

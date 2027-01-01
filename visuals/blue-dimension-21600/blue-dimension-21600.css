@@ -1,0 +1,7 @@
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#02030b;color:#dfeaff;font-family:system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+#ui{position:fixed;left:18px;right:18px;bottom:18px;padding:12px 14px;border:1px solid #2452a0;background:rgba(2,7,22,.72);backdrop-filter:blur(12px);border-radius:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:12px}
+button,input{accent-color:#168cff}
+button{background:#07142b;color:#dfeaff;border:1px solid #2b65ba;border-radius:7px;padding:7px 11px}
+#time{margin-left:auto;font-variant-numeric:tabular-nums}
+#bar{flex:1;min-width:160px}

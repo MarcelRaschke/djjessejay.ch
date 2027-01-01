@@ -1,0 +1,46 @@
+{
+  "id": "set:sc-175833283",
+  "type": "Set",
+  "title": "Galaxy Space Night - November 1",
+  "artist": "artist:dj-jesse-jay",
+  "series": "Galaxy Space Night",
+  "platform": "soundcloud",
+  "guid": "tag:soundcloud,2010:tracks/175833283",
+  "platform_track_id": "175833283",
+  "canonical_url": "https://soundcloud.com/jessejay/dr0000_0064mp3",
+  "media_url": "https://feeds.soundcloud.com/stream/175833283-jessejay-dr0000_0064mp3.mp3",
+  "published_at": "2014-11-07",
+  "published_at_precision": "day",
+  "airdate": "2014-11-07",
+  "airdate_precision": "day",
+  "duration": "05:56:28",
+  "duration_seconds": 21388,
+  "byte_length": 855452820,
+  "valid_time": {
+    "start": "2014-11-07",
+    "end": null,
+    "precision": "day"
+  },
+  "observed_time": "2026-12-22",
+  "last_seen_at": "2026-12-22",
+  "sourceClass": "P5",
+  "sources": [
+    "soundcloud:jessejay"
+  ],
+  "status": "unreviewed",
+  "confidence": 0.0,
+  "review_state": "human_review_required",
+  "archive_type": "longform_dj_set",
+  "cue_grid_verified": false,
+  "tracklist_verified": false,
+  "artwork_verified": false,
+  "copyright_status": "unknown",
+  "ai_generated_material": "unknown",
+  "description": "Live Recording @ Radio Lora 07.11.2014 On Air every 1th and 3th Thursday from Midnight till late. www.lora.ch/sendungen/alle-sendungen/67?list=Galaxy%20Space%20Night",
+  "derived": {
+    "slug": "galaxy-space-night-november-1",
+    "series_evidence": "title",
+    "airdate_evidence": "description",
+    "bitrate_kbps": 320.0
+  }
+}

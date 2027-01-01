@@ -1,0 +1,46 @@
+{
+  "id": "set:sc-293615349",
+  "type": "Set",
+  "title": "Galaxy Space Night - Atumn Essentials",
+  "artist": "artist:dj-jesse-jay",
+  "series": "Galaxy Space Night",
+  "platform": "soundcloud",
+  "guid": "tag:soundcloud,2010:tracks/293615349",
+  "platform_track_id": "293615349",
+  "canonical_url": "https://soundcloud.com/jessejay/dr0000_0098mp3",
+  "media_url": "https://feeds.soundcloud.com/stream/293615349-jessejay-dr0000_0098mp3.mp3",
+  "published_at": "2016-11-18",
+  "published_at_precision": "day",
+  "airdate": "2016-11-18",
+  "airdate_precision": "day",
+  "duration": "06:05:01",
+  "duration_seconds": 21901,
+  "byte_length": 875965069,
+  "valid_time": {
+    "start": "2016-11-18",
+    "end": null,
+    "precision": "day"
+  },
+  "observed_time": "2026-12-22",
+  "last_seen_at": "2026-12-22",
+  "sourceClass": "P5",
+  "sources": [
+    "soundcloud:jessejay"
+  ],
+  "status": "unreviewed",
+  "confidence": 0.0,
+  "review_state": "human_review_required",
+  "archive_type": "longform_dj_set",
+  "cue_grid_verified": false,
+  "tracklist_verified": false,
+  "artwork_verified": false,
+  "copyright_status": "unknown",
+  "ai_generated_material": "unknown",
+  "description": "18.11.2016 Live Recording from GALAXY SPACE NIGHT on Radio Lora 97,5. Selected only the finest, deepest, sexiest & hottest brandnew sounds from the Galaxy of electronic body, soul and dance music. Timetable: 00:00 - 03:45 Jesse Jay 03:45 - 06:00 Hibb & Hipp aka JJ & wP more infos on www.galaxyspacenight.ch & www.lora.ch",
+  "derived": {
+    "slug": "galaxy-space-night-atumn-essentials",
+    "series_evidence": "title",
+    "airdate_evidence": "description",
+    "bitrate_kbps": 320.0
+  }
+}

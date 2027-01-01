@@ -1,0 +1,46 @@
+{
+  "id": "set:sc-109004859",
+  "type": "Set",
+  "title": "stay grounded...stay sexy!",
+  "artist": "artist:dj-jesse-jay",
+  "series": null,
+  "platform": "soundcloud",
+  "guid": "tag:soundcloud,2010:tracks/109004859",
+  "platform_track_id": "109004859",
+  "canonical_url": "https://soundcloud.com/jessejay/stay-grounded-stay-sexy",
+  "media_url": "https://feeds.soundcloud.com/stream/109004859-jessejay-stay-grounded-stay-sexy.mp3",
+  "published_at": "2013-09-05",
+  "published_at_precision": "day",
+  "airdate": null,
+  "airdate_precision": "unknown",
+  "duration": "05:52:11",
+  "duration_seconds": 21131,
+  "byte_length": 845165657,
+  "valid_time": {
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+  },
+  "observed_time": "2026-12-22",
+  "last_seen_at": "2026-12-22",
+  "sourceClass": "P5",
+  "sources": [
+    "soundcloud:jessejay"
+  ],
+  "status": "unreviewed",
+  "confidence": 0.0,
+  "review_state": "human_review_required",
+  "archive_type": "longform_dj_set",
+  "cue_grid_verified": false,
+  "tracklist_verified": false,
+  "artwork_verified": false,
+  "copyright_status": "unknown",
+  "ai_generated_material": "unknown",
+  "description": "BB38",
+  "derived": {
+    "slug": "stay-grounded-stay-sexy",
+    "series_evidence": null,
+    "airdate_evidence": null,
+    "bitrate_kbps": 320.0
+  }
+}

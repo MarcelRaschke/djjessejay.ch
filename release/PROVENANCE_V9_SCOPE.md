@@ -6,26 +6,56 @@ Status: NOT READY. This change prepares reviewable artifacts; it does not certif
 
 ## Included
 
-- 15 ledger claims and a source registry preserving historical observations and original reference IDs.
+- 14 current ledger claims and a source registry preserving historical observations and original reference IDs.
 - New source-linked archive status; canonical Markdown appendix and a static HTML counterpart.
-- Deterministic assertion graph (15 claims, 21 sources, 42 CITES edges), JSON plus standalone Cypher. The graph does not promote assertions to facts. The CI roundtrip imports this logical snapshot twice into an empty isolated Neo4j 2026.10.1 Community container and compares every node property and edge. The job records the actual image digest and snapshot hashes. This is not a binary database backup; successful execution must be evidenced by the PR checks.
+- Deterministic assertion graph (14 claims, 22 sources, 40 CITES edges), JSON plus standalone Cypher. The graph does not promote assertions to facts. The CI roundtrip imports this logical snapshot twice into an empty isolated Neo4j 2026.10.1 Community container and compares every node property and edge. The job records the actual image digest and snapshot hashes. This is not a binary database backup; successful execution must be evidenced by the PR checks.
 - Draft ZIP packager with per-file UTF-8 byte sizes and SHA-256, ZIP readback validation, and an explicit RC hold.
 
 ## Evidence review
 
-2026-12-18: Eleven artist confirmations are first-party statements only.
-Independent human review is still required for all 15 claims. Four raw LoRa
-Wayback captures match the CDX SHA-1 digests; SHA-256 values cover the raw
+Ten current claims have artist confirmations dated 2026-12-18. On 2026-12-30
+the artist confirmed the three December programme listings and the publication
+metadata of the 2025 playlist, the Club-Schlaflos set and the 2026 Space Night
+set. All 14 confirmations are first-party statements. Independent human review
+is pending for all 14 claims. Source observation dates and historical
+assessments are preserved. The 2026-12-18 assessment reported four raw LoRa
+Wayback captures matching the CDX SHA-1 digests; SHA-256 values cover the raw
 id_ responses. Recheck by hashing each captureUrl and comparing both digests
 (SHA-1 in base32, SHA-256 in hex). The offline package check pins the receipt
 inventory; it cannot assert continued availability. Captures document historical
-listings only. Four historical references remain unresolved or partial.
+listings only. Four claims retain partial source resolution.
 
-The two December programme entries do not establish a perpetual schedule.
+The three December programme entries do not establish a perpetual schedule.
 SoundCloud page and oEmbed metadata support publication, not performance or
 airplay. created_at is distinct from the title date and release_date. Confidence
 0.90 denotes direct station listings; 0.75 denotes first-party metadata only.
 Earlier candidate assessments are retained in assessmentHistory.
+
+## Recording a completed claim review
+
+The offline checks in `scripts/v9_reviews.py` compare reviewed records with
+independently inspected receipts. The initial pin registry is empty.
+
+1. An independent human inspects the exact claim, its assessment and all
+   cited source records at a specified commit. The GitHub PR review must name
+   the claim IDs, the commit and the decision for each claim. A generic code
+   approval, a self-report or a historical review cannot stand in for this.
+2. A maintainer checks the actual review, reviewer independence, scope, date
+   and commit against the source records. Keep disputed or incomplete claims
+   on hold. For an accepted assessment set `review_state` to `reviewed` and
+   add `humanReview` with the GitHub login in `reviewer`, `reviewedAt`
+   (YYYY-MM-DD), `independent` (true), `decision` (`accepted_as_assessed`),
+   the full reviewed `commit` and the specific GitHub PR review permalink in
+   `url`. Keep status, confidence, sources and artist confirmation unchanged.
+3. After checking the receipt, pin the resulting `review_digest(claim, sources)`
+   under that claim ID in `REVIEW_PINS` through a separately reviewed change.
+   Here `sources` maps source IDs to the complete source records. The digest
+   binds the receipt, claim and ordered source records. A changed record needs
+   fresh review. Never populate pins from untrusted data during validation.
+4. Update ledger generation date, archive summary and rows, both graph exports
+   and the review column in both appendices. Keep `NOT_READY` and the RC hold.
+   The package check cannot authenticate a human, establish independence,
+   inspect remote review state or authorize publication.
 
 ## Deployment
 

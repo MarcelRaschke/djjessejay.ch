@@ -1,0 +1,46 @@
+{
+  "id": "set:sc-348573831",
+  "type": "Set",
+  "title": "Galaxy Space Night - Indian Summer 2017",
+  "artist": "artist:dj-jesse-jay",
+  "series": "Galaxy Space Night",
+  "platform": "soundcloud",
+  "guid": "tag:soundcloud,2010:tracks/348573831",
+  "platform_track_id": "348573831",
+  "canonical_url": "https://soundcloud.com/jessejay/galaxy-space-night-indian-summer-2017",
+  "media_url": "https://feeds.soundcloud.com/stream/348573831-jessejay-galaxy-space-night-indian-summer-2017.mp3",
+  "published_at": "2017-10-25",
+  "published_at_precision": "day",
+  "airdate": "2017-10-20",
+  "airdate_precision": "day",
+  "duration": "02:53:35",
+  "duration_seconds": 10415,
+  "byte_length": 416591624,
+  "valid_time": {
+    "start": "2017-10-20",
+    "end": null,
+    "precision": "day"
+  },
+  "observed_time": "2026-12-22",
+  "last_seen_at": "2026-12-22",
+  "sourceClass": "P5",
+  "sources": [
+    "soundcloud:jessejay"
+  ],
+  "status": "unreviewed",
+  "confidence": 0.0,
+  "review_state": "human_review_required",
+  "archive_type": "longform_dj_set",
+  "cue_grid_verified": false,
+  "tracklist_verified": false,
+  "artwork_verified": false,
+  "copyright_status": "unknown",
+  "ai_generated_material": "unknown",
+  "description": "Galaxy Space Night 97,5 20.10.2017 www.galaxyspacenight.ch www.lora.ch",
+  "derived": {
+    "slug": "galaxy-space-night-indian-summer-2017",
+    "series_evidence": "title",
+    "airdate_evidence": "description",
+    "bitrate_kbps": 320.0
+  }
+}

@@ -53,6 +53,8 @@ Thumbs.db
 !docs/d1/*.sql
 *.xml
 !sitemap.xml
+# Feed-Fixture fuer die Set-Registry-Tests
+!test/fixtures/**/*.xml
 
 # Video files (large assets, not needed for GitHub Pages deployment)
 *.mov

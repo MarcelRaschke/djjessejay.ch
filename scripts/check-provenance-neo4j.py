@@ -145,7 +145,11 @@ def main():
             "cypherSha256": hashlib.sha256(cypher.encode()).hexdigest(),
             "notIndependentEvidence": True,
         }, indent=2))
-    except Exception:
+    except Exception as error:
+        if isinstance(error, subprocess.CalledProcessError):
+            print("Command stderr: " + (error.stderr or "").replace(
+                password, "[REDACTED]",
+            ))
         logs = subprocess.run(
             ["docker", "logs", "--tail", "80", name],
             capture_output=True, text=True, check=False,

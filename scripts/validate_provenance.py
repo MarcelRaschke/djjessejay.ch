@@ -8,8 +8,12 @@ Exit 0 = keine Fehler. Warnungen brechen nur mit --strict ab.
 """
 
 import json
+from pathlib import Path
 import re
 import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import v9_reviews  # noqa: E402
 
 CLASSES = ["P0", "P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8"]
 # Konfidenz-Obergrenze je Quellklasse (strengste beste Quelle des Claims)
@@ -131,6 +135,14 @@ def main(argv):
             E(f"{i}: unbekannte Quelle {s}")
         if missing or not c["sources"]:
             continue
+        if (
+            c["review_state"] != "human_review_recommended"
+            or "humanReview" in c or c["status"] == "verified"
+        ):
+            try:
+                v9_reviews.check_review(c, src, d["generatedAt"])
+            except (KeyError, TypeError, ValueError) as exc:
+                E(f"{i}: {exc}")
         best = min(
             (src[s]["sourceClass"] for s in c["sources"]), key=CLASSES.index
         )
