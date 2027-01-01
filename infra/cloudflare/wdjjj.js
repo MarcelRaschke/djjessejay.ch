@@ -141,6 +141,41 @@ function isAllowedApiOriginHost(host) {
   return typeof host === "string" && host.toLowerCase() === API_ORIGIN_HOST_ALLOWED;
 }
 
+// Preferred API path: the service binding API_SERVICE to the Worker djjj-origin-api.
+// No public hostname and no Access service token are involved. Only the listed request
+// headers cross the binding, so client-supplied cf-access-* headers and cookies do not.
+async function proxyToApiService(request, url, service) {
+  if (url.hostname !== CANONICAL_HOST) {
+    return new Response(null, { status: 404, headers: { ...OWN_HEADERS, "cache-control": "no-store" } });
+  }
+  const headers = new Headers();
+  for (const field of ["accept", "content-type", "origin", "cf-connecting-ip", "user-agent"]) {
+    const value = request.headers.get(field);
+    if (value !== null) headers.set(field, value);
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), API_TIMEOUT_MS);
+  try {
+    // djjj-origin-api only accepts the origin https://api.internal.
+    const upstream = await service.fetch(new Request(`https://api.internal${url.pathname}${url.search}`, {
+      method: request.method,
+      headers,
+      redirect: "manual",
+      signal: controller.signal,
+      body: request.method === "POST" ? request.body : undefined,
+      duplex: "half",
+    }));
+    return withApiSecurityHeaders(upstream);
+  } catch {
+    return Response.json({ status: "unavailable" }, {
+      status: controller.signal.aborted ? 504 : 503,
+      headers: { ...OWN_HEADERS, "cache-control": "no-store" },
+    });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 function proxyToApiOrigin(request, url, apiOriginHost, env) {
   const target = new URL("https://placeholder.invalid/");
   // Build from validated parts only: no port or userinfo can sneak in.
@@ -372,11 +407,26 @@ export default {
 
     if (url.pathname === "/__wdjjj/collect") return handleCollect(request, env, ctx);
 
-    // API routes (/api and /api/*) are proxied to the Express backend origin.
+    // Public contact page. djjj-origin-api renders it under /api/contact.
+    if (env?.API_SERVICE && (url.pathname === "/kontakt" || url.pathname === "/kontakt/")) {
+      if (request.method !== "GET" && request.method !== "HEAD") {
+        return new Response(null, { status: 405, headers: { ...OWN_HEADERS, allow: "GET, HEAD", "cache-control": "no-store" } });
+      }
+      url.pathname = "/api/contact";
+      url.search = "";
+      return proxyToApiService(request, url, env.API_SERVICE);
+    }
+
+    // API routes (/api and /api/*) go to djjj-origin-api through the service binding.
+    // Without the binding they fall back to the Express origin behind Access.
     // Only the methods the backend uses are allowed; everything else is 405.
     const apiOriginHost = (env && env.API_ORIGIN_HOST) || "";
     const isApiPath = url.pathname === "/api" || url.pathname.startsWith("/api/");
     if (isApiPath) {
+      if (request.method !== "GET" && request.method !== "HEAD" && request.method !== "POST") {
+        return new Response("Method Not Allowed", { status: 405, headers: { ...OWN_HEADERS, allow: "GET, HEAD, POST", "cache-control": "no-store" } });
+      }
+      if (env?.API_SERVICE) return proxyToApiService(request, url, env.API_SERVICE);
       if (!apiOriginHost) {
         return new Response("API origin not configured", { status: 502, headers: { ...OWN_HEADERS, "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
       }
@@ -395,9 +445,6 @@ export default {
       // API_ORIGIN_HOST fails closed.
       if (!isAllowedApiOriginHost(apiOriginHost)) {
         return new Response("API origin host not allowed", { status: 502, headers: { ...OWN_HEADERS, "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
-      }
-      if (request.method !== "GET" && request.method !== "HEAD" && request.method !== "POST") {
-        return new Response("Method Not Allowed", { status: 405, headers: { ...OWN_HEADERS, allow: "GET, HEAD, POST", "cache-control": "no-store" } });
       }
       return proxyToApiOrigin(request, url, apiOriginHost, env);
     }

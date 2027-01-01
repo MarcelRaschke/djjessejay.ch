@@ -16,6 +16,8 @@ djjessejay.ch/* → `https://marcelraschke.github.io/djjessejay.ch/*` (GitHub Pa
 - `www` → apex redirect
 - `/__wdjjj/health` health endpoint
 - GET/HEAD only; mutating methods return `405` (except `/api/*` and `/__wdjjj/collect`)
+- `/api/*` goes to the Worker `djjj-origin-api` through the service binding `API_SERVICE`; without the binding it falls back to the Express origin behind Cloudflare Access
+- `/kontakt` (GET/HEAD) serves the contact page that `djjj-origin-api` renders under `/api/contact`
 - Stale fallback from a separate cache entry with 24 h TTL
 - Error pages without origin details
 - Optional analytics `/__wdjjj/collect` → D1 `event-datamining`, cron `17 3 * * *`

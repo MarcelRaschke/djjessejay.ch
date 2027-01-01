@@ -112,6 +112,7 @@ bundles the Worker and resolves every binding without touching the account:
 ```text
 Total Upload: 18.08 KiB / gzip: 5.77 KiB
 env.DB (event-datamining)                   D1 Database
+env.API_SERVICE (djjj-origin-api)            Worker
 env.CF_VERSION_METADATA                     Worker Version Metadata
 env.ORIGIN_HOST ("marcelraschke.github.io")  Environment Variable
 env.ORIGIN_PREFIX ("/djjessejay.ch")         Environment Variable
